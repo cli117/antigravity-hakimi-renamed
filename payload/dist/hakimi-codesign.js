@@ -655,9 +655,17 @@ function signAndVerifyTargets(params = {}, options = {}) {
   const lsIdentifier = params.lsIdentifier ? normalizeCodeSignIdentifier(params.lsIdentifier, null) : null;
   const signLs = params.signLs === true && Boolean(stageLsPath);
   const verifyLs = params.verifyLs !== false && Boolean(stageLsPath) && fs.existsSync(stageLsPath);
+  const helperTargets = Array.isArray(params.helperTargets)
+    ? params.helperTargets.filter((item) => item && item.appPath)
+    : [];
 
   if (!options.allowOfficialForTest && stageAppPath) {
     asarEngine.assertNotOfficialAntigravityApp(stageAppPath, '签名应用包');
+  }
+  if (!options.allowOfficialForTest) {
+    for (const helper of helperTargets) {
+      asarEngine.assertNotOfficialAntigravityApp(helper.appPath, '签名 Helper 应用包');
+    }
   }
 
   const resolved = params.resolvedIdentity || resolveSigningIdentity(options);
@@ -678,6 +686,20 @@ function signAndVerifyTargets(params = {}, options = {}) {
         { stdio: 'pipe' }
       );
     }
+    // Sign nested Helper .app bundles BEFORE the outer .app so outer CodeResources seals them.
+    // Helper bundles MUST NOT enable --options runtime so macOS Library Validation allows
+    // loading Google-signed Electron Framework inside the bundle.
+    for (const helper of helperTargets) {
+      execImpl(
+        codesignBin,
+        buildCodesignArgs(helper.appPath, {
+          identity,
+          hardenedRuntime: false,
+          entitlementsPath: helper.entitlementsPath || null,
+        }),
+        { stdio: 'pipe' }
+      );
+    }
     // Outer Electron app MUST NOT use --options runtime or --deep so Library Validation
     // allows Google-signed Electron Framework inside the bundle.
     execImpl(
@@ -692,6 +714,9 @@ function signAndVerifyTargets(params = {}, options = {}) {
     if (typeof options.onStage === 'function') options.onStage('verify');
     if (verifyLs) {
       execImpl(codesignBin, ['--verify', '--strict', stageLsPath], { stdio: 'pipe' });
+    }
+    for (const helper of helperTargets) {
+      execImpl(codesignBin, ['--verify', '--strict', helper.appPath], { stdio: 'pipe' });
     }
     execImpl(codesignBin, ['--verify', '--strict', stageAppPath], { stdio: 'pipe' });
   };

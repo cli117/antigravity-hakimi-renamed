@@ -417,6 +417,67 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
     false,
     'Strict mode must never retry with ad-hoc (-)'
   );
+
+  // Nested helperTargets are signed BEFORE outer app (without --options runtime or --deep), verified, and guarded against official app
+  assert.throws(
+    () =>
+      hakimiCodesign.signAndVerifyTargets({
+        stageAppPath: '/tmp/stage/hakimi.app',
+        entAppPath: '/tmp/app.ent',
+        helperTargets: [{ appPath: '/Applications/Antigravity.app/Contents/Frameworks/Antigravity Helper.app' }],
+      }),
+    /official Antigravity\.app/
+  );
+
+  const helperCalls = [];
+  const resHelpers = hakimiCodesign.signAndVerifyTargets(
+    {
+      stageAppPath: '/tmp/stage/hakimi.app',
+      entAppPath: '/tmp/app.ent',
+      stageLsPath: '/tmp/stage/ls',
+      entLsPath: '/tmp/ls.ent',
+      lsIdentifier: 'language_server',
+      signLs: true,
+      verifyLs: false,
+      helperTargets: [
+        { appPath: '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app', entitlementsPath: '/tmp/h1.ent' },
+        { appPath: '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app', entitlementsPath: '/tmp/h2.ent' },
+      ],
+      resolvedIdentity: {
+        ok: true,
+        identity: HASH_DEFAULT,
+        name: hakimiCodesign.DEFAULT_CERT_NAME,
+        hash: HASH_DEFAULT,
+        isAdhoc: false,
+        source: 'default-cert',
+        strict: true,
+      },
+    },
+    {
+      execFileSync: (_bin, args) => {
+        helperCalls.push(args);
+        return '';
+      },
+    }
+  );
+  assert.equal(resHelpers.ok, true);
+  const signCalls = helperCalls.filter((a) => a.includes('--force'));
+  assert.equal(signCalls.length, 4, 'Should sign language_server, 2 helpers, then outer app');
+  assert.equal(signCalls[0][signCalls[0].length - 1], '/tmp/stage/ls');
+  assert.equal(signCalls[1][signCalls[1].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app');
+  assert.equal(signCalls[2][signCalls[2].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app');
+  assert.equal(signCalls[3][signCalls[3].length - 1], '/tmp/stage/hakimi.app');
+  for (const hArgs of [signCalls[1], signCalls[2]]) {
+    assert.ok(hArgs.includes('--timestamp=none'));
+    assert.ok(!hArgs.includes('runtime'), 'Helper bundles must never enable hardened runtime');
+    assert.ok(!hArgs.includes('--deep'), 'Helper bundles must never use --deep');
+    assert.ok(!hArgs.includes('--identifier'), 'Helper bundles derive identifier from Info.plist');
+  }
+  const verifyCalls = helperCalls.filter((a) => a.includes('--verify'));
+  assert.equal(verifyCalls.length, 3, 'Should strictly verify both helpers and outer app');
+  assert.equal(verifyCalls[0][verifyCalls[0].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app');
+  assert.equal(verifyCalls[1][verifyCalls[1].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app');
+  assert.equal(verifyCalls[2][verifyCalls[2].length - 1], '/tmp/stage/hakimi.app');
 });
 
 test('build-hakimi.sh and set-hakimi-icon.sh pass bash -n and enforce --sign-identity / --adhoc conflict guards', () => {

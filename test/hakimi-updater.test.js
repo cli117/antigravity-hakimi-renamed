@@ -402,7 +402,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
         (c) =>
           `  <entry>\n` +
           `    <id>tag:github.com,2008:Grit::Commit/${c.sha}</id>\n` +
-          `    <link type="text/html" rel="alternate" href="https://github.com/cli117/antigravity-hakimi/commit/${c.sha}"/>\n` +
+          `    <link type="text/html" rel="alternate" href="https://github.com/cli117/antigravity-hakimi-renamed/commit/${c.sha}"/>\n` +
           `    <title>${c.title || 'commit'}</title>\n` +
           `    <updated>${c.date || '2026-11-25T10:00:00Z'}</updated>\n` +
           `  </entry>`
@@ -576,13 +576,13 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
     const zip2351Sha = await builder.computeFileSha512Base64(fakeZip2351);
 
     // Create a valid fake Hakimi tarball for newerSha2
-    const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-${newerSha2}`);
+    const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-renamed-${newerSha2}`);
     fs.mkdirSync(path.join(fakeTarSrc, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(fakeTarSrc, 'payload', 'dist'), { recursive: true });
     fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hakimi-asar.js'), '// stub\n', 'utf8');
     fs.writeFileSync(path.join(fakeTarSrc, 'payload', 'dist', 'meter-region-unlock.js'), '// stub\n', 'utf8');
     const fakeHakimiTar = path.join(tmp, 'hakimi.tar.gz');
-    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-${newerSha2}`]);
+    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha2}`]);
 
     let remoteMainSha = installedSha;
     let stageBuildCalls = 0;
@@ -738,13 +738,13 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
     const zip2351Sha = await builder.computeFileSha512Base64(fakeZip2351);
 
     // Create a valid Hakimi tarball for newerSha
-    const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-${newerSha}`);
+    const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-renamed-${newerSha}`);
     fs.mkdirSync(path.join(fakeTarSrc, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(fakeTarSrc, 'payload', 'dist'), { recursive: true });
     fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hakimi-asar.js'), '// stub\n', 'utf8');
     fs.writeFileSync(path.join(fakeTarSrc, 'payload', 'dist', 'meter-region-unlock.js'), '// stub\n', 'utf8');
     const fakeHakimiTar = path.join(tmp, 'hakimi.tar.gz');
-    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-${newerSha}`]);
+    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha}`]);
 
     let remoteMainSha = installedSha;
     let sawFullManifestRefetch = false;

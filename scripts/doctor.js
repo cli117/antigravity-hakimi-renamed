@@ -26,6 +26,10 @@ function readInfoPlistJson(plistPath) {
   try {
     const xml = fs.readFileSync(plistPath, 'utf8');
     const verMatch = xml.match(/<key>\s*CFBundleShortVersionString\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    const bundleIdMatch = xml.match(/<key>\s*CFBundleIdentifier\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    const bundleNameMatch = xml.match(/<key>\s*CFBundleName\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    const displayNameMatch = xml.match(/<key>\s*CFBundleDisplayName\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    const execMatch = xml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
     const asarBlockMatch = xml.match(
       /<key>\s*Resources\/app\.asar\s*<\/key>\s*<dict>([\s\S]*?)<\/dict>/
     );
@@ -34,6 +38,10 @@ function readInfoPlistJson(plistPath) {
       : null;
     return {
       CFBundleShortVersionString: verMatch ? verMatch[1].trim() : null,
+      CFBundleIdentifier: bundleIdMatch ? bundleIdMatch[1].trim() : null,
+      CFBundleName: bundleNameMatch ? bundleNameMatch[1].trim() : null,
+      CFBundleDisplayName: displayNameMatch ? displayNameMatch[1].trim() : null,
+      CFBundleExecutable: execMatch ? execMatch[1].trim() : null,
       ElectronAsarIntegrity: hashMatch
         ? { 'Resources/app.asar': { hash: hashMatch[1].toLowerCase(), algorithm: 'SHA256' } }
         : null,
@@ -127,12 +135,17 @@ function runDoctor(options = {}) {
   const hakimiPlist = path.join(hakimiApp, 'Contents', 'Info.plist');
   const hakimiAsar = path.join(hakimiApp, 'Contents', 'Resources', 'app.asar');
   const hakimiLs = path.join(hakimiApp, 'Contents', 'Resources', 'bin', 'language_server');
+  const expectedHomeDir = asarEngine.resolveHomeDirName({
+    homeDirName: options.homeDirName,
+    appPath: fs.existsSync(hakimiApp) ? hakimiApp : null,
+  });
+  let asarMods = null;
 
   if (!fs.existsSync(hakimiApp)) {
     push(
       'hakimi_bundle',
       options.allowMissing ? 'WARN' : 'FAIL',
-      '哈基米.app 安装状态',
+      'hakimi.app 安装状态',
       `未找到目标副本: ${hakimiApp}（可运行 bash ./build-hakimi.sh 构建）`
     );
   } else {
@@ -142,7 +155,7 @@ function runDoctor(options = {}) {
         'hakimi_version_sync',
         'WARN',
         '版本同步检查',
-        `官方 v${vs.officialVersion} 领先于 哈基米.app v${vs.hakimiVersion}，建议运行: bash ./build-hakimi.sh`,
+        `官方 v${vs.officialVersion} 领先于 hakimi.app v${vs.hakimiVersion}，建议运行: bash ./build-hakimi.sh`,
         vs
       );
     } else if (vs.hakimiAhead) {
@@ -185,6 +198,7 @@ function runDoctor(options = {}) {
       }
 
       const mods = modulesConfig.inspectDiskModules(hakimiAsar);
+      asarMods = mods;
       if (mods.meterReady && mods.chineseReady) {
         push('hakimi_asar_modules', 'OK', '注入模块就绪度', 'Context Meter 监控与简体中文汉化已就绪');
       } else {
@@ -250,10 +264,108 @@ function runDoctor(options = {}) {
           );
         }
       }
+
+      const bundleId = hakPlistObj?.CFBundleIdentifier || null;
+      const bundleName = hakPlistObj?.CFBundleName || null;
+      const displayName = hakPlistObj?.CFBundleDisplayName || null;
+      const execName = hakPlistObj?.CFBundleExecutable || null;
+      const macosDir = path.join(hakimiApp, 'Contents', 'MacOS');
+      const hasMacosDir = fs.existsSync(macosDir);
+      const expectedExecPath = path.join(macosDir, asarEngine.DEFAULT_EXECUTABLE_NAME);
+      const urlSchemes = Array.isArray(hakPlistObj?.CFBundleURLTypes)
+        ? hakPlistObj.CFBundleURLTypes.flatMap((t) => (Array.isArray(t?.CFBundleURLSchemes) ? t.CFBundleURLSchemes : []))
+        : [];
+
+      const frameworksDir = path.join(hakimiApp, 'Contents', 'Frameworks');
+      const helperApps = [];
+      const helperProblems = [];
+      if (fs.existsSync(frameworksDir)) {
+        try {
+          for (const entry of fs.readdirSync(frameworksDir, { withFileTypes: true })) {
+            if (!entry.isDirectory() || !/helper.*\.app$/i.test(entry.name)) continue;
+            const helperAppPath = path.join(frameworksDir, entry.name);
+            helperApps.push(helperAppPath);
+            const expectedPrefix = `${asarEngine.DEFAULT_APP_NAME} Helper`;
+            if (!entry.name.startsWith(expectedPrefix)) {
+              helperProblems.push(`未重命名 ${entry.name}`);
+              continue;
+            }
+            const expectedName = entry.name.replace(/\.app$/i, '');
+            const helperPlistObj = readInfoPlistJson(path.join(helperAppPath, 'Contents', 'Info.plist'));
+            const helperExecPath = path.join(helperAppPath, 'Contents', 'MacOS', expectedName);
+            if (!fs.existsSync(helperExecPath)) {
+              helperProblems.push(`${entry.name} 缺少可执行文件 ${expectedName}`);
+            }
+            if (helperPlistObj) {
+              if (helperPlistObj.CFBundleDisplayName && helperPlistObj.CFBundleDisplayName !== expectedName) {
+                helperProblems.push(`${entry.name} DisplayName=${helperPlistObj.CFBundleDisplayName}`);
+              }
+              if (helperPlistObj.CFBundleExecutable && helperPlistObj.CFBundleExecutable !== expectedName) {
+                helperProblems.push(`${entry.name} Executable=${helperPlistObj.CFBundleExecutable}`);
+              }
+              if (
+                helperPlistObj.CFBundleIdentifier &&
+                !helperPlistObj.CFBundleIdentifier.startsWith(`${asarEngine.DEFAULT_BUNDLE_ID}.helper`)
+              ) {
+                helperProblems.push(`${entry.name} BundleID=${helperPlistObj.CFBundleIdentifier}`);
+              }
+            }
+          }
+        } catch (e) {
+          helperProblems.push(`读取 Frameworks 异常: ${e.message}`);
+        }
+      }
+
+      if (bundleId || execName || mods.userDataSupported || helperApps.length > 0) {
+        const bundleIdOk = !bundleId || bundleId === asarEngine.DEFAULT_BUNDLE_ID;
+        const bundleNameOk = !bundleName || bundleName === asarEngine.DEFAULT_APP_NAME;
+        const displayNameOk = !displayName || displayName === asarEngine.DEFAULT_APP_NAME;
+        const execNameOk = !execName || execName === asarEngine.DEFAULT_EXECUTABLE_NAME;
+        const execFileOk = !hasMacosDir || fs.existsSync(expectedExecPath);
+        const execOk = execNameOk && execFileOk;
+        const schemesOk =
+          urlSchemes.length === 0 ||
+          (urlSchemes.includes(asarEngine.DEFAULT_URL_SCHEME) && !urlSchemes.includes('antigravity'));
+        const userDataOk =
+          !mods.userDataSupported ||
+          (mods.userDataReady && mods.userDataDirName === asarEngine.DEFAULT_USER_DATA_DIR_NAME);
+        const helpersOk = helperProblems.length === 0;
+        if (bundleIdOk && bundleNameOk && displayNameOk && execOk && schemesOk && userDataOk && helpersOk) {
+          const helperSummary =
+            helperApps.length > 0 ? `, helpers=${helperApps.length} (${asarEngine.DEFAULT_APP_NAME} Helper*)` : '';
+          push(
+            'hakimi_coexistence',
+            'OK',
+            '多开隔离配置',
+            `App=${displayName || bundleName || asarEngine.DEFAULT_APP_NAME}, Exec=${execName || asarEngine.DEFAULT_EXECUTABLE_NAME}, Bundle ID=${bundleId || asarEngine.DEFAULT_BUNDLE_ID}, userData=${mods.userDataDirName || asarEngine.DEFAULT_USER_DATA_DIR_NAME}, scheme=${mods.protocolScheme || urlSchemes[0] || asarEngine.DEFAULT_URL_SCHEME}${helperSummary}`
+          );
+        } else {
+          const helperDetail = helperProblems.length > 0 ? `, helpers=[${helperProblems.join('; ')}]` : '';
+          const execDetail = !execFileOk
+            ? `, 缺少 Contents/MacOS/${asarEngine.DEFAULT_EXECUTABLE_NAME}`
+            : '';
+          push(
+            'hakimi_coexistence',
+            'FAIL',
+            '多开隔离配置',
+            `App=${displayName || 'none'}/${bundleName || 'none'} (期望 ${asarEngine.DEFAULT_APP_NAME}), Exec=${execName || 'none'} (期望 ${asarEngine.DEFAULT_EXECUTABLE_NAME})${execDetail}, Bundle ID=${bundleId || 'none'} (期望 ${asarEngine.DEFAULT_BUNDLE_ID}), schemes=[${urlSchemes.join(',')}], userData=${mods.userDataDirName || 'none'}(ready=${mods.userDataReady})${helperDetail}`
+          );
+        }
+      }
     }
 
     if (!options.skipCodesign && process.platform === 'darwin') {
       try {
+        const frameworksDir = path.join(hakimiApp, 'Contents', 'Frameworks');
+        if (fs.existsSync(frameworksDir)) {
+          for (const entry of fs.readdirSync(frameworksDir, { withFileTypes: true })) {
+            if (entry.isDirectory() && /helper.*\.app$/i.test(entry.name)) {
+              execFileSync('codesign', ['--verify', '--strict', path.join(frameworksDir, entry.name)], {
+                stdio: 'pipe',
+              });
+            }
+          }
+        }
         execFileSync('codesign', ['--verify', '--strict', hakimiApp], { stdio: 'pipe' });
         const sigInfo = hakimiCodesign.inspectAppSignature(hakimiApp);
         let signDetail = 'codesign --verify --strict 通过';
@@ -283,6 +395,38 @@ function runDoctor(options = {}) {
         push('hakimi_region_unlock', 'FAIL', '账号地区解锁补丁', `分析失败: ${e.message}`);
       }
 
+      try {
+        const lsHome = regionUnlock.analyzeHomeDirPatch(hakimiLs, { homeDirName: expectedHomeDir });
+        const asarHomeOk =
+          !asarMods ||
+          !asarMods.homeDirSupported ||
+          (asarMods.homeDirReady && asarMods.homeDirName === expectedHomeDir);
+        if (lsHome.ok && lsHome.status === 'patched' && asarHomeOk) {
+          push(
+            'hakimi_home_dir',
+            'OK',
+            '数据根目录配置',
+            `~/${expectedHomeDir}（language_server ${lsHome.coreSiteCount + lsHome.sandboxSiteCount} 处位点 + app.asar 均已生效）`
+          );
+        } else {
+          const asarDetail =
+            asarMods && asarMods.homeDirSupported
+              ? `app.asar=${asarMods.homeDirName || 'unknown'}(ready=${asarMods.homeDirReady})`
+              : 'app.asar=n/a';
+          const lsDetail = lsHome.ok
+            ? `ls=${lsHome.currentName}->${lsHome.targetName}(${lsHome.status})`
+            : `ls=${lsHome.error || lsHome.status}`;
+          push(
+            'hakimi_home_dir',
+            'FAIL',
+            '数据根目录配置',
+            `期望 ~/${expectedHomeDir}，实际 ${lsDetail}, ${asarDetail}`
+          );
+        }
+      } catch (e) {
+        push('hakimi_home_dir', 'WARN', '数据根目录配置', `检测异常: ${e.message}`);
+      }
+
       if (!options.skipProcess) {
         try {
           const psOut = execFileSync('ps', ['-ax', '-o', 'pid=,lstart=,command='], {
@@ -296,7 +440,7 @@ function runDoctor(options = {}) {
             '运行进程检测',
             procs.length > 0
               ? `检测到 ${procs.length} 个运行中的 language_server 进程 (PID: ${procs.map((p) => p.pid).join(', ')})`
-              : '当前未运行 哈基米.app language_server'
+              : '当前未运行 hakimi.app language_server'
           );
         } catch (e) {
           push('hakimi_process', 'WARN', '运行进程检测', `ps 查询异常: ${e.message}`);
@@ -309,11 +453,12 @@ function runDoctor(options = {}) {
   try {
     const cliRes = cliUnlock.analyzeAgyCli(options.cliBinaryPath || null, {
       homeDir: options.homeDir,
+      homeDirName: expectedHomeDir,
       backupDir: options.cliBackupDir,
       stateDir: options.stateDir,
     });
     if (cliRes.status === 'patched') {
-      push('agy_cli', 'OK', 'agy CLI 解锁状态', `已解锁: ${cliRes.realPath}`);
+      push('agy_cli', 'OK', 'agy CLI 解锁状态', `已解锁 [${cliRes.homeDirName}]: ${cliRes.realPath}`);
     } else if (cliRes.status === 'not_found') {
       const symlinkNote =
         Array.isArray(cliRes.brokenSymlinks) && cliRes.brokenSymlinks.length > 0
@@ -351,7 +496,7 @@ function runDoctor(options = {}) {
 
 function formatReport(report) {
   const lines = [
-    `antigravity-hakimi doctor (${report.checkedAt})`,
+    `antigravity-hakimi-renamed doctor (${report.checkedAt})`,
     `Official: ${report.officialApp}`,
     `Hakimi:   ${report.hakimiApp}`,
     '',
@@ -372,6 +517,7 @@ function parseCliArgs(argv) {
     const a = argv[i];
     if (a === '--app' && argv[i + 1]) opts.appPath = argv[++i];
     else if (a === '--from' && argv[i + 1]) opts.officialApp = argv[++i];
+    else if (a === '--home-dir' && argv[i + 1]) opts.homeDirName = argv[++i];
     else if (a === '--allow-missing') opts.allowMissing = true;
     else if (a === '--json') opts.json = true;
     else if (a === '--skip-codesign') opts.skipCodesign = true;

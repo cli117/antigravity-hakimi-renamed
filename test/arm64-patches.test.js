@@ -71,22 +71,46 @@ function encodeArm64BCond(cond, fromOff, toOff) {
   return (0x54000000 | ((imm19 & 0x7ffff) << 5) | (cond & 0x0f)) >>> 0;
 }
 
+function encodeArm64AdrpAdd(rd, pcVA, targetVA) {
+  const pcPage = Math.floor(pcVA / 4096) * 4096;
+  const tgtPage = Math.floor(targetVA / 4096) * 4096;
+  const immPages = (tgtPage - pcPage) / 4096;
+  const imm21 = immPages & 0x1fffff;
+  const immlo = imm21 & 3;
+  const immhi = (imm21 >>> 2) & 0x7ffff;
+  const adrp = (0x90000000 | (immlo << 29) | (immhi << 5) | (rd & 31)) >>> 0;
+  const imm12 = (targetVA - tgtPage) & 0xfff;
+  const add = (0x91000000 | (imm12 << 10) | ((rd & 31) << 5) | (rd & 31)) >>> 0;
+  return [adrp, add];
+}
+
 function buildSyntheticArm64RegionFixture() {
   const buf = Buffer.alloc(0x4000, 0);
   const textOff = 0x1000;
-  initSyntheticMachOHeader(buf, 0x100000000n, 0x1000n, textOff);
+  const textVA = 0x100000000;
+  initSyntheticMachOHeader(buf, BigInt(textVA), 0x1000n, textOff);
 
   writeSyntheticGopclntab(
     buf,
     0x2000,
-    0x100000000n,
+    BigInt(textVA),
     [
       { entryoff: 0x000, name: 'internal/abi.(*RegArgs).Dump' },
       { entryoff: 0x100, name: 'exa.google/internal/authclient.ValidateAndOnboardAccount' },
+      { entryoff: 0x380, name: 'google3/third_party/oneharness/internal/fs/local/local.init' },
       { entryoff: 0x400, name: 'exa.google/internal/pkg.afterFn' },
     ],
     0x500
   );
+
+  // Place ".gemini" in rodata at 0x3800 and reference it from local.init
+  const homeDirOff = 0x3800;
+  buf.write('.gemini', homeDirOff, 'ascii');
+  const localInitOff = textOff + 0x380;
+  const [adrpW, addW] = encodeArm64AdrpAdd(0, textVA + 0x380, textVA + (homeDirOff - textOff));
+  buf.writeUInt32LE(adrpW, localInitOff);
+  buf.writeUInt32LE(addW, localInitOff + 4);
+  buf.writeUInt32LE(0xd65f03c0, localInitOff + 8); // ret
 
   const fnStart = textOff + 0x100;
   buf.writeUInt32LE(0x528e4cc9, fnStart + 0x04); // movz w9, #0x7266 ("fr" / "free-tie" hint)
@@ -113,7 +137,7 @@ function buildSyntheticArm64RegionFixture() {
   buf.writeUInt32LE(0x7101c95f, p2 + 0x0c); // cmp w10, #0x72 ('r')
   buf.writeUInt32LE(encodeArm64BCond(0x01, p2 + 0x10, T2), p2 + 0x10); // stage-3 b.ne T2
 
-  return { buf, fnStart, p1, p2 };
+  return { buf, fnStart, p1, p2, homeDirOff };
 }
 
 test('meter-region-unlock dynamically locates ineligibleTiers free-tier check while leaving allowedTiers loop and missing logic safe', () => {
@@ -172,7 +196,7 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     const backupDir = path.join(tmp, 'backups');
     fs.mkdirSync(homeDir, { recursive: true });
 
-    const { buf, p1, p2 } = buildSyntheticArm64RegionFixture();
+    const { buf, p1, p2, homeDirOff } = buildSyntheticArm64RegionFixture();
     const loop1Before = buf.readUInt32LE(p1 + 4);
     const cliBin = path.join(homeDir, '.local', 'bin', 'agy');
     fs.mkdirSync(path.dirname(cliBin), { recursive: true });
@@ -184,6 +208,8 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     assert.equal(pre.found, true);
     assert.equal(pre.status, 'unpatched');
     assert.equal(pre.regionUnlock.status, 'unpatched');
+    assert.equal(pre.homeDirPatch.status, 'unpatched');
+    assert.equal(pre.homeDirPatch.targetName, '.hakimi');
 
     const res = cliUnlock.applyAgyCliUnlock({
       binaryPath: cliBin,
@@ -194,14 +220,16 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     });
     assert.equal(res.ok, true);
     assert.equal(res.changed, true);
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
 
     const post = cliUnlock.analyzeAgyCli(cliBin, { homeDir, stateDir });
     assert.equal(post.status, 'patched');
     assert.equal(post.regionUnlock.status, 'patched');
+    assert.equal(post.homeDirPatch.status, 'patched');
     const diskBuf = fs.readFileSync(cliBin);
     assert.equal(diskBuf.readUInt32LE(p1 + 4), loop1Before);
     assert.equal((diskBuf.readUInt32LE(p2 + 4) & 0xfc000000) >>> 0, 0x14000000);
+    assert.equal(diskBuf.subarray(homeDirOff, homeDirOff + 7).toString('ascii'), '.hakimi');
     assert.equal(fs.existsSync(path.join(homeDir, '.gemini', 'config', 'config.json')), false);
 
     const second = cliUnlock.applyAgyCliUnlock({

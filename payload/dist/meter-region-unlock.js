@@ -2,11 +2,17 @@
 'use strict';
 
 const fs = require('fs');
-const { assertNotOfficialAntigravityApp } = require('./asar-engine');
+const {
+  assertNotOfficialAntigravityApp,
+  DEFAULT_HOME_DIR_NAME,
+  normalizeHomeDirName,
+} = require('./asar-engine');
 const {
   sha256Buffer,
   scanGopclntabBySuffix,
   analyzeArm64RegionInRange,
+  analyzeHomeDirInBinary,
+  applyHomeDirSitesToBuffer,
 } = require('./binary-utils');
 
 const MH_MAGIC_64 = 0xfeedfacf;
@@ -42,6 +48,9 @@ function parseMachOTextSection(buf) {
   let off = 32;
   let uuid = null;
   let textSection = null;
+  let textSegVA = 0;
+  let textSegFileOff = 0;
+  let textSegFileSize = 0;
 
   for (let i = 0; i < ncmds && off + 8 <= buf.length; i++) {
     const cmd = buf.readUInt32LE(off);
@@ -51,6 +60,12 @@ function parseMachOTextSection(buf) {
     if (cmd === LC_UUID && cmdsize >= 24) {
       uuid = buf.subarray(off + 8, off + 24).toString('hex');
     } else if (cmd === LC_SEGMENT_64 && cmdsize >= 72) {
+      const segNameHdr = buf.subarray(off + 8, off + 24).toString('ascii').replace(/\0.*$/, '');
+      if (segNameHdr === '__TEXT') {
+        textSegVA = Number(buf.readBigUInt64LE(off + 24));
+        textSegFileOff = Number(buf.readBigUInt64LE(off + 40));
+        textSegFileSize = Number(buf.readBigUInt64LE(off + 48));
+      }
       const nsects = buf.readUInt32LE(off + 64);
       let sectOff = off + 72;
       for (let s = 0; s < nsects && sectOff + 80 <= off + cmdsize; s++) {
@@ -74,9 +89,27 @@ function parseMachOTextSection(buf) {
 
   return {
     ...textSection,
+    textSegVA,
+    textSegFileOff,
+    textSegFileSize,
     uuid,
     arch: 'arm64',
     format: 'Mach-O',
+  };
+}
+
+function makeMachoRodataMapper(macho, bufLen) {
+  const slide = macho.textSegFileSize > 0
+    ? macho.textSegVA - macho.textSegFileOff
+    : macho.textVA - macho.textOff;
+  const maxOff = macho.textSegFileSize > 0
+    ? Math.min(bufLen, macho.textSegFileOff + macho.textSegFileSize)
+    : bufLen;
+  return (va) => {
+    const fo = va - slide;
+    if (!Number.isSafeInteger(fo) || fo < 0 || fo >= maxOff) return null;
+    if (fo >= macho.textOff && fo < macho.textOff + macho.textSize) return null;
+    return fo;
   };
 }
 
@@ -222,6 +255,102 @@ function applyRegionUnlock(targetPath) {
   };
 }
 
+/**
+ * Analyze adaptive 7-byte dotdir (.gemini -> targetName) patch sites in Mach-O ARM64 language_server.
+ * @param {string|Buffer} filePathOrBuf
+ * @param {{ homeDirName?: string }} [options]
+ */
+function analyzeHomeDirPatch(filePathOrBuf, options = {}) {
+  let targetName;
+  try {
+    targetName = normalizeHomeDirName(options.homeDirName, DEFAULT_HOME_DIR_NAME);
+  } catch (e) {
+    return { ok: false, status: 'invalid_target', code: 'INVALID_HOME_DIR_NAME', error: e.message };
+  }
+
+  let buf;
+  if (Buffer.isBuffer(filePathOrBuf)) {
+    buf = filePathOrBuf;
+  } else {
+    const targetPath = String(filePathOrBuf || '');
+    if (!targetPath || !fs.existsSync(targetPath)) {
+      return {
+        ok: false,
+        status: 'missing_file',
+        code: 'FILE_NOT_FOUND',
+        targetName,
+        error: `找不到目标文件: ${targetPath}`,
+      };
+    }
+    buf = fs.readFileSync(targetPath);
+  }
+
+  const sha256 = sha256Buffer(buf);
+  let macho;
+  try {
+    macho = parseMachOTextSection(buf);
+  } catch (e) {
+    return { ok: false, status: 'unsupported', code: 'INVALID_MACHO', targetName, sha256, error: e.message };
+  }
+
+  const res = analyzeHomeDirInBinary(
+    buf,
+    {
+      arch: macho.arch,
+      textVA: macho.textVA,
+      textOff: macho.textOff,
+      textSize: macho.textSize,
+      vaToFileOff: makeMachoRodataMapper(macho, buf.length),
+    },
+    { homeDirName: targetName }
+  );
+
+  return { ...res, uuid: macho.uuid, sha256 };
+}
+
+/**
+ * Apply adaptive 7-byte home-dir patch in Mach-O ARM64 language_server.
+ * Refuses official Antigravity.app paths.
+ * @param {string} targetPath
+ * @param {{ homeDirName?: string }} [options]
+ */
+function applyHomeDirPatch(targetPath, options = {}) {
+  assertNotOfficialAntigravityApp(targetPath, 'apply home-dir patch');
+  const targetName = normalizeHomeDirName(options.homeDirName, DEFAULT_HOME_DIR_NAME);
+  const analysis = analyzeHomeDirPatch(targetPath, { homeDirName: targetName });
+  if (!analysis.ok) return analysis;
+
+  if (analysis.status === 'patched') {
+    return { ...analysis, alreadyPatched: true, changedCount: 0 };
+  }
+
+  const stat = fs.statSync(targetPath);
+  const data = Buffer.from(fs.readFileSync(targetPath));
+  const applied = applyHomeDirSitesToBuffer(data, analysis);
+
+  const verify = analyzeHomeDirPatch(data, { homeDirName: targetName });
+  if (!verify.ok || verify.status !== 'patched') {
+    return {
+      ok: false,
+      status: 'verify_failed',
+      code: 'HOME_DIR_VERIFY_FAILED',
+      targetName,
+      error: `数据根目录补丁内存校验失败: ${verify.error || verify.status}`,
+    };
+  }
+
+  const tmpPath = `${targetPath}.homedir_tmp_${process.pid}`;
+  fs.writeFileSync(tmpPath, data);
+  fs.chmodSync(tmpPath, stat.mode & 0o777);
+  fs.renameSync(tmpPath, targetPath);
+
+  return {
+    ...verify,
+    alreadyPatched: false,
+    changedCount: applied.changedCount,
+  };
+}
+
 function formatHex32(word) {
   return `0x${(word >>> 0).toString(16).padStart(8, '0')}`;
 }
@@ -290,7 +419,10 @@ if (require.main === module) {
 
 module.exports = {
   parseMachOTextSection,
+  makeMachoRodataMapper,
   findGoFunction,
   analyzeRegionUnlock,
   applyRegionUnlock,
+  analyzeHomeDirPatch,
+  applyHomeDirPatch,
 };

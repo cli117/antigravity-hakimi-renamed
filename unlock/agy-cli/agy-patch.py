@@ -23,6 +23,22 @@ import sys
 PCLNTAB_MAGICS = (0xFFFFFFF1, 0xFFFFFFF0)
 FREE_TIE = bytes.fromhex("667265652d746965")
 FUNC_REGION = "authclient.ValidateAndOnboardAccount"
+DEFAULT_HOME_DIR_NAME = ".hakimi"
+ORIGINAL_HOME_DIR_NAME = ".gemini"
+HOME_DIR_NAME_RE = re.compile(r"^\.[A-Za-z0-9_-]{6}$")
+HOME_DIR_CORE_ANCHORS = (
+    "oneharness/internal/fs/local/local.init",
+    "codeassistclient.NewFileTokenStorage",
+    "codeassistclient.DefaultKeyringMarkerPath",
+    "sdk_executor.getStandalonePythonDir",
+)
+HOME_DIR_SANDBOX_ANCHORS = (
+    "autorun.extractGeminiParentHome",
+    "policy.namesGeminiDir",
+    "profiles.defaultProfile",
+    "profiles.baseProfile",
+)
+SCAN_SYMBOLS = (FUNC_REGION,) + HOME_DIR_CORE_ANCHORS + HOME_DIR_SANDBOX_ANCHORS
 
 
 class PatchError(Exception):
@@ -62,6 +78,10 @@ def _macho_container(data):
     if arch is None:
         raise PatchError(f"unsupported Mach-O cputype {cputype:#x}")
     off = 32
+    text_seg_va = 0
+    text_seg_off = 0
+    text_seg_size = 0
+    text_sec = None
     for _ in range(ncmds):
         if off + 8 > len(data):
             break
@@ -69,6 +89,11 @@ def _macho_container(data):
         if size < 8 or off + size > len(data):
             break
         if cmd == 0x19:  # LC_SEGMENT_64
+            segname = data[off + 8:off + 24].rstrip(b"\0")
+            if segname == b"__TEXT" and size >= 56:
+                text_seg_va = struct.unpack_from("<Q", data, off + 24)[0]
+                text_seg_off = struct.unpack_from("<Q", data, off + 40)[0]
+                text_seg_size = struct.unpack_from("<Q", data, off + 48)[0]
             nsects = struct.unpack_from("<I", data, off + 64)[0]
             sect = off + 72
             for _ in range(nsects):
@@ -76,17 +101,23 @@ def _macho_container(data):
                     break
                 if data[sect:sect + 16].rstrip(b"\0") == b"__text":
                     addr, sz, offset = struct.unpack_from("<QQI", data, sect + 32)
-                    return {
-                        "format": "Mach-O",
-                        "arch": arch,
-                        "text_va": addr,
-                        "text_off": offset,
-                        "text_size": sz,
-                        "rela_dyn": None,
-                        "sections": [],
-                    }
+                    text_sec = (addr, sz, offset)
                 sect += 80
         off += size
+    if text_sec is not None:
+        addr, sz, offset = text_sec
+        return {
+            "format": "Mach-O",
+            "arch": arch,
+            "text_va": addr,
+            "text_off": offset,
+            "text_size": sz,
+            "text_seg_va": text_seg_va,
+            "text_seg_off": text_seg_off,
+            "text_seg_size": text_seg_size,
+            "rela_dyn": None,
+            "sections": [],
+        }
     raise PatchError("__text section not found")
 
 
@@ -251,17 +282,19 @@ def build_functions(data, container):
                 if no < 0 or fnm + no >= len(data):
                     continue
                 nm = read_cstr(data, fnm + no, 512)
-                if nm == FUNC_REGION or nm.endswith("/" + FUNC_REGION) or nm.endswith("." + FUNC_REGION):
-                    neo = struct.unpack_from("<I", data, ft + (k + 1) * 8)[0]
-                    found[FUNC_REGION] = {
-                        "name": nm,
-                        "entryoff": eo,
-                        "next_entryoff": neo,
-                        "size": max(0, neo - eo),
-                        "fn_start": go_toff + eo,
-                        "fn_end": go_toff + neo,
-                        "fn_va": go_tva + eo,
-                    }
+                for suf in SCAN_SYMBOLS:
+                    if suf not in found and (nm == suf or nm.endswith("/" + suf) or nm.endswith("." + suf)):
+                        neo = struct.unpack_from("<I", data, ft + (k + 1) * 8)[0]
+                        found[suf] = {
+                            "name": nm,
+                            "entryoff": eo,
+                            "next_entryoff": neo,
+                            "size": max(0, neo - eo),
+                            "fn_start": go_toff + eo,
+                            "fn_end": go_toff + neo,
+                            "fn_va": go_tva + eo,
+                        }
+                if len(found) >= len(SCAN_SYMBOLS):
                     break
 
             return found, go_tva, go_toff, source, nfunc
@@ -423,6 +456,176 @@ def patch_region(data, funcs, arch):
     return True, f"{FUNC_REGION}: patched free-tier branch @ file {bo:#x} ({pbytes.hex(' ')})"
 
 
+def _make_rodata_mapper(container, buf_len):
+    if container["format"] == "ELF64":
+        ro_secs = [
+            sec for sec in container.get("sections", [])
+            if sec[0] != ".text" and sec[1] > 0 and sec[3] > 0
+        ]
+
+        def map_elf(va):
+            for _nm, sa, so, ss in ro_secs:
+                if sa <= va < sa + ss:
+                    fo = so + (va - sa)
+                    if 0 <= fo < buf_len:
+                        return fo
+            return None
+
+        return map_elf
+
+    seg_sz = container.get("text_seg_size", 0)
+    slide = (
+        container["text_seg_va"] - container["text_seg_off"]
+        if seg_sz > 0
+        else container["text_va"] - container["text_off"]
+    )
+    max_off = min(buf_len, container["text_seg_off"] + seg_sz) if seg_sz > 0 else buf_len
+    t_off = container["text_off"]
+    t_end = t_off + container["text_size"]
+
+    def map_macho(va):
+        fo = va - slide
+        if fo < 0 or fo >= max_off:
+            return None
+        if t_off <= fo < t_end:
+            return None
+        return fo
+
+    return map_macho
+
+
+def _extract_rodata_refs(data, container, fn_s, fn_e, va_to_fo):
+    refs = []
+    t_va = container["text_va"]
+    t_off = container["text_off"]
+    start = max(0, fn_s)
+    end = min(len(data), fn_e)
+    if container["arch"] == "arm64":
+        pages = [-1] * 32
+        for p in range(start, end - 3, 4):
+            insn = struct.unpack_from("<I", data, p)[0]
+            pc = t_va + (p - t_off)
+            if (insn & 0x9F000000) == 0x90000000:
+                rd = insn & 31
+                imm = (((insn >> 5) & 0x7FFFF) << 2) | ((insn >> 29) & 3)
+                if imm & 0x100000:
+                    imm -= 0x200000
+                pages[rd] = (pc - (pc % 4096)) + imm * 4096
+            elif (insn & 0xFFC00000) == 0x91000000:
+                rd = insn & 31
+                rn = (insn >> 5) & 31
+                imm12 = (insn >> 10) & 0xFFF
+                if pages[rn] >= 0:
+                    fo = va_to_fo(pages[rn] + imm12)
+                    if fo is not None:
+                        refs.append(fo)
+                if rd == rn:
+                    pages[rd] = -1
+    elif container["arch"] == "x86-64":
+        for p in range(start, end - 6):
+            if data[p] in (0x48, 0x4C) and data[p + 1] == 0x8D and (data[p + 2] & 0xC7) == 0x05:
+                disp = struct.unpack_from("<i", data, p + 3)[0]
+                pc = t_va + (p - t_off)
+                fo = va_to_fo(pc + 7 + disp)
+                if fo is not None:
+                    refs.append(fo)
+    return refs
+
+
+def analyze_home_dir(data, container, funcs, target_name):
+    if not HOME_DIR_NAME_RE.match(target_name):
+        raise PatchError(f"invalid --home-dir '{target_name}' (must match ^\\.[A-Za-z0-9_-]{{6}}$)")
+    va_to_fo = _make_rodata_mapper(container, len(data))
+    core_matches = []
+    for anchor in HOME_DIR_CORE_ANCHORS:
+        fn = funcs.get(anchor)
+        if not fn or fn["fn_end"] <= fn["fn_start"]:
+            continue
+        by_off = {}
+        for fo in _extract_rodata_refs(data, container, fn["fn_start"], fn["fn_end"], va_to_fo):
+            if fo + 7 > len(data):
+                continue
+            cand = data[fo:fo + 7].decode("latin1")
+            if HOME_DIR_NAME_RE.match(cand):
+                by_off[fo] = cand
+        unique = list(by_off.items())
+        if len(unique) > 1:
+            pref = [x for x in unique if x[1] in (ORIGINAL_HOME_DIR_NAME, target_name)]
+            if len(pref) == 1:
+                unique = pref
+        if len(unique) == 1:
+            core_matches.append((anchor, unique[0][0], unique[0][1]))
+        elif len(unique) > 1:
+            raise PatchError(f"ambiguous home-dir candidates in {anchor}")
+
+    if not core_matches:
+        return None
+
+    primary = next((m for m in core_matches if m[0] == HOME_DIR_CORE_ANCHORS[0]), core_matches[0])
+    primary_cur = primary[2]
+    site_map = {}
+    for _anchor, off, cur in core_matches:
+        site_map[off] = cur
+
+    allowed = {primary_cur, target_name}
+    for anchor in HOME_DIR_SANDBOX_ANCHORS:
+        fn = funcs.get(anchor)
+        if not fn or fn["fn_end"] <= fn["fn_start"]:
+            continue
+        for fo in _extract_rodata_refs(data, container, fn["fn_start"], fn["fn_end"], va_to_fo):
+            if fo + 8 > len(data):
+                continue
+            pb = data[fo]
+            if anchor == "autorun.extractGeminiParentHome":
+                if pb not in (0x2F, 0x5C):
+                    continue
+                cand = data[fo + 1:fo + 8].decode("latin1")
+                if cand in allowed:
+                    site_map[fo + 1] = cand
+            elif anchor == "policy.namesGeminiDir":
+                if pb != 0x2F:
+                    continue
+                cand = data[fo + 1:fo + 8].decode("latin1")
+                if cand in allowed:
+                    site_map[fo + 1] = cand
+            elif anchor == "profiles.defaultProfile":
+                if pb != 0x2F or fo + 9 > len(data) or data[fo + 8] != 0x2F:
+                    continue
+                cand = data[fo + 1:fo + 8].decode("latin1")
+                if cand in allowed:
+                    site_map[fo + 1] = cand
+            elif anchor == "profiles.baseProfile":
+                if pb != 0x2F or fo + 16 > len(data):
+                    continue
+                cand = data[fo + 1:fo + 8].decode("latin1")
+                if data[fo + 8:fo + 16] == b"/config/" and cand in allowed:
+                    site_map[fo + 1] = cand
+
+    return sorted(site_map.items())
+
+
+def patch_home_dir(data, container, funcs, target_name):
+    sites = analyze_home_dir(data, container, funcs, target_name)
+    if sites is None:
+        if target_name == ORIGINAL_HOME_DIR_NAME:
+            return False, f"HomeDir: skipped (target={target_name}, no anchors found)"
+        raise PatchError(f"HomeDir({target_name}): core anchor {HOME_DIR_CORE_ANCHORS[0]} not found")
+    target_bytes = target_name.encode("ascii")
+    changed = 0
+    for off, cur in sites:
+        if data[off:off + 7] != cur.encode("latin1"):
+            raise PatchError(f"HomeDir({target_name}): site {off:#x} changed unexpectedly")
+        if cur != target_name:
+            data[off:off + 7] = target_bytes
+            changed += 1
+    if changed == 0:
+        return False, f"HomeDir({target_name}): already patched ({len(sites)} sites)"
+    verify = analyze_home_dir(data, container, funcs, target_name)
+    if not verify or any(cur != target_name for _o, cur in verify):
+        raise PatchError(f"HomeDir({target_name}): in-memory verification failed")
+    return True, f"HomeDir({target_name}): patched {changed}/{len(sites)} sites"
+
+
 def assert_not_official_antigravity(path):
     real_path = os.path.realpath(os.path.abspath(path))
     forbidden_roots = (
@@ -528,10 +731,18 @@ def resign(path, container_format, identifier=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--binary", default=None, help="path to agy CLI binary (auto-detected if omitted)")
+    ap.add_argument(
+        "--home-dir",
+        default=os.environ.get("HAKIMI_HOME_DIR_NAME") or DEFAULT_HOME_DIR_NAME,
+        help="7-byte home dotdir name (default: .hakimi)",
+    )
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--in-place", action="store_true")
     ap.add_argument("--locate", action="store_true", help="print symbols only")
     args = ap.parse_args()
+    home_dir_name = (args.home_dir or DEFAULT_HOME_DIR_NAME).strip()
+    if not HOME_DIR_NAME_RE.match(home_dir_name):
+        raise PatchError(f"invalid --home-dir '{home_dir_name}' (must be 7-byte dotdir like .hakimi or .gemini)")
 
     src_arg = args.binary if args.binary else detect_default_agy_binary()
     src = os.path.abspath(os.path.expanduser(src_arg))
@@ -561,6 +772,9 @@ def main():
 
     ok, msg = patch_region(data, funcs, arch)
     print(("[*] " if ok else "[=] ") + msg)
+
+    hd_ok, hd_msg = patch_home_dir(data, container, funcs, home_dir_name)
+    print(("[*] " if hd_ok else "[=] ") + hd_msg)
 
     after = hashlib.sha256(bytes(data)).hexdigest()
     if args.dry_run:

@@ -6,7 +6,114 @@ const os = require('os');
 const crypto = require('crypto');
 
 const OFFICIAL_ANTIGRAVITY_NAMES = new Set(['antigravity.app', 'antigravity.app.orig']);
-const DEFAULT_HAKIMI_APP = '/Applications/哈基米.app';
+const DEFAULT_HAKIMI_APP = '/Applications/hakimi.app';
+const DEFAULT_APP_NAME = 'Hakimi';
+const DEFAULT_EXECUTABLE_NAME = 'Hakimi';
+const DEFAULT_BUNDLE_ID = 'com.hakimi.meow';
+const DEFAULT_URL_SCHEME = 'hakimi';
+const DEFAULT_USER_DATA_DIR_NAME = 'Hakimi';
+const DEFAULT_APP_DESCRIPTION = 'Hakimi - Meow-Powered Agentic Desktop Application';
+const ORIGINAL_HOME_DIR_NAME = '.gemini';
+const DEFAULT_HOME_DIR_NAME = '.hakimi';
+const HOME_DIR_NAME_RE = /^\.[A-Za-z0-9_-]{6}$/;
+
+function readBundleExecutableName(appBundlePath) {
+  if (!appBundlePath || typeof appBundlePath !== 'string') return null;
+  return withNoAsar(() => {
+    try {
+      const plistPath = path.join(path.resolve(appBundlePath), 'Contents', 'Info.plist');
+      if (!fs.existsSync(plistPath)) return null;
+      const xml = fs.readFileSync(plistPath, 'utf8');
+      const m = xml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+      const name = m ? m[1].trim() : '';
+      return name && !/[\\/\0]/.test(name) ? name : null;
+    } catch {
+      return null;
+    }
+  });
+}
+
+function resolveMainExecutablePath(appBundlePath) {
+  if (!appBundlePath || typeof appBundlePath !== 'string') return null;
+  const bundle = path.resolve(appBundlePath);
+  const macosDir = path.join(bundle, 'Contents', 'MacOS');
+  const plistExec = readBundleExecutableName(bundle);
+  const candidates = [];
+  for (const name of [plistExec, DEFAULT_EXECUTABLE_NAME, 'Antigravity']) {
+    if (name && !candidates.includes(name)) candidates.push(name);
+  }
+  return withNoAsar(() => {
+    for (const name of candidates) {
+      const candidatePath = path.join(macosDir, name);
+      try {
+        if (fs.existsSync(candidatePath) && fs.statSync(candidatePath).isFile()) {
+          return candidatePath;
+        }
+      } catch {}
+    }
+    return path.join(macosDir, plistExec || DEFAULT_EXECUTABLE_NAME);
+  });
+}
+
+function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
+  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  if (override) return path.resolve(override);
+  if (platform === 'darwin') {
+    return path.join(homeDir, 'Library', 'Application Support', DEFAULT_USER_DATA_DIR_NAME);
+  }
+  if (platform === 'win32') {
+    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), DEFAULT_USER_DATA_DIR_NAME);
+  }
+  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), DEFAULT_USER_DATA_DIR_NAME);
+}
+
+function normalizeHomeDirName(raw, fallback = DEFAULT_HOME_DIR_NAME) {
+  if (raw === undefined || raw === null) return fallback;
+  const trimmed = String(raw).trim();
+  if (!trimmed) return fallback;
+  if (!HOME_DIR_NAME_RE.test(trimmed)) {
+    throw new Error(
+      `无效数据根目录名 "${trimmed}"：必须以 "." 开头且总长度精确为 7 个 ASCII 字符（[A-Za-z0-9_-]，例如 .hakimi 或 .gemini）`
+    );
+  }
+  return trimmed;
+}
+
+function readBundleHomeDirName(appBundlePath) {
+  if (!appBundlePath || typeof appBundlePath !== 'string') return null;
+  return withNoAsar(() => {
+    try {
+      const metaPath = path.join(path.resolve(appBundlePath), 'Contents', 'Resources', 'hakimi-build-meta.json');
+      if (!fs.existsSync(metaPath)) return null;
+      const parsed = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+      const raw = typeof parsed?.homeDirName === 'string' ? parsed.homeDirName.trim() : '';
+      return HOME_DIR_NAME_RE.test(raw) ? raw : null;
+    } catch {
+      return null;
+    }
+  });
+}
+
+function resolveHomeDirName(options = {}) {
+  if (options && options.homeDirName !== undefined && options.homeDirName !== null && String(options.homeDirName).trim() !== '') {
+    return normalizeHomeDirName(options.homeDirName, DEFAULT_HOME_DIR_NAME);
+  }
+  const env = (options && options.env) || process.env;
+  if (env && env.HAKIMI_HOME_DIR_NAME && String(env.HAKIMI_HOME_DIR_NAME).trim() !== '') {
+    return normalizeHomeDirName(env.HAKIMI_HOME_DIR_NAME, DEFAULT_HOME_DIR_NAME);
+  }
+  if (options && options.appPath) {
+    const fromExplicit = readBundleHomeDirName(options.appPath);
+    if (fromExplicit) return fromExplicit;
+  } else if (process.resourcesPath) {
+    const bundle = getAppBundleRoot(process.resourcesPath);
+    if (bundle && !isOfficialAntigravityPath(bundle)) {
+      const fromRunning = readBundleHomeDirName(bundle);
+      if (fromRunning) return fromRunning;
+    }
+  }
+  return DEFAULT_HOME_DIR_NAME;
+}
 
 function withNoAsar(fn) {
   const prev = process.noAsar;
@@ -119,7 +226,7 @@ function getStateDir() {
       : process.platform === 'darwin'
         ? path.join(home, 'Library', 'Application Support')
         : process.env.XDG_STATE_HOME || path.join(home, '.local', 'state');
-  const dir = path.join(base, 'AntigravityContextMeter');
+  const dir = path.join(base, 'AntigravityContextMeterRenamed');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -490,6 +597,21 @@ function loadAsarEngine() {
 module.exports = {
   OFFICIAL_ANTIGRAVITY_NAMES,
   DEFAULT_HAKIMI_APP,
+  DEFAULT_APP_NAME,
+  DEFAULT_EXECUTABLE_NAME,
+  DEFAULT_BUNDLE_ID,
+  DEFAULT_URL_SCHEME,
+  DEFAULT_USER_DATA_DIR_NAME,
+  DEFAULT_APP_DESCRIPTION,
+  ORIGINAL_HOME_DIR_NAME,
+  DEFAULT_HOME_DIR_NAME,
+  HOME_DIR_NAME_RE,
+  readBundleExecutableName,
+  resolveMainExecutablePath,
+  getDefaultUserDataDir,
+  normalizeHomeDirName,
+  readBundleHomeDirName,
+  resolveHomeDirName,
   withNoAsar,
   isOfficialAntigravityPath,
   assertNotOfficialAntigravityApp,

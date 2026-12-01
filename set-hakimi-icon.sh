@@ -1,8 +1,8 @@
 #!/bin/bash
-# 快速替换已构建 /Applications/哈基米.app 的应用图标（无需重跑完整 build）
+# 快速替换已构建 /Applications/hakimi.app 的应用图标（无需重跑完整 build）
 #
 # 说明：
-#   - 仅更新 哈基米.app 的 Contents/Resources/icon.icns（访达/启动台）
+#   - 仅更新 hakimi.app 的 Contents/Resources/icon.icns（访达/启动台）
 #     和 Contents/Resources/app.asar 内根目录 icon.png（运行态 Dock 图标），
 #     并更新 Info.plist ASAR 完整性摘要 + 重签外层 bundle。
 #   - 绝不触碰 /Applications/Antigravity.app，也不重新复制/修改 205MB language_server，
@@ -17,7 +17,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-APP="/Applications/哈基米.app"
+APP="/Applications/hakimi.app"
 SRC=""
 ICON_PATH=""
 RAW_ICON=0
@@ -35,7 +35,7 @@ usage() {
   --raw-icon            配合 --icon 使用，不自动添加 macOS 圆角矩形留白遮罩
   --restore             还原为官方 /Applications/Antigravity.app 默认图标（只读读取，不改官方应用）
   --from <path>         配合 --restore 指定只读官方 Antigravity.app 源路径
-  --app <path>          指定要替换图标的已构建 .app 路径 (默认: /Applications/哈基米.app；严禁指向官方应用)
+  --app <path>          指定要替换图标的已构建 .app 路径 (默认: /Applications/hakimi.app；严禁指向官方应用)
   -r, --restart         若目标应用当前正在运行，自动优雅退出后再替换并重新打开
   --sign-identity <id>  可选：指定 macOS 代码签名证书名称或 40 位 SHA-1 哈希
   --adhoc               可选：强制使用临时 ad-hoc 签名 (--sign -)
@@ -140,7 +140,12 @@ assertNotOfficialAntigravityApp(process.argv[2], "替换应用图标");
 [[ -d "$APP" ]] || { echo "找不到已构建的应用: $APP （请先运行 bash ./build-hakimi.sh）" >&2; exit 1; }
 [[ -f "$APP/Contents/Info.plist" ]] || { echo "目标缺少 Contents/Info.plist: $APP" >&2; exit 1; }
 [[ -f "$APP/Contents/Resources/app.asar" ]] || { echo "目标缺少 Contents/Resources/app.asar: $APP" >&2; exit 1; }
-[[ -f "$APP/Contents/MacOS/Antigravity" ]] || { echo "目标缺少 Contents/MacOS/Antigravity: $APP" >&2; exit 1; }
+MAIN_EXEC="$(node -e '
+const path = require("path");
+const { resolveMainExecutablePath } = require(path.join(process.argv[1], "payload", "dist", "asar-engine.js"));
+process.stdout.write(resolveMainExecutablePath(process.argv[2]) || "");
+' "$SCRIPT_DIR" "$APP")"
+[[ -n "$MAIN_EXEC" && -f "$MAIN_EXEC" ]] || { echo "目标缺少主可执行文件 (Contents/MacOS/Hakimi 或 Antigravity): $APP" >&2; exit 1; }
 
 if [[ $RESTORE -eq 1 ]]; then
   if [[ -z "$SRC" ]]; then
@@ -287,7 +292,6 @@ with open(plist_path, 'wb') as f:
 PY
 
 # 刷新主二进制 inode，避免 Apple Silicon cs_blob 缓存旧签名导致 SIGKILL
-MAIN_EXEC="$APP/Contents/MacOS/Antigravity"
 cp -p "$MAIN_EXEC" "$MAIN_EXEC.tmp_inode"
 mv -f "$MAIN_EXEC.tmp_inode" "$MAIN_EXEC"
 

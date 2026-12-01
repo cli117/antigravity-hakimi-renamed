@@ -1,6 +1,6 @@
-# antigravity-hakimi (`哈基米.app`)
+# antigravity-hakimi-renamed (`hakimi.app`)
 
-> 面向 **macOS Apple Silicon (ARM64)**，直接从官方更新源拉取并验签最新版 Antigravity（无需预先安装原版，也可离线基于本地只读 `/Applications/Antigravity.app`）构建独立增强版桌面客户端 **`/Applications/哈基米.app`**。与官方客户端共享 Google 登录态、历史对话与设置，同时严格保持官方 `/Applications/Antigravity.app`（及 `.orig`）只读不改。
+> 面向 **macOS Apple Silicon (ARM64)**，直接从官方更新源拉取并验签最新版 Antigravity（无需预先安装原版，也可离线基于本地只读 `/Applications/Antigravity.app`）构建独立增强版桌面客户端 **`/Applications/hakimi.app`**。默认将数据根目录重定向至 **`~/.hakimi`**（可通过 `--home-dir <7字节目录名>` 自定义或传 `--home-dir .gemini` 切回官方目录，并同步覆盖 `agy` CLI 与应用内自动升级），同时严格保持官方 `/Applications/Antigravity.app`（及 `.orig`）只读不改。
 
 ---
 
@@ -8,11 +8,11 @@
 
 1. **账号地区 / Free-tier 自适应解锁与版本同步检测**
    - [`meter-region-unlock.js`](payload/dist/meter-region-unlock.js) 动态解析 `language_server` Mach-O Go `.gopclntab` 符号表与 `authclient.ValidateAndOnboardAccount` 指令特征，自动定位 `"free-tier"` 限制分支并写入无条件跳转，不依赖写死 SHA-256 或固定偏移。
-   - **`agy` CLI 地区解锁（macOS ARM64 & Linux `x86-64` / `arm64`）**：[`meter-cli-unlock.js`](payload/dist/meter-cli-unlock.js) 与独立 Python 版 [`unlock/agy-cli/agy-patch.py`](unlock/agy-cli/agy-patch.py) 支持在 macOS 和 Linux（兼容 ELF64 PIE `.rela.dyn`）上对本机 `agy` CLI 二进制执行自适应地区解锁。
-   - **语义化版本同步检测**：比对只读官方 `/Applications/Antigravity.app` 与 `/Applications/哈基米.app` 的 `CFBundleShortVersionString`，仅当官方版本**高于**哈基米版本时弹出同步提示；当哈基米通过内置升级超前于本地只读官方版时自动放行。
+   - **`agy` CLI 地区解锁与 `~/.hakimi` 目录同步（macOS ARM64 & Linux `x86-64` / `arm64`）**：[`meter-cli-unlock.js`](payload/dist/meter-cli-unlock.js) 与独立 Python 版 [`unlock/agy-cli/agy-patch.py`](unlock/agy-cli/agy-patch.py) 支持在 macOS 和 Linux（兼容 ELF64 PIE `.rela.dyn`）上对本机 `agy` CLI 二进制执行自适应地区解锁，并同步将主数据目录重定向至 `--home-dir`（默认 `.hakimi`）。
+   - **语义化版本同步检测**：比对只读官方 `/Applications/Antigravity.app` 与 `/Applications/hakimi.app` 的 `CFBundleShortVersionString`，仅当官方版本**高于**哈基米版本时弹出同步提示；当哈基米通过内置升级超前于本地只读官方版时自动放行。
 
 2. **双源静默自动升级与一键原子冷替换**
-   - **官方反重力 + 哈基米本体双源追新**：直接读取 `app-update.yml` 拉取官方最新 `latest-arm64-mac.yml`（兼容仅含 `version` 的极简清单，仅哈基米升级需要底包时自动去 `x-app-version` 重拉完整清单）与 `Antigravity.zip`（校验 `SHA-512` 与 Google LLC Developer ID 代码签名）；同时通过公开 `github.com` Web 端点（`commits/main.atom` + Git Smart HTTP `info/refs` 兜底与轻量 `compare/*.patch` 祖先探测，零 `api.github.com` 调用，避免共享出口 IP 限流）追踪 `cli117/antigravity-hakimi` 的 `main` 提交，基于包内 `hakimi-build-meta.json` 仅在 `ahead` 时触发，避免误降级本地开发版。后台通过 Electron 内置 Node（`ELECTRON_RUN_AS_NODE=1`）完成构建，不依赖本地仓库路径、`git` 或系统 `node`。
+   - **官方反重力 + 哈基米本体双源追新**：直接读取 `app-update.yml` 拉取官方最新 `latest-arm64-mac.yml`（兼容仅含 `version` 的极简清单，仅哈基米升级需要底包时自动去 `x-app-version` 重拉完整清单）与 `Antigravity.zip`（校验 `SHA-512` 与 Google LLC Developer ID 代码签名）；同时通过公开 `github.com` Web 端点（`commits/main.atom` + Git Smart HTTP `info/refs` 兜底与轻量 `compare/*.patch` 祖先探测，零 `api.github.com` 调用，避免共享出口 IP 限流）追踪 `cli117/antigravity-hakimi-renamed` 的 `main` 提交，基于包内 `hakimi-build-meta.json` 仅在 `ahead` 时触发，避免误降级本地开发版。后台通过 Electron 内置 Node（`ELECTRON_RUN_AS_NODE=1`）完成构建，不依赖本地仓库路径、`git` 或系统 `node`。
    - **仅验证成功才提示**：检测到上游更新后在独立沙盒静默执行全套构建与校验（`region-unlock` + `pack-hakimi-asar` + `ElectronAsarIntegrity` SHA-256 + 自定义图标沿用 + `codesign --verify --strict`）。**只有全部通过**，顶栏才会亮起「重启更新」提示；点击后由零外部依赖的脱离式冷替换进程 [`hakimi-upgrade-helper.js`](payload/dist/hakimi-upgrade-helper.js) 完成零存活退出屏障、`SingletonLock` 清理、同盘 APFS 原子替换（失败通过 `.prev` 自动回滚）与干净环境重启。
    - **失败静默隔离与原生更新器接管**：若官方新版本导致补丁不兼容，顶栏保持安静且不影响当前版本，仅在「设置」面板更新卡片记录具体失败阶段诊断，并跳过该不兼容版本直到哈基米 `main` 有新提交再重试（期间若 `main` 领先仍可回退执行仅哈基米升级）。同时在模块边界包装接管原生 `dist/updater.js`，禁用必然验签失败的 Squirrel.Mac，消除原版更新按钮闪现消失问题。
    - **严格磁盘防囤积**：官方干净 `Antigravity.zip` 仅维护单槽位缓存（对应当前已安装版本，并避免与 `~/Library/Caches/com.google.antigravity/` 重复留存），哈基米源码 tarball 与失败沙盒用完即删，`.prev` 替换成功后立刻清理，启动时自动执行 Orphan GC 清扫异常中断残留。仅限 macOS 本机窗口，Remote SSH 窗口自动隐藏。
@@ -20,7 +20,7 @@
 3. **macOS 钥匙串多账号冷切换**
    - 入口位于左下角模型额度卡片标题栏人像图标（停留在未登录页且已有备份账号时，左下角自动浮现快捷切回胶囊；「配置」页同步提供管理卡片），支持保存/更新账号快照、自动同步活动账号最新订阅档位（含 `Google AI Ultra 5x` / `20x` 区分）、行内编辑备注名、添加新账号（不吊销原号 Refresh Token）与两步删除 Vault 备份。
    - **外部接力全冷停换盘**：切换时由零外部依赖的脱离式子进程 [`meter-account-cold-helper.js`](payload/dist/meter-account-cold-helper.js) 等待 `哈基米.app`、`language_server` 与 sidecars 全部归零并清理残留 `SingletonLock`，再执行原子换盘与干净环境变量重启（`open -n`），避免运行中热切导致的内存旧状态残留。
-   - **防串号、防误覆盖与零明文落盘**：凭据严格存放于 macOS 系统钥匙串（活动槽位 `("gemini", "antigravity")` ↔ Vault `antigravity-hakimi-accounts`），写入走 `/usr/bin/security -i` stdin 管道，状态刷新仅用不带 `-w` 的元数据探测；写入与匹配以钥匙串凭据内嵌身份为准，检测到当前会话与钥匙串凭据不一致时主动告警并阻止误覆盖他人 Vault 或档位。切换时拦截运行中的 `agy` CLI，清理 `credential-user-scope`、降级 Token 文件与缓存 Mendel 开关，并按账号还原 `agy.onboarding.lastLoginUsername` / `lastLoginIsGcpTos` 以免重复弹出引导确认窗，同时保留 `installation_id` 与共享历史对话。
+   - **防串号、防误覆盖与零明文落盘**：凭据严格存放于 macOS 系统钥匙串（活动槽位 `("gemini", "antigravity")` ↔ Vault `antigravity-hakimi-renamed-accounts`），写入走 `/usr/bin/security -i` stdin 管道，状态刷新仅用不带 `-w` 的元数据探测；写入与匹配以钥匙串凭据内嵌身份为准，检测到当前会话与钥匙串凭据不一致时主动告警并阻止误覆盖他人 Vault 或档位。切换时拦截运行中的 `agy` CLI，清理 `credential-user-scope`、降级 Token 文件与缓存 Mendel 开关，并按账号还原 `agy.onboarding.lastLoginUsername` / `lastLoginIsGcpTos` 以免重复弹出引导确认窗，同时保留 `installation_id` 与共享历史对话。
    - **Remote SSH 远端只读选号冷切**：在 Remote SSH 窗口中支持直接选用本机 macOS 钥匙串 Vault 内已保存的账号（隐藏并拦截保存/新增/改名/删除等本地 Vault 变更操作；远端未登录时同样在左下角浮现快捷切入胶囊）。确认后通过一次性内存凭据经 SSH stdin 在停服后以 `0600` 原子写入远端 `~/.gemini/jetski-standalone-oauth-token`、清理远端 `credential-user-scope` / `antigravity-keyring-unavailable`、同步本机 `app_storage.ssh-<hostId>.json` 引导状态并自动重启远端 `language_server` 原地重连（远端运行 `agy` CLI 时自动拦截不中断旧服务，本机桌面端登录态不受影响）。
 
 4. **左下角模型额度卡片、模型显示管理、Effort 速切与自定义快捷键**
@@ -46,14 +46,14 @@
 8. **应用内实时预览换图标与一键健康诊断**
    - **应用内直接更换/还原图标**（「配置」页「应用图标（哈基米）」卡片）：支持点击选图或从 Finder 直接拖入本地图片（`PNG` / `JPG` / `WebP` / `HEIC` / `ICNS` 等），实时渲染 **当前 → 新图标** 预览并支持在线切换「自动添加 macOS 圆角留白遮罩 / 原图直出」；点击应用后先在隔离沙盒（APFS CoW 克隆）完成图标替换、ASAR 摘要更新与 `codesign --verify --strict` 校验，全部通过后再经脱离式冷替换进程原子替换并重启；支持一键恢复官方默认图标（依次只读提取本地官方包 / 单槽底包缓存 / 自动留存的默认图标快照），后续覆盖构建与自动升级会自动沿用自定义图标。Remote SSH 窗口自动隐藏并拦截。
    - 命令行仍支持 `build-hakimi.sh --icon` / `--raw-icon` / `--default-icon` 与 `set-hakimi-icon.sh` 原位秒级换图。
-   - `npm run doctor`（[`scripts/doctor.js`](scripts/doctor.js)）一键只读核查官方纯净隔离、语义化版本同步、`ElectronAsarIntegrity` 摘要、`codesign --verify --strict`、原生更新器接管状态、地区解锁状态、运行进程与 `agy` CLI 状态。
+   - `npm run doctor`（[`scripts/doctor.js`](scripts/doctor.js)）一键只读核查官方纯净隔离、语义化版本同步、`ElectronAsarIntegrity` 摘要、外层及全部嵌套 `Hakimi Helper*.app` 的 `codesign --verify --strict`、多开隔离配置（`com.hakimi.meow` / `Hakimi` / `Hakimi Helper*.app` / `userData` / `hakimi://`）、数据根目录配置（`~/.hakimi`）、原生更新器接管状态、地区解锁状态、运行进程与 `agy` CLI 状态。
 
 ---
 
 ## 安全与隔离设计
 
 - **只读官方守卫 (`assertNotOfficialAntigravityApp`)**：构建、签名、图标替换与冷切换重启全链路强制校验目标路径绝非 `/Applications/Antigravity.app`、`/Applications/Antigravity.app.orig` 或其符号链接。
-- **Bundle 身份保留**：`/Applications/哈基米.app` 保留内部 `CFBundleIdentifier` (`com.google.antigravity`) 与可执行文件名 `Antigravity`，与官方客户端共享登录态与本地会话目录。
+- **多开隔离设计**：`/Applications/hakimi.app` 使用独立 `CFBundleIdentifier` (`com.hakimi.meow`)、主可执行文件与子进程名 `Hakimi`（`Contents/MacOS/Hakimi` 及 `Contents/Frameworks/Hakimi Helper*.app` 全部重命名与本地重签）、URL Scheme (`hakimi://`) 与 Electron `userData` 目录（`~/Library/Application Support/Hakimi`），并默认将数据根目录重定向至 `~/.hakimi`，支持与 `/Applications/哈基米.app` / 官方 `Antigravity.app` 同时运行（`app.asar/package.json` 保留 `antigravity` 包名以维持 `~/.hakimi/antigravity` 目录结构；macOS 钥匙串活动登录槽位 `("gemini", "antigravity")` 仍与原版共用，同账号并行使用无冲突）。
 - **持久化本机代码签名（保留 TCC 系统权限）**：首次执行 `build-hakimi.sh` 会自动通过系统 `/usr/bin/openssl` 在用户登录钥匙串生成每机唯一的 10 年期自签代码签名证书 `Hakimi Local Codesign`（仅需一次 Touch ID / 密码批准 `codeSign` 信任，无需 `sudo`，仓库不包含任何私钥）；后续重构建、应用内自动升级与换图标均自动沿用同一证书，使「完全磁盘访问权限」等 macOS 系统隐私授权持久保留（无界面环境或取消授权时自动回退 ad-hoc）。
 - **零提示词与零外发请求篡改**：不修改任何系统提示词、工具声明或会话消息正文，预加载脚本与渲染层不包含任何 `fetch` / `WebSocket` / `XMLHttpRequest` 外发请求拦截钩子。
 
@@ -61,11 +61,15 @@
 
 ## 快速使用
 
-### 1. 构建并安装 `/Applications/哈基米.app`
+### 1. 构建并安装 `/Applications/hakimi.app`
 
 ```bash
-# 一键安装或升级（默认拉取/复用官方最新签名版 + 覆盖安装 + 解锁本机 agy CLI + 自动打开/重启）
+# 一键安装或升级（默认拉取/复用官方最新签名版 + 覆盖安装 + 数据目录 ~/.hakimi + 解锁并同步本机 agy CLI + 自动打开/重启）
 bash ./build-hakimi.sh
+
+# 自定义 7 字节数据根目录（或显式切回 ~/.gemini）
+bash ./build-hakimi.sh --home-dir .hakimi
+bash ./build-hakimi.sh --home-dir .gemini
 
 # 指定一张本地图片作为应用图标（支持 PNG/JPG/WebP/HEIC/ICNS）
 bash ./build-hakimi.sh --icon ~/Pictures/hakimi.jpg
@@ -104,7 +108,7 @@ python3 linux/hakimi-linux.py install-timer   # 更新后自动重打（systemd 
 
 `linux/hakimi-linux.py` 的详细说明（目标发现规则、备份清单、定时器、运行中进程处理）见 [`linux/README.md`](linux/README.md)。
 
-### 3. 为已构建的 `哈基米.app` 快速换图标
+### 3. 为已构建的 `hakimi.app` 快速换图标
 
 `set-hakimi-icon.sh` 原位替换 `.icns` 与 `app.asar/icon.png` 并刷新完整性与签名（约 1~2 秒，不重新复制 `language_server`）：
 
@@ -121,7 +125,7 @@ bash ./set-hakimi-icon.sh --restore --restart
 
 ### 4. 构建参数说明
 
-直接运行 `./build-hakimi.sh` 即可一步完成：**拉取/复用官方最新签名版**（断网时自动回退本机官方源）→ **覆盖安装** → **联动解锁本机 `agy` CLI** → **自动重启或首次打开 `哈基米.app`**（Linux 上则自动仅解锁 `agy` CLI）。
+直接运行 `./build-hakimi.sh` 即可一步完成：**拉取/复用官方最新签名版**（断网时自动回退本机官方源）→ **重定向数据目录至 `~/.hakimi` 并完成多开与 `Hakimi Helper*.app` 隔离重签** → **覆盖安装** → **联动解锁并同步本机 `agy` CLI** → **自动重启或首次打开 `hakimi.app`**（Linux 上则自动仅解锁并同步 `agy` CLI）。
 
 ```text
 ./build-hakimi.sh [选项]
@@ -129,7 +133,7 @@ bash ./set-hakimi-icon.sh --restore --restart
   --local                         强制纯离线使用本机只读官方源 (优先 /Applications/Antigravity.app.orig，其次 /Applications/Antigravity.app)
   --from <path>                   显式指定只读官方 Antigravity.app 本地源路径
   --fetch-latest                  强制从官方更新源拉取/复用最新 Antigravity（默认已开启；显式指定时断网不回退本机旧版）
-  --app <path>                    指定输出 .app 路径 (默认: /Applications/哈基米.app；严禁指向官方 Antigravity.app)
+  --app <path>                    指定输出 .app 路径 (默认: /Applications/hakimi.app；严禁指向官方 Antigravity.app)
   -i, --icon <path>               指定本地图片作为应用图标 (不传时若旧副本已有自定义图标会自动保留)
   --raw-icon                      配合 --icon 使用，不自动添加 macOS 圆角矩形留白遮罩
   --default-icon                  覆盖旧副本时强制恢复为默认官方图标
@@ -138,6 +142,7 @@ bash ./set-hakimi-icon.sh --restore --restart
   --no-overwrite                  若输出 .app 路径已存在则报错退出而不覆盖
   --cli-only                      仅对本机 agy CLI 执行地区解锁，跳过 macOS 桌面应用构建（支持 Linux 与 macOS）
   --cli-bin <path>                指定 agy 二进制路径并严格校验解锁
+  --home-dir <name>               自定义用户主目录下的数据目录名 (精确 7 字节 dotdir，默认: .hakimi；传 .gemini 恢复官方默认，也可通过 HAKIMI_HOME_DIR_NAME 设置)
   --client-lang <zh-CN|en>        初始化桌面端界面语言 (首次默认为 zh-CN)
   --sign-identity <id>            可选：指定 macOS 代码签名证书名称或 40 位 SHA-1 哈希（也可通过 HAKIMI_CODESIGN_IDENTITY 设置）
   --adhoc                         可选：强制使用临时 ad-hoc 签名 (--sign -)，跳过本机持久化代码签名证书自动配置
@@ -166,25 +171,25 @@ bash ./build-hakimi.sh --stage-only --local
 
 ## 目录结构
 
-- `build-hakimi.sh`：一键拉取/复用官方最新签名版（断网自动回退本地源，也支持 `--local` / `--from`）、自定义图标处理、自适应地区解锁、ASAR 重打包、`hakimi-build-meta.json` 写入、`ElectronAsarIntegrity` 同步、`codesign` 签名、默认覆盖与自动打开/重启及 CLI 解锁脚本
-- `set-hakimi-icon.sh`：针对已构建 `哈基米.app` 原位秒级替换/还原图标的轻量脚本
+- `build-hakimi.sh`：一键拉取/复用官方最新签名版（断网自动回退本地源，也支持 `--local` / `--from`）、自定义图标处理、自适应地区解锁与 `--home-dir`（默认 `.hakimi`）重定向、ASAR 重打包、多开隔离（`com.hakimi.meow` / `Contents/MacOS/Hakimi` / `Hakimi Helper*.app` / `hakimi://`）、`hakimi-build-meta.json` 写入、`ElectronAsarIntegrity` 同步、嵌套 Helper 与外层 `codesign` 签名、默认覆盖与自动打开/重启及 CLI 解锁脚本
+- `set-hakimi-icon.sh`：针对已构建 `hakimi.app` 原位秒级替换/还原图标的轻量脚本
 - `scripts/`：
   - `build-renderer.js`：将 `src/renderer/*` 编译拼装为 `payload/dist/meter-renderer.js`
-  - `pack-hakimi-asar.js` / `replace-asar-icon.js`：调用自包含打包器重打包官方 `app.asar`、注入主进程/预加载（含 Markdown `singleTilde: false` 修复）/Remote SSH/`dist/updater.js` 钩子、替换内置 `icon.png` 并计算头摘要 SHA-256
+  - `pack-hakimi-asar.js` / `replace-asar-icon.js`：调用自包含打包器重打包官方 `app.asar`、注入主进程/预加载（含 Markdown `singleTilde: false` 修复、`dist/paths.js`/`dist/languageServer.js` 主目录重定向与 `dist/main.js` `userData`/协议隔离）/Remote SSH/`dist/updater.js` 钩子、替换内置 `icon.png` 并计算头摘要 SHA-256
   - `build-macos-icon.js`：本地图片转 `.icns` 与 `512x512` Dock PNG
-  - `region-unlock.js` / `cli-unlock.js` / `doctor.js`：地区解锁 CLI、`agy` CLI 解锁 CLI、只读健康诊断工具
+  - `region-unlock.js` / `cli-unlock.js` / `doctor.js`：地区解锁与 `--home-dir` CLI、`agy` CLI 解锁与 `--home-dir` CLI、只读健康诊断工具（含 `hakimi_home_dir` 与 `hakimi_coexistence` 核查）
   - `lib/target-app-lifecycle.sh`：目标 `.app` 进程探测与零存活退出屏障公共库
 - `payload/dist/`：
-  - `asar-engine.js` / `hakimi-asar-packer.js` / `modular-installer.js` / `modules-config.js` / `binary-utils.js`：ASAR 读写与自包含打包、官方路径守卫、钩子注入（含 Markdown `singleTilde` 修复）、状态持久化（含语义化版本同步与 `markdownFixReady` 校验）与 Mach-O/ELF Go 符号解析公共工具
-  - `hakimi-builder.js` / `hakimi-codesign.js` / `hakimi-updater.js` / `hakimi-upgrade-helper.js` / `hakimi-icon-manager.js`：官方源极简/完整清单拉取与 Google 验签、基于公开 GitHub Web 端点（`commits/main.atom` / `info/refs` / `compare/*.patch`，零 `api.github.com`）的 `main` 提交对比与沙盒试构建、持久化本机代码签名证书自动创建与身份继承、双源静默升级状态机与 `dist/updater.js` 接管桥接、应用内图标实时预览与沙盒替换/还原、零依赖脱离式 APFS 原子冷替换与 Orphan GC
-  - `meter-region-unlock.js` / `meter-cli-unlock.js` / `meter-ssh.js` / `meter-enhance.js`：桌面端与 `agy` CLI 地区解锁、Remote SSH 远端 ELF64 自动解锁、一次性远端账号冷切重启编排与会话通道、后台语言服务检测与重启
+  - `asar-engine.js` / `hakimi-asar-packer.js` / `modular-installer.js` / `modules-config.js` / `binary-utils.js`：ASAR 读写与自包含打包、官方路径守卫与多开/主目录常量、钩子注入（含 Markdown `singleTilde` 修复、主目录重定向与 `dist/main.js` `userData`/协议隔离）、状态持久化（含语义化版本同步与 `markdownFixReady`/`homeDirReady`/`userDataReady` 校验）及 Mach-O/ELF Go 符号解析与 7 字节主目录补丁公共工具
+  - `hakimi-builder.js` / `hakimi-codesign.js` / `hakimi-updater.js` / `hakimi-upgrade-helper.js` / `hakimi-icon-manager.js`：官方源极简/完整清单拉取与 Google 验签、基于公开 GitHub Web 端点（`commits/main.atom` / `info/refs` / `compare/*.patch`，零 `api.github.com`）的 `main` 提交对比与沙盒试构建、`Info.plist` 多开标识与 `Hakimi Helper*.app` 重命名、持久化本机代码签名证书自动创建/身份继承与嵌套 Helper 签名、双源静默升级状态机与 `dist/updater.js` 接管桥接、应用内图标实时预览与沙盒替换/还原、零依赖脱离式 APFS 原子冷替换与 Orphan GC
+  - `meter-region-unlock.js` / `meter-cli-unlock.js` / `meter-ssh.js` / `meter-enhance.js`：桌面端与 `agy` CLI 地区解锁及 `--home-dir` 重定向、Remote SSH 远端 ELF64 自动解锁、一次性远端账号冷切重启编排与会话通道、后台语言服务检测与重启
   - `meter-account-cold-helper.js` / `meter-account-switcher.js`：macOS 钥匙串多账号冷切换独立工作进程与编排引擎（含钥匙串身份防错配、活动账号档位同步与 Remote SSH 只读 Vault 选号同步）
   - `meter-main.js` / `meter-shell-runner.js` / `local-api.js` / `meter-collector.js` / `meter-core.js` / `meter-storage.js`：主进程 IPC（含会话 Fork 与本机 Shell 代码块流式执行/工作区 `cwd` 解析路由）、本地 API、Token 历史与额度采集、Ultra `5x`/`20x` 套餐识别及纯 Token 统计分析
   - `i18n/i18n-runtime.js` & `i18n/zh-CN.json`：桌面端简体中文 DOM 翻译运行时与词库
 - `src/renderer/`：Context Meter 悬浮胶囊、消息级 Time-Travel Fork 按钮与右键双项菜单（`message-fork.js`）、Shell 代码块一键 `▶ 运行` 按钮与内嵌流式输出抽屉（`code-block-runner.js`）、原生模型列表显示/隐藏管理（`model-visibility.js`）、顶栏升级提示与设置面板、左下角模型额度与 Effort 速切卡片、自定义快捷键浮层、多账号冷切换浮层、速率对比与纯 Token 热力图源码
-- `unlock/agy-cli/agy-patch.py`：独立 Python 版 `agy` CLI 自适应地区解锁工具
+- `unlock/agy-cli/agy-patch.py`：独立 Python 版 `agy` CLI 自适应地区解锁与 `--home-dir` 补丁工具
 - `linux/`：Linux 专用轻量补丁工具（`hakimi-linux.py` / `hakimi-linux.sh` / `README.md`），同时覆盖 `agy` CLI 与 `~/.antigravity-hub-server/bin/*/language_server`，支持 `status` / `patch` / `restore` 与 systemd 用户定时器自动重打，不触碰桌面端安装目录
-- `test/`：自动化单元测试套件（持久化代码签名、Shell 代码块一键运行、双源自动升级与原子冷替换、应用内图标替换与还原、冷切账号与防错配、消息级 Time-Travel Fork、ARM64/ELF64 地区解锁与 Linux 独立工具、ASAR 打包与符号守卫、模型额度/显示隐藏与快捷键、Remote SSH）
+- `test/`：自动化单元测试套件（`~/.hakimi` 主目录重定向与多开/`Hakimi Helper*.app` 隔离、持久化与嵌套 Helper 代码签名、Shell 代码块一键运行、双源自动升级与原子冷替换、应用内图标替换与还原、冷切账号与防错配、消息级 Time-Travel Fork、ARM64/ELF64 地区解锁与 Linux 独立工具、ASAR 打包与符号守卫、模型额度/显示隐藏与快捷键、Remote SSH）
 
 ---
 

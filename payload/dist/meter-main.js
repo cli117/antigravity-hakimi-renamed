@@ -1051,11 +1051,18 @@ function isHostRunInBackgroundEnabled() {
       } catch {}
     }
     if (!storagePath) {
-      const home = typeof os.homedir === 'function' ? os.homedir() : '';
-      const appData = process.env.APPDATA || (process.platform === 'darwin'
-        ? path.join(home, 'Library', 'Application Support')
-        : path.join(home, '.config'));
-      storagePath = path.join(appData, 'Antigravity', 'app_storage.json');
+      const overrideUserData = process.env && process.env.HAKIMI_USER_DATA_DIR
+        ? String(process.env.HAKIMI_USER_DATA_DIR).trim()
+        : '';
+      if (overrideUserData) {
+        storagePath = path.join(path.resolve(overrideUserData), 'app_storage.json');
+      } else {
+        const home = typeof os.homedir === 'function' ? os.homedir() : '';
+        const appData = process.env.APPDATA || (process.platform === 'darwin'
+          ? path.join(home, 'Library', 'Application Support')
+          : path.join(home, '.config'));
+        storagePath = path.join(appData, 'Hakimi', 'app_storage.json');
+      }
     }
     if (!fs.existsSync(storagePath)) return false;
     const content = fs.readFileSync(storagePath, 'utf8');

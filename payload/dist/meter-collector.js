@@ -2,6 +2,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { resolveHomeDirName } = require('./asar-engine');
 const { safeWriteJsonSync, safeReadJsonSync } = require('./meter-storage');
 const {
   resolveEffectivePlanStatus,
@@ -305,7 +306,7 @@ function getPricingLedgerPath(overridePathOrDir) {
     return path.join(process.env.AG_DIR, 'pricing_ledger_v1.json');
   }
   const home = process.env.USERPROFILE || os.homedir();
-  return path.join(home, '.gemini', 'antigravity', 'pricing_ledger_v1.json');
+  return path.join(home, resolveHomeDirName(), 'antigravity', 'pricing_ledger_v1.json');
 }
 
 function quarantineSyntheticCalls(overridePathOrDir) {
@@ -601,7 +602,7 @@ function getCustomPlanPath(overridePathOrDir) {
     return path.join(process.env.AG_DIR, 'custom_plan_v1.json');
   }
   const home = process.env.USERPROFILE || os.homedir();
-  return path.join(home, '.gemini', 'antigravity', 'custom_plan_v1.json');
+  return path.join(home, resolveHomeDirName(), 'antigravity', 'custom_plan_v1.json');
 }
 
 function sanitizeAccountPlanEntry(entry, accountKey = 'default') {
@@ -886,7 +887,7 @@ function savePluginSettings(payload = {}, options = {}) {
   let archiveSynced = false;
   try {
     const home = process.env.USERPROFILE || os.homedir();
-    const agDir = targetDir && !targetDir.endsWith('.json') ? targetDir : (process.env.AG_DIR || path.join(home, '.gemini', 'antigravity'));
+    const agDir = targetDir && !targetDir.endsWith('.json') ? targetDir : (process.env.AG_DIR || path.join(home, resolveHomeDirName(), 'antigravity'));
     const archivePathV2 = path.join(agDir, 'token_usage_archive_v2.json');
     if (fs.existsSync(archivePathV2)) {
       const readRes = safeReadJsonSync(archivePathV2, null);
@@ -1129,7 +1130,8 @@ async function collectTokenHistoryAsync(options = {}) {
       });
       if (remoteLive) {
         const home = process.env.USERPROFILE || os.homedir();
-        const agDir = options.agDir || process.env.AG_DIR || path.join(home, '.gemini', 'antigravity');
+        const homeDirName = resolveHomeDirName({ homeDirName: options.homeDirName });
+        const agDir = options.agDir || process.env.AG_DIR || path.join(home, homeDirName, 'antigravity');
         const customSettingsAll = loadCustomPlanSettings(agDir);
         const currentAccountKey = remoteLive?.email || null;
         const currentCustom = resolveAccountCustomPlan(customSettingsAll, currentAccountKey);
@@ -1171,8 +1173,9 @@ async function collectTokenHistoryAsync(options = {}) {
   const thisScanSeq = ++currentScanSequence;
   const runner = (async () => {
     const home = process.env.USERPROFILE || os.homedir();
-  const agDir = options.agDir || process.env.AG_DIR || path.join(home, '.gemini', 'antigravity');
-  const agCliDir = options.agCliDir || process.env.AG_CLI_DIR || path.join(home, '.gemini', 'antigravity-cli');
+  const homeDirName = resolveHomeDirName({ homeDirName: options.homeDirName });
+  const agDir = options.agDir || process.env.AG_DIR || path.join(home, homeDirName, 'antigravity');
+  const agCliDir = options.agCliDir || process.env.AG_CLI_DIR || path.join(home, homeDirName, 'antigravity-cli');
 
   const brainDir = path.join(agDir, 'brain');
   const convDir = path.join(agDir, 'conversations');

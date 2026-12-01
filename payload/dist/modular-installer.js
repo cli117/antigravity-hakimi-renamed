@@ -1,6 +1,13 @@
 'use strict';
 
 const vm = require('vm');
+const {
+  ORIGINAL_HOME_DIR_NAME,
+  DEFAULT_HOME_DIR_NAME,
+  DEFAULT_USER_DATA_DIR_NAME,
+  DEFAULT_URL_SCHEME,
+  normalizeHomeDirName,
+} = require('./asar-engine');
 
 const TAGS = {
   CHINESE_START: '// --- Antigravity Chinese Localization Injection Start ---',
@@ -17,6 +24,13 @@ const TAGS = {
   SSH_MANAGER_END: '// --- Antigravity Hakimi SSH Manager Injection End ---',
   UPDATER_WRAPPER_START: '// --- Antigravity Hakimi Updater Wrapper Start ---',
   UPDATER_WRAPPER_END: '// --- Antigravity Hakimi Updater Wrapper End ---',
+  HOME_DIR_PATHS_MARKER: '/* HAKIMI_HOME_DIR */',
+  HOME_DIR_LS_START: '// --- Antigravity Hakimi HomeDir Injection Start ---',
+  HOME_DIR_LS_END: '// --- Antigravity Hakimi HomeDir Injection End ---',
+  USER_DATA_MAIN_START: '// --- Antigravity Hakimi UserData Isolation Injection Start ---',
+  USER_DATA_MAIN_END: '// --- Antigravity Hakimi UserData Isolation Injection End ---',
+  PROTOCOL_MAIN_START: '// --- Antigravity Hakimi Protocol Scheme Injection Start ---',
+  PROTOCOL_MAIN_END: '// --- Antigravity Hakimi Protocol Scheme Injection End ---',
 };
 
 function validateSyntax(code, filename = 'script.js') {
@@ -143,7 +157,7 @@ function generateChinesePreloadCode(_dictContent, runtimeContent) {
         : (typeof process !== 'undefined' && process.platform === 'darwin'
           ? _path.join(_os.homedir(), 'Library', 'Application Support')
           : _path.join(_os.homedir(), '.local', 'state'));
-      var _stateDir = _overrideDir || _path.join(_localApp, 'AntigravityContextMeter');
+      var _stateDir = _overrideDir || _path.join(_localApp, 'AntigravityContextMeterRenamed');
       var _cfgP = _path.join(_stateDir, 'modules.json');
       if (_fs.existsSync(_cfgP)) {
         try {
@@ -348,6 +362,129 @@ function isUpdaterWrappedSource(source) {
   return source.includes(TAGS.UPDATER_WRAPPER_START) && source.includes(TAGS.UPDATER_WRAPPER_END);
 }
 
+function cleanPathsHomeDirSource(source) {
+  if (!source || typeof source !== 'string') return source;
+  return source.replace(
+    /,\s*['"]\.[A-Za-z0-9_-]{6}['"],\s*\/\*\s*HAKIMI_HOME_DIR\s*\*\//g,
+    `, '${ORIGINAL_HOME_DIR_NAME}',`
+  );
+}
+
+function injectPathsHomeDirSource(source, rawHomeDirName = DEFAULT_HOME_DIR_NAME) {
+  const homeDirName = normalizeHomeDirName(rawHomeDirName, DEFAULT_HOME_DIR_NAME);
+  const cleaned = cleanPathsHomeDirSource(source);
+  if (homeDirName === ORIGINAL_HOME_DIR_NAME) {
+    return cleaned;
+  }
+  const matchRe = /,\s*['"]\.gemini['"],/g;
+  const matches = cleaned.match(matchRe);
+  if (!matches || matches.length < 2) {
+    throw new Error(
+      `Expected >= 2 ".gemini" path anchors in dist/paths.js (matches=${matches ? matches.length : 0})`
+    );
+  }
+  return cleaned.replace(matchRe, `, ${JSON.stringify(homeDirName)}, ${TAGS.HOME_DIR_PATHS_MARKER}`);
+}
+
+function cleanLanguageServerHomeDirSource(source) {
+  if (!source || typeof source !== 'string') return source;
+  const blockRe = new RegExp(
+    `\\r?\\n?[ \\t]*${TAGS.HOME_DIR_LS_START}[\\s\\S]*?${TAGS.HOME_DIR_LS_END}\\r?\\n?`,
+    'g'
+  );
+  return source.replace(blockRe, '\n');
+}
+
+function injectLanguageServerHomeDirSource(source, rawHomeDirName = DEFAULT_HOME_DIR_NAME) {
+  const homeDirName = normalizeHomeDirName(rawHomeDirName, DEFAULT_HOME_DIR_NAME);
+  const cleaned = cleanLanguageServerHomeDirSource(source);
+  if (homeDirName === ORIGINAL_HOME_DIR_NAME) {
+    return cleaned;
+  }
+  const anchor = 'let spawnCmd = exports.LS_BINARY;';
+  const parts = cleaned.split(anchor);
+  if (parts.length !== 2) {
+    throw new Error(
+      `Expected unique anchor "${anchor}" in dist/languageServer.js (matches=${parts.length - 1})`
+    );
+  }
+  const injection =
+    `${TAGS.HOME_DIR_LS_START}\n` +
+    `        args.push('--gemini_dir', ${JSON.stringify(homeDirName)});\n` +
+    `        ${TAGS.HOME_DIR_LS_END}\n        `;
+  return parts[0] + injection + anchor + parts[1];
+}
+
+function cleanMainUserDataSource(source) {
+  if (!source || typeof source !== 'string') return source;
+  const userDataRe = new RegExp(
+    `\\r?\\n?${TAGS.USER_DATA_MAIN_START}[\\s\\S]*?${TAGS.USER_DATA_MAIN_END}`,
+    'g'
+  );
+  const protocolRe = new RegExp(
+    `${TAGS.PROTOCOL_MAIN_START}\\r?\\n[\\s\\S]*?\\/\\/ orig: ([^\\r\\n]+)\\r?\\n${TAGS.PROTOCOL_MAIN_END}`,
+    'g'
+  );
+  return source.replace(userDataRe, '').replace(protocolRe, '$1');
+}
+
+function injectMainUserDataSource(
+  source,
+  userDataDirName = DEFAULT_USER_DATA_DIR_NAME,
+  urlScheme = DEFAULT_URL_SCHEME
+) {
+  const dirName = String(userDataDirName || DEFAULT_USER_DATA_DIR_NAME).trim();
+  const scheme = String(urlScheme || DEFAULT_URL_SCHEME).trim();
+  if (!dirName || /[\\/\r\n]/.test(dirName)) {
+    throw new Error(`Invalid Electron userData directory name: ${userDataDirName}`);
+  }
+  if (!/^[a-z][a-z0-9+.-]*$/i.test(scheme)) {
+    throw new Error(`Invalid URL protocol scheme: ${urlScheme}`);
+  }
+
+  let code = cleanMainUserDataSource(source);
+  const electronRe = /^(const electron_1 = require\(["']electron["']\);)(?=\r?$)/gm;
+  const electronMatches = code.match(electronRe);
+  if (!electronMatches || electronMatches.length !== 1) {
+    throw new Error(
+      `Expected unique electron require anchor in dist/main.js (matches=${electronMatches ? electronMatches.length : 0})`
+    );
+  }
+  const userDataBlock =
+    `\n${TAGS.USER_DATA_MAIN_START}\n` +
+    `try {\n` +
+    `    const _hkPath = require("path");\n` +
+    `    const _hkUserData = (process.env.HAKIMI_USER_DATA_DIR && String(process.env.HAKIMI_USER_DATA_DIR).trim())\n` +
+    `        ? _hkPath.resolve(String(process.env.HAKIMI_USER_DATA_DIR).trim())\n` +
+    `        : _hkPath.join(electron_1.app.getPath("appData"), ${JSON.stringify(dirName)});\n` +
+    `    electron_1.app.setPath("userData", _hkUserData);\n` +
+    `    try {\n` +
+    `        if (typeof electron_1.app.setAppLogsPath === "function") {\n` +
+    `            electron_1.app.setAppLogsPath(_hkPath.join(_hkUserData, "logs"));\n` +
+    `        }\n` +
+    `    } catch {}\n` +
+    `} catch {}\n` +
+    `${TAGS.USER_DATA_MAIN_END}`;
+  code = code.replace(electronRe, `$1${userDataBlock}`);
+
+  const protoRe = /^(const PROTOCOL = [^\r\n;]+;)(?=\r?$)/gm;
+  const protoMatches = code.match(protoRe);
+  if (protoMatches && protoMatches.length === 1) {
+    code = code.replace(
+      protoRe,
+      (line) =>
+        `${TAGS.PROTOCOL_MAIN_START}\n` +
+        `const PROTOCOL = ${JSON.stringify(scheme)};\n` +
+        `// orig: ${line}\n` +
+        `${TAGS.PROTOCOL_MAIN_END}`
+    );
+  } else if (protoMatches && protoMatches.length > 1) {
+    throw new Error(`Expected at most 1 PROTOCOL anchor in dist/main.js (matches=${protoMatches.length})`);
+  }
+
+  return code;
+}
+
 module.exports = {
   TAGS,
   WINDOW_LOAD_ANCHOR_RE,
@@ -360,6 +497,12 @@ module.exports = {
   generateChinesePreloadCode,
   generateUpdaterWrapperSource,
   isUpdaterWrappedSource,
+  cleanPathsHomeDirSource,
+  injectPathsHomeDirSource,
+  cleanLanguageServerHomeDirSource,
+  injectLanguageServerHomeDirSource,
+  cleanMainUserDataSource,
+  injectMainUserDataSource,
   cleanUtilsSource,
   cleanPreloadSource,
   cleanSshBootstrapSource,

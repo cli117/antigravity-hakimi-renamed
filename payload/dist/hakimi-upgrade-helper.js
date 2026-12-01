@@ -42,22 +42,24 @@ function getDefaultStateDir(platform = process.platform, env = process.env, home
     return path.resolve(String(override).trim());
   }
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeter');
+    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeterRenamed');
   }
   if (platform === 'win32') {
-    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeter');
+    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeterRenamed');
   }
-  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeter');
+  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeterRenamed');
 }
 
 function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
+  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  if (override) return path.resolve(override);
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'Antigravity');
+    return path.join(homeDir, 'Library', 'Application Support', 'Hakimi');
   }
   if (platform === 'win32') {
-    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Antigravity');
+    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hakimi');
   }
-  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Antigravity');
+  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hakimi');
 }
 
 function resolveWithExistingAncestor(targetPath) {
@@ -191,21 +193,46 @@ function listPsProcesses(execImpl = execFileSync) {
   return rows;
 }
 
+function collectMainExecNames(appBundlePath) {
+  const names = new Set(['Hakimi', 'Antigravity']);
+  try {
+    const plistPath = path.join(appBundlePath, 'Contents', 'Info.plist');
+    if (fs.existsSync(plistPath)) {
+      const xml = fs.readFileSync(plistPath, 'utf8');
+      const m = xml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+      const execName = m ? m[1].trim() : '';
+      if (execName && !/[\\/\0]/.test(execName)) names.add(execName);
+    }
+  } catch {}
+  return names;
+}
+
 function findRunningTargetPids(targetAppPath, mode = 'all', options = {}) {
   if (!targetAppPath) return [];
   const execImpl = options.execFileSync || execFileSync;
   const resolvedApp = path.resolve(String(targetAppPath));
   const prefixes = new Set([resolvedApp.replace(/\/+$/, '') + '/']);
-  const execs = new Set([path.join(resolvedApp, 'Contents', 'MacOS', 'Antigravity')]);
+  const execNames = collectMainExecNames(resolvedApp);
+  const execs = new Set();
+  for (const name of execNames) {
+    execs.add(path.join(resolvedApp, 'Contents', 'MacOS', name));
+  }
   try {
     const realApp = fs.realpathSync(resolvedApp);
     prefixes.add(realApp.replace(/\/+$/, '') + '/');
-    execs.add(path.join(realApp, 'Contents', 'MacOS', 'Antigravity'));
+    for (const name of collectMainExecNames(realApp)) {
+      execNames.add(name);
+    }
+    for (const name of execNames) {
+      execs.add(path.join(realApp, 'Contents', 'MacOS', name));
+    }
   } catch {}
-  try {
-    const realExec = fs.realpathSync(path.join(resolvedApp, 'Contents', 'MacOS', 'Antigravity'));
-    execs.add(realExec);
-  } catch {}
+  for (const name of execNames) {
+    try {
+      const realExec = fs.realpathSync(path.join(resolvedApp, 'Contents', 'MacOS', name));
+      execs.add(realExec);
+    } catch {}
+  }
 
   const selfPids = new Set([process.pid, ...(Array.isArray(options.excludePids) ? options.excludePids : [])]);
   let rows = [];
@@ -427,15 +454,32 @@ function verifyStagedBundleReady(stagedAppPath) {
   if (!stagedAppPath || !fs.existsSync(stagedAppPath)) {
     throw new Error(`找不到已准备好的更新包: ${stagedAppPath || '(空)'}`);
   }
-  const required = [
-    path.join(stagedAppPath, 'Contents', 'Info.plist'),
-    path.join(stagedAppPath, 'Contents', 'MacOS', 'Antigravity'),
-    path.join(stagedAppPath, 'Contents', 'Resources', 'app.asar'),
-  ];
-  for (const reqPath of required) {
+  const plistPath = path.join(stagedAppPath, 'Contents', 'Info.plist');
+  const asarPath = path.join(stagedAppPath, 'Contents', 'Resources', 'app.asar');
+  for (const reqPath of [plistPath, asarPath]) {
     if (!fs.existsSync(reqPath)) {
       throw new Error(`更新包结构不完整，缺少 ${path.relative(stagedAppPath, reqPath)}`);
     }
+  }
+  let plistExec = '';
+  try {
+    const xml = fs.readFileSync(plistPath, 'utf8');
+    const m = xml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    const raw = m ? m[1].trim() : '';
+    if (raw && !/[\\/\0]/.test(raw)) plistExec = raw;
+  } catch {}
+  if (plistExec) {
+    const declaredExec = path.join(stagedAppPath, 'Contents', 'MacOS', plistExec);
+    if (!fs.existsSync(declaredExec)) {
+      throw new Error(`更新包结构不完整，缺少 ${path.relative(stagedAppPath, declaredExec)}`);
+    }
+    return;
+  }
+  const fallbackExecs = ['Hakimi', 'Antigravity'].map((name) =>
+    path.join(stagedAppPath, 'Contents', 'MacOS', name)
+  );
+  if (!fallbackExecs.some((p) => fs.existsSync(p))) {
+    throw new Error('更新包结构不完整，缺少 Contents/MacOS/Hakimi');
   }
 }
 

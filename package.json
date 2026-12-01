@@ -1,5 +1,5 @@
 {
-  "name": "antigravity-hakimi",
+  "name": "antigravity-hakimi-renamed",
   "version": "1.0.0",
   "description": "macOS Apple Silicon (ARM64) standalone 哈基米.app patcher with region unlock, context & token viewer, and UI localization",
   "engines": {

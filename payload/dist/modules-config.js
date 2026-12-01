@@ -3,7 +3,14 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { getStateDir, findAsarPath, builtinAsar, assertNotOfficialAntigravityApp, getHakimiAppPath } = require('./asar-engine');
+const {
+  getStateDir,
+  getDefaultUserDataDir: getDefaultUserDataDirBase,
+  findAsarPath,
+  builtinAsar,
+  assertNotOfficialAntigravityApp,
+  getHakimiAppPath,
+} = require('./asar-engine');
 
 const SCHEMA_VERSION = '0.8.3';
 const PROJECT_VERSION = '0.8.3';
@@ -272,6 +279,63 @@ function inspectDiskModules(customPath = null) {
     entries.includes('/dist/hakimi-asar-packer.js');
   const updaterReady = updaterSupported ? (updaterWrapped && updaterFilesOk) : updaterFilesOk;
 
+  const homeDirSupported =
+    entries.includes('/dist/paths.js') && entries.includes('/dist/languageServer.js');
+  let homeDirName = null;
+  let homeDirReady = false;
+  if (homeDirSupported) {
+    try {
+      const pathsStr = builtinAsar.extractFile(asarPath, 'dist/paths.js').toString('utf8');
+      const lsStr = builtinAsar.extractFile(asarPath, 'dist/languageServer.js').toString('utf8');
+      const pathsMatch = pathsStr.match(/,\s*['"](\.[A-Za-z0-9_-]{6})['"],\s*\/\*\s*HAKIMI_HOME_DIR\s*\*\//);
+      const lsMatch = lsStr.match(/args\.push\('--gemini_dir',\s*['"](\.[A-Za-z0-9_-]{6})['"]\)/);
+      const hasLsTags =
+        lsStr.includes(TAGS.HOME_DIR_LS_START) && lsStr.includes(TAGS.HOME_DIR_LS_END);
+      if (pathsMatch && lsMatch && hasLsTags && pathsMatch[1] === lsMatch[1]) {
+        homeDirName = pathsMatch[1];
+        homeDirReady = !pathsStr.includes("'.gemini'") && !pathsStr.includes('".gemini"');
+      } else if (!pathsMatch && !lsMatch && !hasLsTags && (pathsStr.includes("'.gemini'") || pathsStr.includes('".gemini"'))) {
+        homeDirName = '.gemini';
+        homeDirReady = true;
+      } else {
+        homeDirName = pathsMatch?.[1] || lsMatch?.[1] || null;
+        homeDirReady = false;
+      }
+    } catch {}
+  }
+
+  const userDataSupported = entries.includes('/dist/main.js');
+  let userDataDirName = null;
+  let protocolScheme = null;
+  let userDataReady = false;
+  if (userDataSupported) {
+    try {
+      const mainStr = builtinAsar.extractFile(asarPath, 'dist/main.js').toString('utf8');
+      const hasUserDataTags =
+        mainStr.includes(TAGS.USER_DATA_MAIN_START) && mainStr.includes(TAGS.USER_DATA_MAIN_END);
+      const dirMatch = mainStr.match(/electron_1\.app\.getPath\("appData"\),\s*"([^"]+)"\)/);
+      const setPathPos = mainStr.indexOf('electron_1.app.setPath("userData"');
+      const lockPos = mainStr.indexOf('requestSingleInstanceLock');
+      const protoMatch = mainStr.match(
+        /\/\/ --- Antigravity Hakimi Protocol Scheme Injection Start ---\r?\nconst PROTOCOL = "([^"]+)";/
+      );
+      if (dirMatch) userDataDirName = dirMatch[1];
+      if (protoMatch) protocolScheme = protoMatch[1];
+      const beforeLock = setPathPos !== -1 && (lockPos === -1 || setPathPos < lockPos);
+      userDataReady = Boolean(hasUserDataTags && userDataDirName && beforeLock);
+    } catch {}
+  }
+
+  let packageDescription = null;
+  if (entries.includes('/package.json')) {
+    try {
+      const pkg = JSON.parse(builtinAsar.extractFile(asarPath, 'package.json').toString('utf8'));
+      if (typeof pkg?.description === 'string') {
+        packageDescription = pkg.description;
+      }
+    } catch {}
+  }
+
   return {
     found: true,
     asarPath,
@@ -287,6 +351,14 @@ function inspectDiskModules(customPath = null) {
     sshReady,
     updaterSupported,
     updaterReady,
+    homeDirSupported,
+    homeDirName,
+    homeDirReady,
+    userDataSupported,
+    userDataDirName,
+    protocolScheme,
+    userDataReady,
+    packageDescription,
   };
 }
 
@@ -349,13 +421,7 @@ function checkAppVersionSync(options = {}) {
 }
 
 function getDefaultUserDataDir() {
-  if (process.platform === 'darwin') {
-    return path.join(os.homedir(), 'Library', 'Application Support', 'Antigravity');
-  }
-  if (process.platform === 'win32') {
-    return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'Antigravity');
-  }
-  return path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'Antigravity');
+  return getDefaultUserDataDirBase(process.platform, process.env, os.homedir());
 }
 
 function cleanupStaleSingletonLock(userDataDir) {

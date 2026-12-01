@@ -78,13 +78,13 @@ test('createMacOsKeychainAdapter uses metadata-only has() without -w and stdin s
     return '';
   });
 
-  assert.equal(adapter.has('antigravity-hakimi-accounts', 'a@test.com'), true);
+  assert.equal(adapter.has('antigravity-hakimi-renamed-accounts', 'a@test.com'), true);
   assert.equal(recorded[0].bin, '/usr/bin/security');
-  assert.deepEqual(recorded[0].args, ['find-generic-password', '-s', 'antigravity-hakimi-accounts', '-a', 'a@test.com']);
+  assert.deepEqual(recorded[0].args, ['find-generic-password', '-s', 'antigravity-hakimi-renamed-accounts', '-a', 'a@test.com']);
   assert.equal(recorded[0].args.includes('-w'), false);
 
   const secret = 'go-keyring-base64:TOP_SECRET_REFRESH_TOKEN';
-  adapter.set('antigravity-hakimi-accounts', 'a@test.com', secret);
+  adapter.set('antigravity-hakimi-renamed-accounts', 'a@test.com', secret);
   assert.equal(recorded[1].bin, '/usr/bin/security');
   assert.deepEqual(recorded[1].args, ['-i']);
   assert.equal(recorded[1].args.join(' ').includes('TOP_SECRET'), false);
@@ -98,8 +98,8 @@ test('getAccountsStatus uses metadata-only has() with zero -w reads when current
     const secretB = encodeGoKeyringSecret({ id_token_email: 'bob@home.com', refresh_token: 'rt-bob-1' });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretA,
-      'antigravity-hakimi-accounts::alice@work.com': secretA,
-      'antigravity-hakimi-accounts::bob@home.com': secretB,
+      'antigravity-hakimi-renamed-accounts::alice@work.com': secretA,
+      'antigravity-hakimi-renamed-accounts::bob@home.com': secretB,
     });
     switcher.saveProfilesRegistry(
       {
@@ -239,7 +239,7 @@ test('getAccountsStatus auto-updates stored generic Ultra tierName to live 5x/20
     const secret5x = encodeGoKeyringSecret({ id_token_email: 'five@example.com', user_tier: 'g1-ultra-lite-tier' });
     const kc = makeMockKeychain({
       'gemini::antigravity': secret5x,
-      'antigravity-hakimi-accounts::five@example.com': secret5x,
+      'antigravity-hakimi-renamed-accounts::five@example.com': secret5x,
     });
     switcher.saveProfilesRegistry(
       {
@@ -361,7 +361,7 @@ test('startColdSwitchAccount blocks when agy CLI is running and never touches Ke
     const secretB = encodeGoKeyringSecret({ id_token_email: 'b@test.com', refresh_token: 'rt-b' });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretA,
-      'antigravity-hakimi-accounts::b@test.com': secretB,
+      'antigravity-hakimi-renamed-accounts::b@test.com': secretB,
     });
     switcher.saveProfilesRegistry(
       { profiles: [{ id: 'b@test.com', email: 'b@test.com', tokenFingerprint: switcher.computeTokenFingerprint(secretB) }] },
@@ -398,7 +398,7 @@ test('startColdSwitchAccount stages helper & zero-secret job JSON and spawns det
     const secretB = encodeGoKeyringSecret({ id_token_email: 'b@test.com', refresh_token: 'SUPER_SECRET_B' });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretA,
-      'antigravity-hakimi-accounts::b@test.com': secretB,
+      'antigravity-hakimi-renamed-accounts::b@test.com': secretB,
     });
     switcher.saveProfilesRegistry(
       { profiles: [{ id: 'b@test.com', email: 'b@test.com', label: 'Backup', tokenFingerprint: switcher.computeTokenFingerprint(secretB) }] },
@@ -473,7 +473,7 @@ test('executeColdAccountJob enforces exit barrier, swaps Keychain with auto-back
     const secretTarget = encodeGoKeyringSecret({ id_token_email: 'target@home.com', refresh_token: 'RT_TARGET_SECRET' });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretUnsaved,
-      'antigravity-hakimi-accounts::target@home.com': secretTarget,
+      'antigravity-hakimi-renamed-accounts::target@home.com': secretTarget,
     });
     switcher.saveProfilesRegistry(
       { profiles: [{ id: 'target@home.com', email: 'target@home.com', label: 'Home', tokenFingerprint: switcher.computeTokenFingerprint(secretTarget) }] },
@@ -537,7 +537,7 @@ test('executeColdAccountJob enforces exit barrier, swaps Keychain with auto-back
 
     // Active slot now holds target secret; outgoing unsaved account backed up in Vault!
     assert.equal(kc.get('gemini', 'antigravity'), secretTarget);
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'unsaved@work.com'), secretUnsaved);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'unsaved@work.com'), secretUnsaved);
 
     // Residue cleaned, SingletonLock cleaned, installation_id preserved, onboarding synced to target
     assert.equal(fs.existsSync(path.join(userDataDir, 'credential-user-scope')), false);
@@ -614,7 +614,7 @@ test('executeColdAccountJob prepare-add backs up outgoing slot without touching 
     assert.equal(res.clearedActive, true);
     assert.equal(res.backedUpProfile.id, 'a@work.com');
     assert.equal(kc.get('gemini', 'antigravity'), null);
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'a@work.com'), secretA);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'a@work.com'), secretA);
     assert.equal(relaunches.length, 1);
   });
 });
@@ -662,7 +662,7 @@ test('saveCurrentAccount, renameAccount, removeAccount and non-macOS degradation
       { platform: 'darwin', stateDir: tmp, keychain: kc, detectAgyCliImpl: () => [] }
     );
     assert.equal(removed.ok, true);
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'a@work.com'), null);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'a@work.com'), null);
     // Active login slot untouched when removing Vault snapshot
     assert.equal(kc.get('gemini', 'antigravity'), secretA);
   });
@@ -807,8 +807,8 @@ test('cold switch captures exact onboarding casing/isGcpTos and restores target 
     });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretA,
-      'antigravity-hakimi-accounts::alice.work@corp.com': secretA,
-      'antigravity-hakimi-accounts::bob.home@gmail.com': secretB,
+      'antigravity-hakimi-renamed-accounts::alice.work@corp.com': secretA,
+      'antigravity-hakimi-renamed-accounts::bob.home@gmail.com': secretB,
     });
     switcher.saveProfilesRegistry(
       {
@@ -933,7 +933,7 @@ test('getAccountsStatus never pairs mismatched live hint with saved profile or c
     // Case 1: Keychain holds solaris (Ultra 20x) while renderer passes stale cherish (Pro)
     const kc1 = makeMockKeychain({
       'gemini::antigravity': secretUltra,
-      'antigravity-hakimi-accounts::solaris1998llc@gmail.com': secretUltra,
+      'antigravity-hakimi-renamed-accounts::solaris1998llc@gmail.com': secretUltra,
     });
     switcher.saveProfilesRegistry(
       {
@@ -986,7 +986,7 @@ test('getAccountsStatus never pairs mismatched live hint with saved profile or c
     );
     const kc2 = makeMockKeychain({
       'gemini::antigravity': secretPro,
-      'antigravity-hakimi-accounts::solaris1998llc@gmail.com': secretPro,
+      'antigravity-hakimi-renamed-accounts::solaris1998llc@gmail.com': secretPro,
     });
     const st2 = switcher.getAccountsStatus({
       platform: 'darwin',
@@ -1028,7 +1028,7 @@ test('saveCurrentAccount and executeColdAccountJob trust token id_token_email ov
     });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretPro,
-      'antigravity-hakimi-accounts::solaris1998llc@gmail.com': secretUltra,
+      'antigravity-hakimi-renamed-accounts::solaris1998llc@gmail.com': secretUltra,
     });
     switcher.saveProfilesRegistry(
       {
@@ -1055,8 +1055,8 @@ test('saveCurrentAccount and executeColdAccountJob trust token id_token_email ov
     assert.equal(saveRes.profile.email, 'cherishlv1998@gmail.com');
     assert.equal(saveRes.profile.tierName, 'Google AI Pro');
     // Crucial: solaris Vault entry & metadata remain completely untouched!
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'solaris1998llc@gmail.com'), secretUltra);
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'cherishlv1998@gmail.com'), secretPro);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'solaris1998llc@gmail.com'), secretUltra);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'cherishlv1998@gmail.com'), secretPro);
     assert.equal(saveRes.status.profiles.length, 2);
     const solarisAfter = saveRes.status.profiles.find((p) => p.id === 'solaris1998llc@gmail.com');
     const cherishAfter = saveRes.status.profiles.find((p) => p.id === 'cherishlv1998@gmail.com');
@@ -1091,7 +1091,7 @@ test('saveCurrentAccount and executeColdAccountJob trust token id_token_email ov
     );
     assert.equal(prepRes.ok, true);
     assert.equal(prepRes.backedUpProfile.id, 'cherishlv1998@gmail.com');
-    assert.equal(kc.get('antigravity-hakimi-accounts', 'solaris1998llc@gmail.com'), secretUltra);
+    assert.equal(kc.get('antigravity-hakimi-renamed-accounts', 'solaris1998llc@gmail.com'), secretUltra);
     assert.equal(prepRes.residueCleaned.clearedArchivePlanStatus, true);
     const archiveAfter = JSON.parse(fs.readFileSync(archivePath, 'utf8'));
     assert.equal(archiveAfter.planStatus, null, 'prepare-add must clear stale archive planStatus');
@@ -1404,11 +1404,11 @@ test('executeColdAccountJob switch aborts with VAULT_IDENTITY_MISMATCH when targ
     const kc = makeMockKeychain({
       'gemini::antigravity': secretCharlie,
       // Poisoned Vault entry: stored under alice@gmail.com, but embedded token belongs to bob@gmail.com
-      'antigravity-hakimi-accounts::alice@gmail.com': secretBobPoisoned,
+      'antigravity-hakimi-renamed-accounts::alice@gmail.com': secretBobPoisoned,
       // Poisoned Vault entry with empty profile.email relying on targetId email fallback
-      'antigravity-hakimi-accounts::dave@gmail.com': secretBobPoisoned,
+      'antigravity-hakimi-renamed-accounts::dave@gmail.com': secretBobPoisoned,
       // Legitimate Vault entry with different email casing
-      'antigravity-hakimi-accounts::alice-ok@gmail.com': secretAliceValid,
+      'antigravity-hakimi-renamed-accounts::alice-ok@gmail.com': secretAliceValid,
     });
     switcher.saveProfilesRegistry(
       {
@@ -1594,10 +1594,10 @@ test('Remote SSH switcher unwraps portable tokens, syncs per-host onboarding sto
     });
     const kc = makeMockKeychain({
       'gemini::antigravity': secretBob,
-      'antigravity-hakimi-accounts::alice.work@corp.com': secretAlice,
-      'antigravity-hakimi-accounts::bob@gmail.com': secretBob,
-      'antigravity-hakimi-accounts::poisoned@gmail.com': secretPoisoned,
-      'antigravity-hakimi-accounts::adc@corp.com': adcOnlySecret,
+      'antigravity-hakimi-renamed-accounts::alice.work@corp.com': secretAlice,
+      'antigravity-hakimi-renamed-accounts::bob@gmail.com': secretBob,
+      'antigravity-hakimi-renamed-accounts::poisoned@gmail.com': secretPoisoned,
+      'antigravity-hakimi-renamed-accounts::adc@corp.com': adcOnlySecret,
     });
     switcher.saveProfilesRegistry(
       {
@@ -1743,8 +1743,8 @@ test('meter-main routes SSH accounts status & switch while keeping local Vault m
     const secretAlice = encodeGoKeyringSecret({ token: { refresh_token: 'rt-a' }, id_token_email: 'alice@gmail.com' });
     const secretBob = encodeGoKeyringSecret({ token: { refresh_token: 'rt-b' }, id_token_email: 'bob@gmail.com' });
     const kc = makeMockKeychain({
-      'antigravity-hakimi-accounts::alice@gmail.com': secretAlice,
-      'antigravity-hakimi-accounts::bob@gmail.com': secretBob,
+      'antigravity-hakimi-renamed-accounts::alice@gmail.com': secretAlice,
+      'antigravity-hakimi-renamed-accounts::bob@gmail.com': secretBob,
     });
     switcher.saveProfilesRegistry(
       {

@@ -39,18 +39,35 @@ function buildSyntheticLinuxCliX64Pie() {
   buf.writeBigUInt64LE(0x6000n, 40); // e_shoff
   buf.writeUInt16LE(64, 52);
   buf.writeUInt16LE(64, 58);
-  buf.writeUInt16LE(5, 60);
-  buf.writeUInt16LE(4, 62);
+  buf.writeUInt16LE(6, 60);
+  buf.writeUInt16LE(5, 62);
 
   const textOff = 0x1000;
   const textVA = 0x1000;
   const goTextOff = 0x1080; // PIE +0x80 offset inside .text
   const goTextVA = 0x1080;
 
+  // .rodata at 0x4800 (VA 0x4800) with ".gemini" at 0x4840
+  const rodataOff = 0x4800;
+  const rodataVA = 0x4800;
+  const homeDirOff = rodataOff + 0x40;
+  const homeDirVA = rodataVA + 0x40;
+  buf.write('.gemini', homeDirOff, 'ascii');
+
   // fn1: canary function @ entryOff 0x040
   const canaryEntry = 0x040;
   const canaryOff = goTextOff + canaryEntry;
   Buffer.from('4883ec1031c04883c410c3', 'hex').copy(buf, canaryOff);
+
+  // fn3: local.init @ entryOff 0x300 loading ".gemini" via lea rax, [rip + disp32]
+  const localInitEntry = 0x300;
+  const localInitOff = goTextOff + localInitEntry;
+  const localInitVA = goTextVA + localInitEntry;
+  buf[localInitOff] = 0x48;
+  buf[localInitOff + 1] = 0x8d;
+  buf[localInitOff + 2] = 0x05;
+  buf.writeInt32LE(homeDirVA - (localInitVA + 7), localInitOff + 3);
+  buf[localInitOff + 7] = 0xc3;
 
   // fn2: ValidateAndOnboardAccount @ entryOff 0x100
   const regEntry = 0x100;
@@ -97,6 +114,7 @@ function buildSyntheticLinuxCliX64Pie() {
     { eo: 0x000, name: 'internal/abi.(*RegArgs).Dump' },
     { eo: canaryEntry, name: 'google3/third_party/jetski/cli/model.SelectorModel.canaryFn' },
     { eo: regEntry, name: 'google3/third_party/jetski/language_server/auth_client/authclient.ValidateAndOnboardAccount' },
+    { eo: localInitEntry, name: 'google3/third_party/oneharness/internal/fs/local/local.init' },
   ];
   Buffer.from([0xf1, 0xff, 0xff, 0xff, 0x00, 0x00, 0x01, 0x08]).copy(buf, pclnOff);
   buf.writeBigUInt64LE(BigInt(funcs.length), pclnOff + 8);
@@ -134,16 +152,17 @@ function buildSyntheticLinuxCliX64Pie() {
   buf.writeBigInt64LE(BigInt(goTextVA), relaOff + 64);
 
   const shstrOff = 0x5000;
-  const shstr = '\0.text\0.lrodata\0.rela.dyn\0.shstrtab\0';
+  const shstr = '\0.text\0.lrodata\0.rela.dyn\0.rodata\0.shstrtab\0';
   buf.write(shstr, shstrOff, 'ascii');
 
   writeElfSectionHeader(buf, 0x6000 + 0 * 64, { nameOff: 0, type: 0, flags: 0, addr: 0, fileOff: 0, size: 0 });
   writeElfSectionHeader(buf, 0x6000 + 1 * 64, { nameOff: 1, type: 1, flags: 6, addr: textVA, fileOff: textOff, size: 0x1000 });
   writeElfSectionHeader(buf, 0x6000 + 2 * 64, { nameOff: 7, type: 1, flags: 2, addr: pclnVA, fileOff: pclnOff, size: 0x1000 });
   writeElfSectionHeader(buf, 0x6000 + 3 * 64, { nameOff: 16, type: 4, flags: 2, addr: relaOff, fileOff: relaOff, size: 72, entsize: 24 });
-  writeElfSectionHeader(buf, 0x6000 + 4 * 64, { nameOff: 26, type: 3, flags: 0, addr: 0, fileOff: shstrOff, size: shstr.length });
+  writeElfSectionHeader(buf, 0x6000 + 4 * 64, { nameOff: 26, type: 1, flags: 2, addr: rodataVA, fileOff: rodataOff, size: 0x400 });
+  writeElfSectionHeader(buf, 0x6000 + 5 * 64, { nameOff: 34, type: 3, flags: 0, addr: 0, fileOff: shstrOff, size: shstr.length });
 
-  return { buf, canaryOff, regStart, alwCmp, inelBranchOff };
+  return { buf, canaryOff, regStart, alwCmp, inelBranchOff, homeDirOff };
 }
 
 /**
@@ -159,15 +178,28 @@ function buildSyntheticLinuxCliArm64() {
   buf.writeBigUInt64LE(0x7000n, 40);
   buf.writeUInt16LE(64, 52);
   buf.writeUInt16LE(64, 58);
-  buf.writeUInt16LE(4, 60);
-  buf.writeUInt16LE(3, 62);
+  buf.writeUInt16LE(5, 60);
+  buf.writeUInt16LE(4, 62);
 
   const textOff = 0x1000;
   const textVA = 0x400000;
+  const rodataOff = 0x5000;
+  const rodataVA = 0x600000;
+  const homeDirOff = rodataOff + 0x40;
+  const homeDirVA = rodataVA + 0x40;
+  buf.write('.gemini', homeDirOff, 'ascii');
 
   const encBCond = (cond, from, to) => {
     const imm19 = ((to - from) / 4) & 0x7ffff;
     return (0x54000000 | (imm19 << 5) | (cond & 0xf)) >>> 0;
+  };
+  const encAdrpAdd = (rd, pcVA, targetVA) => {
+    const pcPage = Math.floor(pcVA / 4096) * 4096;
+    const tgtPage = Math.floor(targetVA / 4096) * 4096;
+    const imm21 = ((tgtPage - pcPage) / 4096) & 0x1fffff;
+    const adrp = (0x90000000 | ((imm21 & 3) << 29) | (((imm21 >>> 2) & 0x7ffff) << 5) | (rd & 31)) >>> 0;
+    const add = (0x91000000 | (((targetVA - tgtPage) & 0xfff) << 10) | ((rd & 31) << 5) | (rd & 31)) >>> 0;
+    return [adrp, add];
   };
 
   // fn1: canary @ 0x040
@@ -175,6 +207,14 @@ function buildSyntheticLinuxCliArm64() {
   const canaryOff = textOff + canaryEntry;
   buf.writeUInt32LE(0xf9400b90, canaryOff);
   buf.writeUInt32LE(0xd65f03c0, canaryOff + 4);
+
+  // fn3: local.init @ 0x300
+  const localInitEntry = 0x300;
+  const localInitOff = textOff + localInitEntry;
+  const [adrpW, addW] = encAdrpAdd(0, textVA + localInitEntry, homeDirVA);
+  buf.writeUInt32LE(adrpW, localInitOff);
+  buf.writeUInt32LE(addW, localInitOff + 4);
+  buf.writeUInt32LE(0xd65f03c0, localInitOff + 8);
 
   // fn2: ValidateAndOnboardAccount @ 0x100
   const regEntry = 0x100;
@@ -211,6 +251,7 @@ function buildSyntheticLinuxCliArm64() {
     { eo: 0x000, name: 'internal/abi.(*RegArgs).Dump' },
     { eo: canaryEntry, name: 'exa.google/cli/model.SelectorModel.canaryFn' },
     { eo: regEntry, name: 'exa.google/authclient.ValidateAndOnboardAccount' },
+    { eo: localInitEntry, name: 'google3/third_party/oneharness/internal/fs/local/local.init' },
   ];
   Buffer.from([0xf1, 0xff, 0xff, 0xff, 0x00, 0x00, 0x04, 0x08]).copy(buf, pclnOff);
   buf.writeBigUInt64LE(BigInt(funcs.length), pclnOff + 8);
@@ -235,14 +276,15 @@ function buildSyntheticLinuxCliArm64() {
   buf.writeUInt32LE(0x880, ft + funcs.length * 8);
 
   const shstrOff = 0x6000;
-  const shstr = '\0.text\0.gopclntab\0.shstrtab\0';
+  const shstr = '\0.text\0.gopclntab\0.rodata\0.shstrtab\0';
   buf.write(shstr, shstrOff, 'ascii');
   writeElfSectionHeader(buf, 0x7000 + 0 * 64, { nameOff: 0, type: 0, flags: 0, addr: 0, fileOff: 0, size: 0 });
   writeElfSectionHeader(buf, 0x7000 + 1 * 64, { nameOff: 1, type: 1, flags: 6, addr: textVA, fileOff: textOff, size: 0x1000 });
   writeElfSectionHeader(buf, 0x7000 + 2 * 64, { nameOff: 7, type: 1, flags: 2, addr: 0x500000, fileOff: pclnOff, size: 0x1000 });
-  writeElfSectionHeader(buf, 0x7000 + 3 * 64, { nameOff: 18, type: 3, flags: 0, addr: 0, fileOff: shstrOff, size: shstr.length });
+  writeElfSectionHeader(buf, 0x7000 + 3 * 64, { nameOff: 18, type: 1, flags: 2, addr: rodataVA, fileOff: rodataOff, size: 0x400 });
+  writeElfSectionHeader(buf, 0x7000 + 4 * 64, { nameOff: 26, type: 3, flags: 0, addr: 0, fileOff: shstrOff, size: shstr.length });
 
-  return { buf, canaryOff, alwP, inelBranchOff };
+  return { buf, canaryOff, alwP, inelBranchOff, homeDirOff };
 }
 
 test('meter-cli-unlock detects & patches Linux ELF64 x86-64 PIE agy CLI region unlock cleanly', () => {
@@ -279,12 +321,14 @@ test('meter-cli-unlock detects & patches Linux ELF64 x86-64 PIE agy CLI region u
     assert.equal(res.changed, true);
     assert.equal(res.format, 'ELF64');
     assert.equal(res.arch, 'x86-64');
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
     assert.equal(res.analysis.status, 'patched');
+    assert.equal(res.analysis.homeDirPatch.status, 'patched');
 
     const disk = fs.readFileSync(cliBin);
     assert.equal(disk[fx.inelBranchOff], 0x90);
     assert.equal(disk[fx.inelBranchOff + 1], 0xe9);
+    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hakimi');
     assert.deepEqual(disk.subarray(fx.alwCmp, fx.alwCmp + 25), origAllowed);
     assert.deepEqual(disk.subarray(fx.canaryOff, fx.canaryOff + 11), origCanary);
     assert.equal(fs.existsSync(path.join(homeDir, '.gemini', 'config', 'config.json')), false);
@@ -344,14 +388,16 @@ test('meter-cli-unlock patches Linux ELF64 arm64 agy CLI region unlock cleanly',
     });
     assert.equal(res.ok, true, res.error);
     assert.equal(res.changed, true);
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
     assert.equal(res.analysis.format, 'ELF64');
     assert.equal(res.analysis.arch, 'arm64');
     assert.equal(res.analysis.status, 'patched');
+    assert.equal(res.analysis.homeDirPatch.status, 'patched');
 
     const disk = fs.readFileSync(cliBin);
     assert.equal(disk.readUInt32LE(fx.alwP + 4), origAllowedWord);
     assert.equal(((disk.readUInt32LE(fx.inelBranchOff) & 0xfc000000) >>> 0), 0x14000000);
+    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hakimi');
     assert.deepEqual(disk.subarray(fx.canaryOff, fx.canaryOff + 8), origCanary);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -559,9 +605,9 @@ test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore
     assert.equal(((diskA64.readUInt32LE(fxA64.inelBranchOff) & 0xfc000000) >>> 0), 0x14000000);
     assert.deepEqual(diskA64.subarray(fxA64.canaryOff, fxA64.canaryOff + 8), origA64Canary);
 
-    // Cross-check with Node engine
-    assert.equal(cli.analyzeAgyCli(agyBin, { homeDir, stateDir }).status, 'patched');
-    assert.equal(cli.analyzeAgyCli(hubLsBin, { homeDir, stateDir }).status, 'patched');
+    // Cross-check with Node engine (linux/hakimi-linux.py applies region unlock only)
+    assert.equal(cli.analyzeAgyCli(agyBin, { homeDir, stateDir, homeDirName: '.gemini' }).status, 'patched');
+    assert.equal(cli.analyzeAgyCli(hubLsBin, { homeDir, stateDir, homeDirName: '.gemini' }).status, 'patched');
 
     // Status now returns 0 for patched targets; re-patch is idempotent
     const postStatus = runTool(['status', '--json', '--binary', agyBin, '--binary', hubLsBin]);

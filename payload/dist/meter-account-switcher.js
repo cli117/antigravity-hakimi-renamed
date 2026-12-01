@@ -5,7 +5,7 @@
  *
  * Security & Isolation Guarantees:
  * - Zero plaintext OAuth tokens on disk: saved credentials live strictly inside macOS
- *   Keychain (`antigravity-hakimi-accounts`); `account-profiles-v1.json` stores only
+ *   Keychain (`antigravity-hakimi-renamed-accounts`); `account-profiles-renamed-v1.json` stores only
  *   non-sensitive metadata (`id`, `email`, `label`, `tierName`, timestamps, truncated fingerprint).
  * - Minimal in-memory secret exposure: status refreshes use metadata-only Keychain
  *   existence checks (`security find-generic-password` WITHOUT `-w`) instead of reading
@@ -22,7 +22,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawn } = require('child_process');
-const { getStateDir, getHakimiAppPath, assertNotOfficialAntigravityApp } = require('./asar-engine');
+const {
+  getStateDir,
+  getHakimiAppPath,
+  assertNotOfficialAntigravityApp,
+  resolveHomeDirName,
+} = require('./asar-engine');
 const coldHelper = require('./meter-account-cold-helper');
 
 const {
@@ -118,8 +123,8 @@ function resolveTargetAppBundlePath(options = {}) {
     }
     return p;
   }
-  // If running inside packaged 哈基米.app Electron main process:
-  // <bundle>/Contents/MacOS/Antigravity -> <bundle>
+  // If running inside packaged hakimi.app Electron main process:
+  // <bundle>/Contents/MacOS/Hakimi -> <bundle>
   const execPath = options.execPath || process.execPath || '';
   if (execPath) {
     const macMatch = path.resolve(execPath).match(/^(.+?\.app)\/Contents\/MacOS\/[^/]+$/);
@@ -472,9 +477,14 @@ function startColdSwitchAccount(payload = {}, options = {}) {
   const userDataDir = options.userDataDir
     ? path.resolve(options.userDataDir)
     : getDefaultUserDataDir(process.platform, process.env, homeDir);
+  const homeDirName = resolveHomeDirName({
+    homeDirName: options.homeDirName,
+    appPath: appBundlePath,
+    env: options.env,
+  });
   const geminiDir = options.geminiDir
     ? path.resolve(options.geminiDir)
-    : path.join(homeDir, '.gemini');
+    : path.join(homeDir, homeDirName);
 
   const job = {
     action: 'switch',
@@ -531,9 +541,14 @@ function startColdPrepareAddAccount(payload = {}, options = {}) {
   const userDataDir = options.userDataDir
     ? path.resolve(options.userDataDir)
     : getDefaultUserDataDir(process.platform, process.env, homeDir);
+  const homeDirName = resolveHomeDirName({
+    homeDirName: options.homeDirName,
+    appPath: appBundlePath,
+    env: options.env,
+  });
   const geminiDir = options.geminiDir
     ? path.resolve(options.geminiDir)
-    : path.join(homeDir, '.gemini');
+    : path.join(homeDir, homeDirName);
 
   const job = {
     action: 'prepare-add',

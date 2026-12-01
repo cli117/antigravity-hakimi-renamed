@@ -168,7 +168,13 @@ test('assertNotOfficialAntigravityApp blocks official Antigravity.app, .orig, an
     }
   }
 
+  assert.equal(asarEngine.DEFAULT_HAKIMI_APP, '/Applications/hakimi.app');
+
   for (const allowed of [
+    '/Applications/hakimi.app',
+    '/Applications/hakimi.app/Contents/Resources/app.asar',
+    '/Applications/hakimi.app/Contents/Resources/bin/language_server',
+    '/tmp/hakimi-stage/hakimi.app',
     '/Applications/哈基米.app',
     '/Applications/哈基米.app/Contents/Resources/app.asar',
     '/Applications/哈基米.app/Contents/Resources/bin/language_server',
@@ -453,7 +459,7 @@ test('renamed script and package references have zero stale antigravity-unlock.s
   assert.equal(fs.existsSync(path.join(ROOT, 'antigravity-unlock.sh')), false, 'antigravity-unlock.sh must be removed');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.name, 'antigravity-hakimi');
+  assert.equal(pkg.name, 'antigravity-hakimi-renamed');
   assert.equal(pkg.scripts['build:hakimi'], 'bash ./build-hakimi.sh');
 
   const filesToCheck = [
@@ -720,17 +726,17 @@ test('meter-enhance ps lookup preserves UTF-8 non-ASCII bundle paths under strip
   }
 });
 
-test('panel GitHub links and external URL allowlist point to cli117/antigravity-hakimi', () => {
+test('panel GitHub links and external URL allowlist point to cli117/antigravity-hakimi-renamed', () => {
   const mainJs = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'main.js'), 'utf8');
   const renderedJs = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-renderer.js'), 'utf8');
 
   assert.ok(
-    mainJs.includes('https://github.com/cli117/antigravity-hakimi'),
-    'src/renderer/main.js should point openGithubRepo to cli117/antigravity-hakimi'
+    mainJs.includes('https://github.com/cli117/antigravity-hakimi-renamed'),
+    'src/renderer/main.js should point openGithubRepo to cli117/antigravity-hakimi-renamed'
   );
   assert.ok(
-    renderedJs.includes('https://github.com/cli117/antigravity-hakimi'),
-    'payload/dist/meter-renderer.js should point openGithubRepo to cli117/antigravity-hakimi'
+    renderedJs.includes('https://github.com/cli117/antigravity-hakimi-renamed'),
+    'payload/dist/meter-renderer.js should point openGithubRepo to cli117/antigravity-hakimi-renamed'
   );
   assert.equal(
     mainJs.includes('elviscjn-cjn/antigravity-context-viewer'),
@@ -738,8 +744,8 @@ test('panel GitHub links and external URL allowlist point to cli117/antigravity-
     'src/renderer/main.js should not retain upstream repo URL in openGithubRepo'
   );
 
-  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi'), true);
-  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi/issues'), true);
+  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi-renamed'), true);
+  assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/antigravity-hakimi-renamed/issues'), true);
   assert.equal(meterCore.isValidExternalUrl('https://linux.do/t/topic/3117832'), true);
   assert.equal(meterCore.isValidExternalUrl('https://github.com/elviscjn-cjn/antigravity-context-viewer'), false);
   assert.equal(meterCore.isValidExternalUrl('https://github.com/cli117/other-repo'), false);
@@ -879,7 +885,7 @@ test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck proces
 
   // Verify default userDataDir resolution works without ReferenceError: os is not defined
   const defaultDataDir = modulesConfig.getDefaultUserDataDir();
-  assert.ok(path.isAbsolute(defaultDataDir) && defaultDataDir.endsWith('Antigravity'));
+  assert.ok(path.isAbsolute(defaultDataDir) && defaultDataDir.endsWith('Hakimi'));
 
   const meterMainSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-main.js'), 'utf8');
   assert.ok(meterMainSrc.includes('quitFallbackTimer'), 'meter-main.js must arm quitFallbackTimer on before-quit');

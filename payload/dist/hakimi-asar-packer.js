@@ -15,6 +15,10 @@ const {
   readAsarHeader,
   computeAsarHeaderSha256,
   builtinAsar,
+  DEFAULT_HOME_DIR_NAME,
+  DEFAULT_USER_DATA_DIR_NAME,
+  DEFAULT_APP_DESCRIPTION,
+  normalizeHomeDirName,
 } = require('./asar-engine');
 
 const {
@@ -26,6 +30,12 @@ const {
   generateChinesePreloadCode,
   generateUpdaterWrapperSource,
   isUpdaterWrappedSource,
+  cleanPathsHomeDirSource,
+  injectPathsHomeDirSource,
+  cleanLanguageServerHomeDirSource,
+  injectLanguageServerHomeDirSource,
+  cleanMainUserDataSource,
+  injectMainUserDataSource,
   cleanUtilsSource,
   cleanPreloadSource,
   cleanSshBootstrapSource,
@@ -115,6 +125,9 @@ function verifyHeaderMetadataPreserved(
     'dist/utils.js',
     'dist/preload.js',
     'dist/updater.js',
+    'dist/paths.js',
+    'dist/languageServer.js',
+    'dist/main.js',
     'dist/remote/bootstrapScript.js',
     'dist/remote/remoteManager.js',
   ])
@@ -166,6 +179,7 @@ function packHakimiAsar(rawOpts = {}) {
 
   const hasExplicitLang = Boolean(rawOpts.hasExplicitLang);
   const clientLang = rawOpts.clientLang || 'zh-CN';
+  const homeDirName = normalizeHomeDirName(rawOpts.homeDirName, DEFAULT_HOME_DIR_NAME);
   const forceConfig = Boolean(rawOpts.forceConfig);
   const skipConfig = Boolean(rawOpts.skipConfig);
 
@@ -291,6 +305,57 @@ function packHakimiAsar(rawOpts = {}) {
       fs.writeFileSync(updaterPath, wrappedUpdater, 'utf8');
     }
 
+    // 2.7 Home-dir redirection hooks in dist/paths.js & dist/languageServer.js
+    const pathsJsPath = path.join(workDir, 'dist', 'paths.js');
+    if (fs.existsSync(pathsJsPath)) {
+      const rawPathsJs = fs.readFileSync(pathsJsPath, 'utf8');
+      const injectedPathsJs = injectPathsHomeDirSource(rawPathsJs, homeDirName);
+      if (!validateSyntax(injectedPathsJs, 'dist/paths.js')) {
+        throw new Error('Syntax validation failed for injected dist/paths.js');
+      }
+      if (!validateSyntax(cleanPathsHomeDirSource(injectedPathsJs), 'dist/paths.js (cleaned)')) {
+        throw new Error('Syntax validation failed for round-trip cleaned dist/paths.js');
+      }
+      fs.writeFileSync(pathsJsPath, injectedPathsJs, 'utf8');
+    }
+
+    const lsJsPath = path.join(workDir, 'dist', 'languageServer.js');
+    if (fs.existsSync(lsJsPath)) {
+      const rawLsJs = fs.readFileSync(lsJsPath, 'utf8');
+      const injectedLsJs = injectLanguageServerHomeDirSource(rawLsJs, homeDirName);
+      if (!validateSyntax(injectedLsJs, 'dist/languageServer.js')) {
+        throw new Error('Syntax validation failed for injected dist/languageServer.js');
+      }
+      if (!validateSyntax(cleanLanguageServerHomeDirSource(injectedLsJs), 'dist/languageServer.js (cleaned)')) {
+        throw new Error('Syntax validation failed for round-trip cleaned dist/languageServer.js');
+      }
+      fs.writeFileSync(lsJsPath, injectedLsJs, 'utf8');
+    }
+
+    // 2.8 Electron userData & URL scheme isolation in dist/main.js
+    const mainJsPath = path.join(workDir, 'dist', 'main.js');
+    if (fs.existsSync(mainJsPath)) {
+      const rawMainJs = fs.readFileSync(mainJsPath, 'utf8');
+      const injectedMainJs = injectMainUserDataSource(rawMainJs);
+      if (!validateSyntax(injectedMainJs, 'dist/main.js')) {
+        throw new Error('Syntax validation failed for injected dist/main.js');
+      }
+      if (!validateSyntax(cleanMainUserDataSource(injectedMainJs), 'dist/main.js (cleaned)')) {
+        throw new Error('Syntax validation failed for round-trip cleaned dist/main.js');
+      }
+      fs.writeFileSync(mainJsPath, injectedMainJs, 'utf8');
+    }
+
+    // 2.9 Cosmetic description metadata in app.asar/package.json (preserve name/productName so ~/.hakimi/antigravity stays stable)
+    const asarPkgPath = path.join(workDir, 'package.json');
+    if (fs.existsSync(asarPkgPath)) {
+      const parsedPkg = JSON.parse(fs.readFileSync(asarPkgPath, 'utf8'));
+      if (parsedPkg && typeof parsedPkg === 'object' && !Array.isArray(parsedPkg)) {
+        parsedPkg.description = DEFAULT_APP_DESCRIPTION;
+        fs.writeFileSync(asarPkgPath, `${JSON.stringify(parsedPkg, null, 2)}\n`, 'utf8');
+      }
+    }
+
     // 3. Copy payload files into workDir/dist (using Buffer read/write so virtual app.asar sources work reliably)
     for (const rel of PAYLOAD_FILES) {
       const srcFile = path.join(payloadDistDir, rel);
@@ -337,7 +402,9 @@ function packHakimiAsar(rawOpts = {}) {
       !inspect.markdownFixReady ||
       !inspect.chineseReady ||
       inspect.chineseStatus !== 'ready' ||
-      (inspect.updaterSupported && !inspect.updaterReady)
+      (inspect.updaterSupported && !inspect.updaterReady) ||
+      (inspect.homeDirSupported && (!inspect.homeDirReady || inspect.homeDirName !== homeDirName)) ||
+      (inspect.userDataSupported && (!inspect.userDataReady || inspect.userDataDirName !== DEFAULT_USER_DATA_DIR_NAME))
     ) {
       throw new Error(`Packed ASAR failed inspectDiskModules check: ${JSON.stringify(inspect)}`);
     }
@@ -373,6 +440,7 @@ function packHakimiAsar(rawOpts = {}) {
       ok: true,
       destAsar,
       sha256,
+      homeDirName,
       inspect,
       configPath,
     };

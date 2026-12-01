@@ -127,13 +127,16 @@ function request(urlStr, body, token) {
 
 function findDevToolsActivePortFile() {
   const candidates = [];
+  if (process.env.HAKIMI_USER_DATA_DIR && String(process.env.HAKIMI_USER_DATA_DIR).trim()) {
+    candidates.push(path.join(path.resolve(String(process.env.HAKIMI_USER_DATA_DIR).trim()), 'DevToolsActivePort'));
+  }
   if (process.env.APPDATA) {
-    candidates.push(path.join(process.env.APPDATA, 'Antigravity', 'DevToolsActivePort'));
+    candidates.push(path.join(process.env.APPDATA, 'Hakimi', 'DevToolsActivePort'));
   }
   const home = os.homedir();
   candidates.push(
-    path.join(home, 'Library', 'Application Support', 'Antigravity', 'DevToolsActivePort'),
-    path.join(home, '.config', 'Antigravity', 'DevToolsActivePort')
+    path.join(home, 'Library', 'Application Support', 'Hakimi', 'DevToolsActivePort'),
+    path.join(process.env.XDG_CONFIG_HOME || path.join(home, '.config'), 'Hakimi', 'DevToolsActivePort')
   );
   for (const p of candidates) {
     try {

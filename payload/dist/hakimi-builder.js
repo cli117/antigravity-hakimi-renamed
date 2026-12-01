@@ -31,7 +31,7 @@ const upgradeHelper = require('./hakimi-upgrade-helper');
 const DEFAULT_OFFICIAL_FEED_URL =
   'https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/';
 const GITHUB_OWNER = 'cli117';
-const GITHUB_REPO = 'antigravity-hakimi';
+const GITHUB_REPO = 'antigravity-hakimi-renamed';
 const GITHUB_BRANCH = 'main';
 const GOOGLE_TEAM_ID = 'EQHXZ8M8AV';
 const GOOGLE_BUNDLE_ID = 'com.google.antigravity';
@@ -55,6 +55,13 @@ const FALLBACK_LS_ENTITLEMENTS =
   '<key>com.apple.security.cs.allow-jit</key><true/>\n' +
   '<key>com.apple.security.cs.allow-unsigned-executable-memory</key><true/>\n' +
   '<key>com.apple.security.cs.disable-library-validation</key><true/>\n' +
+  '</dict></plist>\n';
+
+const FALLBACK_HELPER_ENTITLEMENTS =
+  '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
+  '<plist version="1.0"><dict>\n' +
+  '<key>com.apple.security.cs.allow-jit</key><true/>\n' +
   '</dict></plist>\n';
 
 function getUpdaterPaths(options = {}) {
@@ -329,7 +336,7 @@ function defaultHttpRequest(targetUrl, options = {}) {
         parsed,
         {
           headers: {
-            'User-Agent': 'antigravity-hakimi-updater',
+            'User-Agent': 'antigravity-hakimi-renamed-updater',
             ...(options.headers || {}),
           },
           timeout: timeoutMs,
@@ -748,7 +755,7 @@ async function checkHakimiMainUpdate(options = {}) {
   const httpImpl = options.httpRequest || defaultHttpRequest;
   const timeoutMs = options.timeoutMs || DEFAULT_HTTP_TIMEOUT_MS;
   const webHeaders = {
-    'User-Agent': 'antigravity-hakimi-updater',
+    'User-Agent': 'antigravity-hakimi-renamed-updater',
   };
 
   // Query public github.com web endpoints instead of api.github.com so checks never hit
@@ -1030,6 +1037,10 @@ function readInstalledBuildMeta(appBundlePath) {
   const hakimiCommit = typeof parsed.hakimiCommit === 'string' && SHA40_RE.test(parsed.hakimiCommit.trim())
     ? parsed.hakimiCommit.trim()
     : null;
+  const rawHomeDir = typeof parsed.homeDirName === 'string' ? parsed.homeDirName.trim() : '';
+  const homeDirName = asarEngine.HOME_DIR_NAME_RE.test(rawHomeDir)
+    ? rawHomeDir
+    : asarEngine.DEFAULT_HOME_DIR_NAME;
   return {
     schemaVersion: 1,
     antigravityVersion: plistVersion || parsed.antigravityVersion || null,
@@ -1039,6 +1050,7 @@ function readInstalledBuildMeta(appBundlePath) {
     hakimiCommitDate: parsed.hakimiCommitDate || null,
     gitDirty: Boolean(parsed.gitDirty),
     sourceKind: parsed.sourceKind || 'unknown',
+    homeDirName,
     builtAt: parsed.builtAt || null,
   };
 }
@@ -1050,6 +1062,7 @@ function writeBuildMeta(appBundlePath, meta = {}) {
   const commit = typeof meta.hakimiCommit === 'string' && SHA40_RE.test(meta.hakimiCommit.trim())
     ? meta.hakimiCommit.trim()
     : null;
+  const homeDirName = asarEngine.normalizeHomeDirName(meta.homeDirName, asarEngine.DEFAULT_HOME_DIR_NAME);
   const payload = {
     schemaVersion: 1,
     antigravityVersion: meta.antigravityVersion || readBundleShortVersion(path.join(bundle, 'Contents', 'Info.plist')) || null,
@@ -1059,11 +1072,38 @@ function writeBuildMeta(appBundlePath, meta = {}) {
     hakimiCommitDate: meta.hakimiCommitDate || null,
     gitDirty: Boolean(meta.gitDirty),
     sourceKind: meta.sourceKind || 'official-local',
+    homeDirName,
     builtAt: meta.builtAt || new Date().toISOString(),
   };
   fs.mkdirSync(path.dirname(metaPath), { recursive: true });
   fs.writeFileSync(metaPath, JSON.stringify(payload, null, 2) + '\n', 'utf8');
   return payload;
+}
+
+function escapeXmlText(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeRegExp(value) {
+  return String(value).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function readPlistStringXml(xml, key) {
+  const re = new RegExp(`<key>\\s*${escapeRegExp(key)}\\s*<\\/key>\\s*<string>([^<]*)<\\/string>`);
+  const m = String(xml || '').match(re);
+  return m ? decodeXmlEntities(m[1]).trim() : null;
+}
+
+function upsertPlistStringXml(xml, key, value) {
+  const escapedVal = escapeXmlText(value);
+  const re = new RegExp(`(<key>\\s*${escapeRegExp(key)}\\s*<\\/key>\\s*<string>)([^<]*)(<\\/string>)`);
+  if (re.test(xml)) {
+    return xml.replace(re, `$1${escapedVal}$3`);
+  }
+  return xml.replace(/<\/dict>\s*<\/plist>/, `<key>${escapeXmlText(key)}</key><string>${escapedVal}</string></dict></plist>`);
 }
 
 function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, options = {}) {
@@ -1079,6 +1119,39 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     const plistObj = JSON.parse(jsonText);
+    plistObj.CFBundleIdentifier = asarEngine.DEFAULT_BUNDLE_ID;
+    plistObj.CFBundleName = asarEngine.DEFAULT_APP_NAME;
+    plistObj.CFBundleDisplayName = asarEngine.DEFAULT_APP_NAME;
+    plistObj.CFBundleExecutable = asarEngine.DEFAULT_EXECUTABLE_NAME;
+    if (Array.isArray(plistObj.CFBundleURLTypes) && plistObj.CFBundleURLTypes.length > 0) {
+      let replaced = false;
+      for (const entry of plistObj.CFBundleURLTypes) {
+        if (!entry || typeof entry !== 'object') continue;
+        if (
+          Array.isArray(entry.CFBundleURLSchemes) &&
+          entry.CFBundleURLSchemes.some((s) => String(s).toLowerCase() === 'antigravity')
+        ) {
+          entry.CFBundleURLName = asarEngine.DEFAULT_APP_NAME;
+          entry.CFBundleURLSchemes = [asarEngine.DEFAULT_URL_SCHEME];
+          replaced = true;
+        }
+      }
+      if (!replaced) {
+        plistObj.CFBundleURLTypes.push({
+          CFBundleTypeRole: 'Editor',
+          CFBundleURLName: asarEngine.DEFAULT_APP_NAME,
+          CFBundleURLSchemes: [asarEngine.DEFAULT_URL_SCHEME],
+        });
+      }
+    } else {
+      plistObj.CFBundleURLTypes = [
+        {
+          CFBundleTypeRole: 'Editor',
+          CFBundleURLName: asarEngine.DEFAULT_APP_NAME,
+          CFBundleURLSchemes: [asarEngine.DEFAULT_URL_SCHEME],
+        },
+      ];
+    }
     if (!plistObj.ElectronAsarIntegrity || typeof plistObj.ElectronAsarIntegrity !== 'object') {
       plistObj.ElectronAsarIntegrity = {};
     }
@@ -1101,6 +1174,18 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
 
   // Pure XML fallback for synthetic tests
   let xml = fs.readFileSync(plistPath, 'utf8');
+  xml = upsertPlistStringXml(xml, 'CFBundleIdentifier', asarEngine.DEFAULT_BUNDLE_ID);
+  xml = upsertPlistStringXml(xml, 'CFBundleName', asarEngine.DEFAULT_APP_NAME);
+  xml = upsertPlistStringXml(xml, 'CFBundleDisplayName', asarEngine.DEFAULT_APP_NAME);
+  xml = upsertPlistStringXml(xml, 'CFBundleExecutable', asarEngine.DEFAULT_EXECUTABLE_NAME);
+  const urlSchemesRe = /(<key>\s*CFBundleURLSchemes\s*<\/key>\s*<array>[\s\S]*?<string>)antigravity(<\/string>)/i;
+  if (urlSchemesRe.test(xml)) {
+    xml = xml.replace(urlSchemesRe, `$1${asarEngine.DEFAULT_URL_SCHEME}$2`);
+    xml = xml.replace(
+      /(<key>\s*CFBundleURLName\s*<\/key>\s*<string>)Antigravity(<\/string>)/,
+      `$1${escapeXmlText(asarEngine.DEFAULT_APP_NAME)}$2`
+    );
+  }
   const hashRe = /(<key>\s*Resources\/app\.asar\s*<\/key>\s*<dict>[\s\S]*?<key>\s*hash\s*<\/key>\s*<string>)([^<]*)(<\/string>)/;
   if (hashRe.test(xml)) {
     xml = xml.replace(hashRe, `$1${newAsarHash}$3`);
@@ -1114,6 +1199,270 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
     xml = xml.replace(/<key>\s*CFBundleIconName\s*<\/key>\s*<string>[^<]*<\/string>\s*/g, '');
   }
   fs.writeFileSync(plistPath, xml, 'utf8');
+}
+
+function updateHelperInfoPlist(plistPath, fields = {}, options = {}) {
+  const execImpl = options.execFileSync || execFileSync;
+  if (!options.allowOfficialForTest) {
+    asarEngine.assertNotOfficialAntigravityApp(plistPath, '更新 Helper Info.plist');
+  }
+  if (options.useXmlFallback !== true && process.platform === 'darwin' && fs.existsSync('/usr/bin/plutil')) {
+    const jsonText = execImpl('/usr/bin/plutil', ['-convert', 'json', '-o', '-', plistPath], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const plistObj = JSON.parse(jsonText);
+    for (const [k, v] of Object.entries(fields)) {
+      if (v !== undefined && v !== null) plistObj[k] = String(v);
+    }
+    const tmpJson = `${plistPath}.tmp.${process.pid}.${Date.now()}.json`;
+    try {
+      fs.writeFileSync(tmpJson, JSON.stringify(plistObj), 'utf8');
+      execImpl('/usr/bin/plutil', ['-convert', 'xml1', '-o', plistPath, tmpJson], { stdio: 'pipe' });
+    } finally {
+      upgradeHelper.unlinkIfExists(tmpJson);
+    }
+    return;
+  }
+
+  let xml = fs.readFileSync(plistPath, 'utf8');
+  for (const [k, v] of Object.entries(fields)) {
+    if (v !== undefined && v !== null) {
+      xml = upsertPlistStringXml(xml, k, String(v));
+    }
+  }
+  fs.writeFileSync(plistPath, xml, 'utf8');
+}
+
+function readHelperPlistBasic(plistPath, options = {}) {
+  const execImpl = options.execFileSync || execFileSync;
+  if (options.useXmlFallback !== true && process.platform === 'darwin' && fs.existsSync('/usr/bin/plutil')) {
+    try {
+      const jsonText = execImpl('/usr/bin/plutil', ['-convert', 'json', '-o', '-', plistPath], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+      });
+      const obj = JSON.parse(jsonText);
+      return {
+        CFBundleExecutable: typeof obj?.CFBundleExecutable === 'string' ? obj.CFBundleExecutable : null,
+        CFBundleIdentifier: typeof obj?.CFBundleIdentifier === 'string' ? obj.CFBundleIdentifier : null,
+      };
+    } catch {}
+  }
+  const xml = fs.readFileSync(plistPath, 'utf8');
+  return {
+    CFBundleExecutable: readPlistStringXml(xml, 'CFBundleExecutable'),
+    CFBundleIdentifier: readPlistStringXml(xml, 'CFBundleIdentifier'),
+  };
+}
+
+/**
+ * Rebrand all Electron Helper .app bundles under `<app>/Contents/Frameworks/`
+ * (e.g. `Antigravity Helper*.app` -> `Hakimi Helper*.app`), updating bundle dir,
+ * Mach-O executable name (with fresh inode for Apple Silicon cs_blob safety),
+ * and Info.plist metadata (`CFBundleName`, `CFBundleDisplayName`,
+ * `CFBundleExecutable`, `CFBundleIdentifier`).
+ */
+function rebrandHelperBundles(appBundlePath, options = {}) {
+  const execImpl = options.execFileSync || execFileSync;
+  const bundle = path.resolve(String(appBundlePath || ''));
+  if (!options.allowOfficialForTest) {
+    asarEngine.assertNotOfficialAntigravityApp(bundle, '重命名 Helper 子进程包');
+  }
+  const appName = String(options.appName || asarEngine.DEFAULT_APP_NAME).trim() || asarEngine.DEFAULT_APP_NAME;
+  const bundleIdPrefix =
+    String(options.bundleIdPrefix || asarEngine.DEFAULT_BUNDLE_ID).trim() || asarEngine.DEFAULT_BUNDLE_ID;
+  const frameworksDir = path.join(bundle, 'Contents', 'Frameworks');
+  if (!fs.existsSync(frameworksDir)) {
+    return { ok: true, appName, helpers: [] };
+  }
+
+  const helperRe = new RegExp(`^(?:Antigravity|${escapeRegExp(appName)}) Helper(.*)\\.app$`);
+  const entries = fs
+    .readdirSync(frameworksDir, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && helperRe.test(entry.name))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const entitlementsDir = options.entitlementsDir ? path.resolve(String(options.entitlementsDir)) : null;
+  const shouldExtractEnt =
+    options.extractEntitlements !== false && Boolean(entitlementsDir) && process.platform === 'darwin';
+  if (shouldExtractEnt) {
+    fs.mkdirSync(entitlementsDir, { recursive: true });
+  }
+
+  const helpers = [];
+  for (let i = 0; i < entries.length; i += 1) {
+    const entry = entries[i];
+    const match = entry.name.match(helperRe);
+    const suffix = match ? match[1] : '';
+    const newHelperName = `${appName} Helper${suffix}`;
+    const oldAppPath = path.join(frameworksDir, entry.name);
+    const newAppPath = path.join(frameworksDir, `${newHelperName}.app`);
+
+    if (!options.allowOfficialForTest) {
+      asarEngine.assertNotOfficialAntigravityApp(oldAppPath, '重命名 Helper 子进程包');
+      asarEngine.assertNotOfficialAntigravityApp(newAppPath, '重命名 Helper 子进程包');
+    }
+
+    let entitlementsPath = null;
+    if (shouldExtractEnt) {
+      const slug =
+        suffix
+          .replace(/[^A-Za-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .toLowerCase() || 'default';
+      entitlementsPath = path.join(entitlementsDir, `helper-${i}-${slug}.entitlements`);
+      const fallbackXml = /plugin/i.test(suffix) ? FALLBACK_LS_ENTITLEMENTS : FALLBACK_HELPER_ENTITLEMENTS;
+      fs.writeFileSync(entitlementsPath, extractEntitlements(oldAppPath, fallbackXml, execImpl), 'utf8');
+    }
+
+    if (oldAppPath !== newAppPath) {
+      if (fs.existsSync(newAppPath)) {
+        throw new Error(`Helper 重命名目标已存在: ${newAppPath}`);
+      }
+      fs.renameSync(oldAppPath, newAppPath);
+    }
+
+    const helperPlistPath = path.join(newAppPath, 'Contents', 'Info.plist');
+    if (!fs.existsSync(helperPlistPath)) {
+      throw new Error(`Helper 缺少 Contents/Info.plist: ${newAppPath}`);
+    }
+    const existingInfo = readHelperPlistBasic(helperPlistPath, options);
+    const oldExecName = existingInfo.CFBundleExecutable || entry.name.replace(/\.app$/i, '');
+    const macosDir = path.join(newAppPath, 'Contents', 'MacOS');
+    const oldExecPath = path.join(macosDir, oldExecName);
+    const newExecPath = path.join(macosDir, newHelperName);
+    if (!fs.existsSync(oldExecPath)) {
+      throw new Error(`Helper 缺少可执行文件: ${oldExecPath}`);
+    }
+
+    // Copy to a temporary file and atomically rename into place so the Mach-O binary always
+    // gets a fresh inode (preventing Apple Silicon cs_blob stale-signature SIGKILL).
+    const tmpInode = `${newExecPath}.tmp_inode`;
+    const mode = fs.statSync(oldExecPath).mode;
+    fs.copyFileSync(oldExecPath, tmpInode);
+    fs.chmodSync(tmpInode, mode);
+    fs.renameSync(tmpInode, newExecPath);
+    if (oldExecPath !== newExecPath && fs.existsSync(oldExecPath)) {
+      fs.unlinkSync(oldExecPath);
+    }
+
+    const suffixSlug = suffix.replace(/[^A-Za-z0-9]+/g, '');
+    let newBundleId = existingInfo.CFBundleIdentifier || '';
+    if (newBundleId.startsWith(`${GOOGLE_BUNDLE_ID}.`)) {
+      newBundleId = `${bundleIdPrefix}.${newBundleId.slice(GOOGLE_BUNDLE_ID.length + 1)}`;
+    } else if (!newBundleId.startsWith(`${bundleIdPrefix}.`)) {
+      newBundleId = `${bundleIdPrefix}.helper${suffixSlug ? `.${suffixSlug}` : ''}`;
+    }
+
+    updateHelperInfoPlist(
+      helperPlistPath,
+      {
+        CFBundleName: newHelperName,
+        CFBundleDisplayName: newHelperName,
+        CFBundleExecutable: newHelperName,
+        CFBundleIdentifier: newBundleId,
+      },
+      options
+    );
+
+    helpers.push({
+      appPath: newAppPath,
+      execPath: newExecPath,
+      entitlementsPath,
+      name: newHelperName,
+      bundleId: newBundleId,
+      suffix,
+    });
+  }
+
+  return { ok: true, appName, helpers };
+}
+
+/**
+ * Rename the outer Electron launcher binary under `<app>/Contents/MacOS/`
+ * (e.g. `Antigravity` -> `Hakimi`) with a fresh inode for Apple Silicon `cs_blob`
+ * safety, remove the legacy executable name if changed, and sync `CFBundleExecutable`
+ * in `Contents/Info.plist`.
+ */
+function rebrandMainExecutable(appBundlePath, options = {}) {
+  const bundle = path.resolve(String(appBundlePath || ''));
+  if (!options.allowOfficialForTest) {
+    asarEngine.assertNotOfficialAntigravityApp(bundle, '重命名主可执行文件');
+  }
+  const targetExecName =
+    String(options.executableName || asarEngine.DEFAULT_EXECUTABLE_NAME).trim() ||
+    asarEngine.DEFAULT_EXECUTABLE_NAME;
+  if (!targetExecName || /[\\/\0\r\n]/.test(targetExecName)) {
+    throw new Error(`非法主可执行文件名: ${options.executableName}`);
+  }
+
+  const macosDir = path.join(bundle, 'Contents', 'MacOS');
+  if (!fs.existsSync(macosDir)) {
+    throw new Error(`应用包缺少 Contents/MacOS: ${bundle}`);
+  }
+  const plistPath = path.join(bundle, 'Contents', 'Info.plist');
+  const existingPlist = fs.existsSync(plistPath) ? readHelperPlistBasic(plistPath, options) : {};
+  const plistExecName =
+    existingPlist && typeof existingPlist.CFBundleExecutable === 'string'
+      ? existingPlist.CFBundleExecutable.trim()
+      : '';
+
+  const entries = fs.readdirSync(macosDir);
+  const candidateNames = [];
+  for (const name of [plistExecName, targetExecName, 'Antigravity']) {
+    if (name && !candidateNames.includes(name)) candidateNames.push(name);
+  }
+  let sourceEntryName = null;
+  for (const cand of candidateNames) {
+    const exact = entries.find((e) => e === cand);
+    if (exact && fs.statSync(path.join(macosDir, exact)).isFile()) {
+      sourceEntryName = exact;
+      break;
+    }
+  }
+  if (!sourceEntryName) {
+    for (const cand of candidateNames) {
+      const ci = entries.find((e) => e.toLowerCase() === cand.toLowerCase());
+      if (ci && fs.statSync(path.join(macosDir, ci)).isFile()) {
+        sourceEntryName = ci;
+        break;
+      }
+    }
+  }
+  if (!sourceEntryName) {
+    throw new Error(`找不到主可执行文件 (${candidateNames.join(' / ')}) in ${macosDir}`);
+  }
+
+  const sourceExecPath = path.join(macosDir, sourceEntryName);
+  const targetExecPath = path.join(macosDir, targetExecName);
+  const tmpInode = `${targetExecPath}.tmp_inode`;
+  const mode = fs.statSync(sourceExecPath).mode;
+
+  // Always copy to a fresh inode so Apple Silicon cs_blob never serves a stale signature
+  fs.copyFileSync(sourceExecPath, tmpInode);
+  fs.chmodSync(tmpInode, mode);
+  const caseOnlyRename =
+    sourceEntryName !== targetExecName &&
+    sourceEntryName.toLowerCase() === targetExecName.toLowerCase();
+  if (caseOnlyRename) {
+    fs.unlinkSync(sourceExecPath);
+  }
+  fs.renameSync(tmpInode, targetExecPath);
+  if (sourceEntryName !== targetExecName && !caseOnlyRename && fs.existsSync(sourceExecPath)) {
+    fs.unlinkSync(sourceExecPath);
+  }
+
+  if (options.updatePlist !== false && fs.existsSync(plistPath)) {
+    updateHelperInfoPlist(plistPath, { CFBundleExecutable: targetExecName }, options);
+  }
+
+  return {
+    ok: true,
+    execName: targetExecName,
+    execPath: targetExecPath,
+    previousExecName: sourceEntryName,
+  };
 }
 
 function sha256File(filePath) {
@@ -1166,7 +1515,7 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
   const patcherRoot = spec.patcherRoot ? path.resolve(String(spec.patcherRoot)) : null;
 
   asarEngine.assertNotOfficialAntigravityApp(stageDir, '创建沙盒目录');
-  const stageAppPath = path.join(stageDir, '哈基米.app');
+  const stageAppPath = path.join(stageDir, path.basename(targetInstalledAppPath) || 'hakimi.app');
   asarEngine.assertNotOfficialAntigravityApp(stageAppPath, '构建沙盒应用');
 
   let currentStage = 'preflight';
@@ -1181,6 +1530,13 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
 
     const sourceVersion =
       spec.antigravityVersion || readBundleShortVersion(path.join(sourceAppPath, 'Contents', 'Info.plist')) || 'unknown';
+    const installedMeta = fs.existsSync(targetInstalledAppPath)
+      ? readInstalledBuildMeta(targetInstalledAppPath)
+      : null;
+    const homeDirName = asarEngine.normalizeHomeDirName(
+      spec.homeDirName,
+      installedMeta?.homeDirName || asarEngine.DEFAULT_HOME_DIR_NAME
+    );
 
     // Stage 1: Clone clean source bundle into staging directory
     currentStage = 'copy-source';
@@ -1219,6 +1575,21 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       throw new Error(`language_server 地区解锁复检失败: ${verifyReg?.status || 'unknown'}`);
     }
 
+    // Stage 3.5: Adaptive 7-byte home-dir patch on language_server (.gemini -> homeDirName)
+    currentStage = 'home-dir-patch';
+    if (typeof regionUnlockMod.applyHomeDirPatch === 'function') {
+      const homeDirRes = regionUnlockMod.applyHomeDirPatch(stageLs, { homeDirName });
+      if (!homeDirRes || !homeDirRes.ok || homeDirRes.status !== 'patched') {
+        throw new Error(homeDirRes?.error || `language_server 数据根目录补丁未匹配 (${homeDirName})`);
+      }
+      const verifyHomeDir = regionUnlockMod.analyzeHomeDirPatch(stageLs, { homeDirName });
+      if (!verifyHomeDir || !verifyHomeDir.ok || verifyHomeDir.status !== 'patched') {
+        throw new Error(
+          `language_server 数据根目录补丁复检失败: ${verifyHomeDir?.error || verifyHomeDir?.status || 'unknown'}`
+        );
+      }
+    }
+
     // Stage 4: Automatically preserve custom icon if installed 哈基米.app has one
     currentStage = 'custom-icon';
     let usingCustomIcon = false;
@@ -1251,6 +1622,7 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       srcAsar,
       destAsar: stageAsar,
       payloadDistDir,
+      homeDirName,
       iconPng: customIconPngPath,
       skipConfig: true,
     });
@@ -1261,6 +1633,17 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
     // Stage 6: Update Info.plist ASAR integrity hash & write build metadata receipt
     currentStage = 'info-plist';
     updateInfoPlistIntegrity(stagePlist, packRes.sha256, usingCustomIcon, options);
+
+    // Stage 6.5: Rebrand nested Electron Helper .app bundles & executables
+    currentStage = 'rebrand-helpers';
+    const helperEntDir = path.join(stageDir, 'helper-entitlements');
+    const helperRebrandRes = rebrandHelperBundles(stageAppPath, {
+      execFileSync: execImpl,
+      useXmlFallback: options.useXmlFallback,
+      allowOfficialForTest: options.allowOfficialForTest,
+      entitlementsDir: options.skipCodesign !== true && process.platform === 'darwin' ? helperEntDir : null,
+      extractEntitlements: options.skipCodesign !== true && process.platform === 'darwin',
+    });
 
     currentStage = 'build-meta';
     let hakimiVersion = spec.hakimiVersion || null;
@@ -1281,16 +1664,18 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       hakimiCommitDate: spec.hakimiCommitDate || null,
       gitDirty: Boolean(spec.gitDirty),
       sourceKind: spec.sourceKind || 'official-feed',
+      homeDirName,
     });
 
-    // Stage 7: Inode refresh + macOS codesign + strict verification
+    // Stage 7: Main executable rebrand + inode refresh + macOS codesign + strict verification
     currentStage = 'codesign';
-    const mainExec = path.join(stageAppPath, 'Contents', 'MacOS', 'Antigravity');
-    if (fs.existsSync(mainExec)) {
-      const tmpInode = `${mainExec}.tmp_inode`;
-      fs.copyFileSync(mainExec, tmpInode);
-      fs.chmodSync(tmpInode, fs.statSync(mainExec).mode);
-      fs.renameSync(tmpInode, mainExec);
+    if (fs.existsSync(path.join(stageAppPath, 'Contents', 'MacOS'))) {
+      rebrandMainExecutable(stageAppPath, {
+        execFileSync: execImpl,
+        useXmlFallback: options.useXmlFallback,
+        allowOfficialForTest: options.allowOfficialForTest,
+        updatePlist: false,
+      });
     }
     let signingResult = null;
     if (options.skipCodesign !== true && process.platform === 'darwin') {
@@ -1308,6 +1693,10 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
           lsIdentifier: lsSignId,
           signLs: true,
           verifyLs: true,
+          helperTargets: helperRebrandRes.helpers.map((h) => ({
+            appPath: h.appPath,
+            entitlementsPath: h.entitlementsPath,
+          })),
         },
         {
           execFileSync: execImpl,
@@ -1331,6 +1720,9 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
     // Clean ephemeral build helpers in stageDir (keep only 哈基米.app + optional staged clean zip)
     upgradeHelper.unlinkIfExists(entAppPath);
     upgradeHelper.unlinkIfExists(entLsPath);
+    try {
+      if (fs.existsSync(helperEntDir)) fs.rmSync(helperEntDir, { recursive: true, force: true });
+    } catch {}
     if (customIconPngPath) upgradeHelper.unlinkIfExists(customIconPngPath);
 
     return {
@@ -1340,10 +1732,12 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       antigravityVersion: sourceVersion,
       hakimiVersion: buildMeta.hakimiVersion,
       hakimiCommit: buildMeta.hakimiCommit,
+      homeDirName: buildMeta.homeDirName,
       asarSha256: packRes.sha256,
       usingCustomIcon,
       inspect: packRes.inspect,
       buildMeta,
+      helpers: helperRebrandRes.helpers.map((h) => ({ name: h.name, bundleId: h.bundleId })),
       signing: signingResult,
     };
   } catch (err) {
@@ -1585,6 +1979,32 @@ async function runCli(argv = process.argv.slice(2)) {
     return;
   }
 
+  if (cmd === 'rebrand-helpers') {
+    const appPath = getArg('--app');
+    if (!appPath) throw new Error('Missing --app');
+    const entDir = getArg('--entitlements-dir') || null;
+    const skipEntitlements = argv.includes('--skip-entitlements');
+    const res = rebrandHelperBundles(appPath, {
+      appName: getArg('--app-name') || undefined,
+      bundleIdPrefix: getArg('--bundle-id') || undefined,
+      entitlementsDir: entDir,
+      extractEntitlements: !skipEntitlements && Boolean(entDir),
+    });
+    process.stdout.write(JSON.stringify(res) + '\n');
+    return;
+  }
+
+  if (cmd === 'rebrand-main-exec') {
+    const appPath = getArg('--app');
+    if (!appPath) throw new Error('Missing --app');
+    const res = rebrandMainExecutable(appPath, {
+      executableName: getArg('--exec-name') || undefined,
+      updatePlist: !argv.includes('--skip-plist'),
+    });
+    process.stdout.write(JSON.stringify(res) + '\n');
+    return;
+  }
+
   if (cmd === 'write-meta') {
     const appPath = getArg('--app');
     if (!appPath) throw new Error('Missing --app');
@@ -1595,6 +2015,7 @@ async function runCli(argv = process.argv.slice(2)) {
       hakimiCommitDate: getArg('--commit-date') || undefined,
       gitDirty: getArg('--dirty') === '1' || getArg('--dirty') === 'true',
       sourceKind: getArg('--source-kind') || 'official-local',
+      homeDirName: getArg('--home-dir') || undefined,
     });
     process.stdout.write(JSON.stringify(meta) + '\n');
     return;
@@ -1647,6 +2068,9 @@ module.exports = {
   readInstalledBuildMeta,
   writeBuildMeta,
   updateInfoPlistIntegrity,
+  rebrandHelperBundles,
+  rebrandMainExecutable,
+  FALLBACK_HELPER_ENTITLEMENTS,
   extractEntitlements,
   normalizeCodeSignIdentifier,
   extractCodeSignIdentifier,

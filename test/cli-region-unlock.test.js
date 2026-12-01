@@ -11,6 +11,15 @@ function branch(from, to, condition = 1) {
   return (0x54000000 | (((to - from) / 4 & 0x7ffff) << 5) | condition) >>> 0;
 }
 
+function encodeAdrpAdd(rd, pcVA, targetVA) {
+  const pcPage = Math.floor(pcVA / 4096) * 4096;
+  const tgtPage = Math.floor(targetVA / 4096) * 4096;
+  const imm21 = ((tgtPage - pcPage) / 4096) & 0x1fffff;
+  const adrp = (0x90000000 | ((imm21 & 3) << 29) | (((imm21 >>> 2) & 0x7ffff) << 5) | (rd & 31)) >>> 0;
+  const add = (0x91000000 | (((targetVA - tgtPage) & 0xfff) << 10) | ((rd & 31) << 5) | (rd & 31)) >>> 0;
+  return [adrp, add];
+}
+
 function fixture() {
   const buf = Buffer.alloc(0x6000);
   const textOff = 0x1000;
@@ -34,6 +43,7 @@ function fixture() {
     [0, 'internal/abi.(*RegArgs).Dump'],
     [0x100, 'example/cli/model.SelectorModel.offersContextWindow'],
     [0x200, 'example/authclient.ValidateAndOnboardAccount'],
+    [0x480, 'google3/third_party/oneharness/internal/fs/local/local.init'],
     ...Array.from({ length: 10 }, (_, i) => [0x500 + i * 0x20, `example/pkg.d${i}`]),
   ];
   const base = 0x3000;
@@ -57,6 +67,12 @@ function fixture() {
   buf.writeUInt32LE(0x800, table + funcs.length * 8);
   buf.writeUInt32LE(0xf9400b90, textOff + 0x100);
   buf.writeUInt32LE(0xd65f03c0, textOff + 0x104);
+  const homeDirOff = 0x5000;
+  buf.write('.gemini', homeDirOff, 'ascii');
+  const [adrpW, addW] = encodeAdrpAdd(0, Number(textVA) + 0x480, Number(textVA) + (homeDirOff - textOff));
+  buf.writeUInt32LE(adrpW, textOff + 0x480);
+  buf.writeUInt32LE(addW, textOff + 0x484);
+  buf.writeUInt32LE(0xd65f03c0, textOff + 0x488);
   const fnStart = textOff + 0x200;
   buf.writeUInt32LE(0x528e4cc9, fnStart + 4);
   const loops = [fnStart + 0x20, fnStart + 0xc0];

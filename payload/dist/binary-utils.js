@@ -6,6 +6,21 @@
 
 const crypto = require('crypto');
 
+const HOME_DIR_NAME_RE = /^\.[A-Za-z0-9_-]{6}$/;
+const HOME_DIR_CORE_ANCHORS = [
+  'oneharness/internal/fs/local/local.init',
+  'codeassistclient.NewFileTokenStorage',
+  'codeassistclient.DefaultKeyringMarkerPath',
+  'sdk_executor.getStandalonePythonDir',
+];
+const HOME_DIR_SANDBOX_ANCHORS = [
+  'autorun.extractGeminiParentHome',
+  'policy.namesGeminiDir',
+  'profiles.defaultProfile',
+  'profiles.baseProfile',
+];
+const HOME_DIR_ALL_ANCHORS = [...HOME_DIR_CORE_ANCHORS, ...HOME_DIR_SANDBOX_ANCHORS];
+
 function sha256Buffer(buf) {
   return crypto.createHash('sha256').update(buf).digest('hex');
 }
@@ -278,7 +293,269 @@ function analyzeArm64RegionInRange(buf, fnStart, fnEnd, fnName) {
   };
 }
 
+function extractArm64RodataRefs(buf, fnStart, fnEnd, textVA, textOff, vaToFileOff) {
+  const pages = new Float64Array(32).fill(-1);
+  const refs = [];
+  const start = Math.max(0, fnStart);
+  const end = Math.min(buf.length, fnEnd);
+  for (let p = start; p + 4 <= end; p += 4) {
+    const insn = buf.readUInt32LE(p);
+    const pc = textVA + (p - textOff);
+    // ADRP Xd, #imm
+    if (((insn & 0x9f000000) >>> 0) === 0x90000000) {
+      const rd = insn & 31;
+      const immlo = (insn >>> 29) & 3;
+      const immhi = (insn >>> 5) & 0x7ffff;
+      let imm = (immhi << 2) | immlo;
+      if (imm & 0x100000) imm -= 0x200000;
+      pages[rd] = (pc - (pc % 4096)) + imm * 4096;
+      continue;
+    }
+    // ADD Xd, Xn, #imm12 (64-bit, shift=0)
+    if (((insn & 0xffc00000) >>> 0) === 0x91000000) {
+      const rd = insn & 31;
+      const rn = (insn >>> 5) & 31;
+      const imm12 = (insn >>> 10) & 0xfff;
+      if (pages[rn] >= 0) {
+        const va = pages[rn] + imm12;
+        const fo = vaToFileOff(va);
+        if (fo !== null && fo >= 0 && fo < buf.length) {
+          refs.push({ pc, va, fileOff: fo });
+        }
+      }
+      if (rd === rn) pages[rd] = -1;
+    }
+  }
+  return refs;
+}
+
+function extractX64RodataRefs(buf, fnStart, fnEnd, textVA, textOff, vaToFileOff) {
+  const refs = [];
+  const start = Math.max(0, fnStart);
+  const end = Math.min(buf.length, fnEnd);
+  for (let p = start; p + 7 <= end; p++) {
+    const rex = buf[p];
+    if (rex !== 0x48 && rex !== 0x4c) continue;
+    if (buf[p + 1] !== 0x8d) continue;
+    if ((buf[p + 2] & 0xc7) !== 0x05) continue;
+    const disp = buf.readInt32LE(p + 3);
+    const pc = textVA + (p - textOff);
+    const va = pc + 7 + disp;
+    const fo = vaToFileOff(va);
+    if (fo !== null && fo >= 0 && fo < buf.length) {
+      refs.push({ pc, va, fileOff: fo });
+    }
+  }
+  return refs;
+}
+
+/**
+ * Adaptive Go .rodata home-dir analyzer shared across Mach-O ARM64 and ELF64 (x86-64 / arm64).
+ * Locates exact 7-byte dotdir literals referenced by core fs/token/sdk anchors and optional
+ * sandbox policy anchors without modifying any prompt strings.
+ */
+function analyzeHomeDirInBinary(buf, container, options = {}) {
+  const targetName = String(options.homeDirName || '.hakimi').trim();
+  if (!HOME_DIR_NAME_RE.test(targetName)) {
+    return {
+      ok: false,
+      status: 'invalid_target',
+      code: 'INVALID_HOME_DIR_NAME',
+      targetName,
+      error: `无效数据根目录名 "${targetName}"（必须为 7 字节 dotdir，如 .hakimi 或 .gemini）`,
+    };
+  }
+
+  const arch = container.arch;
+  if (arch !== 'arm64' && arch !== 'x86-64') {
+    return {
+      ok: false,
+      status: 'unsupported',
+      code: 'UNSUPPORTED_ARCH',
+      targetName,
+      error: `不支持的二进制架构: ${arch}`,
+    };
+  }
+
+  let funcs = options.funcs || null;
+  if (!funcs) {
+    const scanOpts = container.scanOptions || {
+      minLC: arch === 'arm64' ? 0x04 : 0x01,
+      textOff: container.textOff,
+      textVA: container.textVA,
+    };
+    const scanned = scanGopclntabBySuffix(buf, HOME_DIR_ALL_ANCHORS, scanOpts);
+    if (!scanned.foundPcln) {
+      return {
+        ok: false,
+        status: 'pclntab_missing',
+        code: 'PCLNTAB_NOT_FOUND',
+        targetName,
+        error: '找不到 Go .gopclntab 符号表，无法定位数据目录字面量',
+      };
+    }
+    funcs = scanned.funcs;
+  }
+
+  const extractRefs = arch === 'arm64' ? extractArm64RodataRefs : extractX64RodataRefs;
+  const vaToFileOff = container.vaToFileOff;
+  const siteMap = new Map();
+  const addSite = (offset, current, kind, anchor) => {
+    const existing = siteMap.get(offset);
+    if (existing) {
+      if (kind === 'core') existing.kind = 'core';
+      if (!existing.anchors.includes(anchor)) existing.anchors.push(anchor);
+      return;
+    }
+    siteMap.set(offset, { offset, current, target: targetName, kind, anchors: [anchor] });
+  };
+
+  // 1. Core anchors (local.init + token storage + keyring marker + standalone python)
+  const coreMatches = [];
+  for (const anchor of HOME_DIR_CORE_ANCHORS) {
+    const fn = funcs[anchor];
+    if (!fn || fn.fnEnd <= fn.fnStart) continue;
+    const refs = extractRefs(buf, fn.fnStart, fn.fnEnd, container.textVA, container.textOff, vaToFileOff);
+    const localHits = [];
+    for (const ref of refs) {
+      if (ref.fileOff + 7 > buf.length) continue;
+      const cand = buf.subarray(ref.fileOff, ref.fileOff + 7).toString('latin1');
+      if (HOME_DIR_NAME_RE.test(cand)) {
+        localHits.push({ offset: ref.fileOff, current: cand });
+      }
+    }
+    // Deduplicate per anchor
+    const byOff = new Map();
+    for (const h of localHits) byOff.set(h.offset, h);
+    let unique = Array.from(byOff.values());
+    if (unique.length > 1) {
+      const preferred = unique.filter((h) => h.current === '.gemini' || h.current === targetName);
+      if (preferred.length === 1) unique = preferred;
+    }
+    if (unique.length === 1) {
+      coreMatches.push({ anchor, ...unique[0] });
+    } else if (unique.length > 1) {
+      return {
+        ok: false,
+        status: 'ambiguous',
+        code: 'AMBIGUOUS_HOME_DIR',
+        targetName,
+        error: `在 ${anchor} 中命中多处候选 7 字节目录字面量 (${unique.map((u) => u.current).join(', ')})，为安全起见停止处理`,
+      };
+    }
+  }
+
+  if (coreMatches.length === 0) {
+    return {
+      ok: false,
+      status: 'symbol_missing',
+      code: 'HOME_DIR_SYMBOL_NOT_FOUND',
+      targetName,
+      error: `未在二进制中找到数据根目录锚点 (${HOME_DIR_CORE_ANCHORS[0]})`,
+    };
+  }
+
+  const coreNames = new Set(coreMatches.map((m) => m.current));
+  if (coreNames.size > 1) {
+    // Allow mixed state only if it's strictly between original .gemini and targetName
+    const nonExpected = Array.from(coreNames).filter((n) => n !== '.gemini' && n !== targetName);
+    if (nonExpected.length > 0) {
+      return {
+        ok: false,
+        status: 'ambiguous',
+        code: 'AMBIGUOUS_HOME_DIR',
+        targetName,
+        error: `核心锚点目录字面量不一致: ${Array.from(coreNames).join(', ')}`,
+      };
+    }
+  }
+
+  const primaryAnchorHit =
+    coreMatches.find((m) => m.anchor === HOME_DIR_CORE_ANCHORS[0]) || coreMatches[0];
+  const primaryCurrent = primaryAnchorHit.current;
+  for (const m of coreMatches) {
+    addSite(m.offset, m.current, 'core', m.anchor);
+  }
+
+  // 2. Optional sandbox policy anchors (strictly matched against primaryCurrent or targetName)
+  const allowedNames = new Set([primaryCurrent, targetName]);
+  for (const anchor of HOME_DIR_SANDBOX_ANCHORS) {
+    const fn = funcs[anchor];
+    if (!fn || fn.fnEnd <= fn.fnStart) continue;
+    const refs = extractRefs(buf, fn.fnStart, fn.fnEnd, container.textVA, container.textOff, vaToFileOff);
+    for (const ref of refs) {
+      const fo = ref.fileOff;
+      if (fo + 8 > buf.length) continue;
+      const prefixByte = buf[fo];
+      if (anchor === 'autorun.extractGeminiParentHome') {
+        if (prefixByte !== 0x2f && prefixByte !== 0x5c) continue;
+        const cand = buf.subarray(fo + 1, fo + 8).toString('latin1');
+        if (allowedNames.has(cand)) addSite(fo + 1, cand, 'sandbox', anchor);
+      } else if (anchor === 'policy.namesGeminiDir') {
+        if (prefixByte !== 0x2f) continue;
+        const cand = buf.subarray(fo + 1, fo + 8).toString('latin1');
+        if (allowedNames.has(cand)) addSite(fo + 1, cand, 'sandbox', anchor);
+      } else if (anchor === 'profiles.defaultProfile') {
+        if (prefixByte !== 0x2f || fo + 9 > buf.length || buf[fo + 8] !== 0x2f) continue;
+        const cand = buf.subarray(fo + 1, fo + 8).toString('latin1');
+        if (allowedNames.has(cand)) addSite(fo + 1, cand, 'sandbox', anchor);
+      } else if (anchor === 'profiles.baseProfile') {
+        if (prefixByte !== 0x2f || fo + 16 > buf.length) continue;
+        const cand = buf.subarray(fo + 1, fo + 8).toString('latin1');
+        const tail = buf.subarray(fo + 8, fo + 16).toString('latin1');
+        if (tail === '/config/' && allowedNames.has(cand)) {
+          addSite(fo + 1, cand, 'sandbox', anchor);
+        }
+      }
+    }
+  }
+
+  const sites = Array.from(siteMap.values()).sort((a, b) => a.offset - b.offset);
+  const allMatchTarget = sites.every((s) => s.current === targetName);
+  const coreSiteCount = sites.filter((s) => s.kind === 'core').length;
+  const sandboxSiteCount = sites.filter((s) => s.kind === 'sandbox').length;
+
+  return {
+    ok: true,
+    arch,
+    status: allMatchTarget ? 'patched' : 'unpatched',
+    targetName,
+    currentName: primaryCurrent,
+    sites,
+    coreSiteCount,
+    sandboxSiteCount,
+  };
+}
+
+function applyHomeDirSitesToBuffer(buf, analysis) {
+  if (!analysis || !analysis.ok || !Array.isArray(analysis.sites)) {
+    throw new Error(analysis?.error || '无效的 home-dir 分析结果');
+  }
+  const targetBuf = Buffer.from(analysis.targetName, 'ascii');
+  if (targetBuf.length !== 7) {
+    throw new Error(`目标目录名字节长度必须为 7: ${analysis.targetName}`);
+  }
+  let changedCount = 0;
+  for (const site of analysis.sites) {
+    const cur = buf.subarray(site.offset, site.offset + 7).toString('latin1');
+    if (cur !== site.current) {
+      throw new Error(
+        `数据目录补丁位点 0x${site.offset.toString(16)} 内容变更 (expected=${site.current}, actual=${cur})`
+      );
+    }
+    if (cur !== analysis.targetName) {
+      targetBuf.copy(buf, site.offset);
+      changedCount++;
+    }
+  }
+  return { changedCount, sites: analysis.sites };
+}
+
 module.exports = {
+  HOME_DIR_NAME_RE,
+  HOME_DIR_CORE_ANCHORS,
+  HOME_DIR_SANDBOX_ANCHORS,
+  HOME_DIR_ALL_ANCHORS,
   sha256Buffer,
   signExtend,
   readCString,
@@ -287,4 +564,8 @@ module.exports = {
   decodeArm64UncondBranchTarget,
   scanGopclntabBySuffix,
   analyzeArm64RegionInRange,
+  extractArm64RodataRefs,
+  extractX64RodataRefs,
+  analyzeHomeDirInBinary,
+  applyHomeDirSitesToBuffer,
 };

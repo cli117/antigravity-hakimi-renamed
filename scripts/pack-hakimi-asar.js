@@ -19,6 +19,7 @@ function parseArgs(argv) {
     stateDir: null,
     clientLang: 'zh-CN',
     hasExplicitLang: false,
+    homeDirName: null,
     hashOut: null,
     iconPng: null,
     forceConfig: false,
@@ -36,6 +37,8 @@ function parseArgs(argv) {
     } else if (arg === '--client-lang') {
       opts.clientLang = argv[++i];
       opts.hasExplicitLang = true;
+    } else if (arg === '--home-dir') {
+      opts.homeDirName = argv[++i];
     } else if (arg === '--hash-out') {
       opts.hashOut = argv[++i];
     } else if (arg === '--icon-png') {
@@ -46,7 +49,7 @@ function parseArgs(argv) {
       opts.skipConfig = true;
     } else if (arg === '-h' || arg === '--help') {
       console.log(
-        'Usage: node scripts/pack-hakimi-asar.js --src-asar <path> --dest-asar <path> [--state-dir <dir>] [--client-lang <zh-CN|en>] [--hash-out <file>] [--icon-png <file>] [--force-config] [--skip-config]'
+        'Usage: node scripts/pack-hakimi-asar.js --src-asar <path> --dest-asar <path> [--state-dir <dir>] [--client-lang <zh-CN|en>] [--home-dir <name>] [--hash-out <file>] [--icon-png <file>] [--force-config] [--skip-config]'
       );
       process.exit(0);
     } else {

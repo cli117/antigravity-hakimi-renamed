@@ -1612,7 +1612,7 @@
       if (u.protocol !== 'https:') return false;
       if (u.hostname === 'github.com') {
         const pathname = u.pathname.replace(/\/+$/, '');
-        const repoPrefix = '/cli117/antigravity-hakimi';
+        const repoPrefix = '/cli117/antigravity-hakimi-renamed';
         return pathname === repoPrefix || pathname.startsWith(repoPrefix + '/');
       }
       if (u.hostname === 'linux.do') {

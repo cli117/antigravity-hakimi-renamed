@@ -8,6 +8,7 @@ if (require.main === module) {
   let mode = null;
   let target = null;
   let jsonOut = false;
+  let homeDirName = null;
 
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--analyze') {
@@ -16,10 +17,12 @@ if (require.main === module) {
     } else if (args[i] === '--apply') {
       mode = 'apply';
       target = args[++i];
+    } else if (args[i] === '--home-dir') {
+      homeDirName = args[++i];
     } else if (args[i] === '--json') {
       jsonOut = true;
     } else if (args[i] === '-h' || args[i] === '--help') {
-      console.log('Usage: node scripts/region-unlock.js <--analyze|--apply> <language_server> [--json]');
+      console.log('Usage: node scripts/region-unlock.js <--analyze|--apply> <language_server> [--home-dir <name>] [--json]');
       process.exit(0);
     } else if (!target) {
       target = args[i];
@@ -27,14 +30,22 @@ if (require.main === module) {
   }
 
   if (!mode || !target) {
-    console.error('Usage: node scripts/region-unlock.js <--analyze|--apply> <language_server> [--json]');
+    console.error('Usage: node scripts/region-unlock.js <--analyze|--apply> <language_server> [--home-dir <name>] [--json]');
     process.exit(2);
   }
 
   try {
     const res = mode === 'apply' ? regionUnlock.applyRegionUnlock(target) : regionUnlock.analyzeRegionUnlock(target);
+    let homeDirRes = null;
+    if (res.ok && homeDirName) {
+      homeDirRes =
+        mode === 'apply'
+          ? regionUnlock.applyHomeDirPatch(target, { homeDirName })
+          : regionUnlock.analyzeHomeDirPatch(target, { homeDirName });
+    }
+    const overallOk = Boolean(res.ok && (!homeDirRes || homeDirRes.ok));
     if (jsonOut) {
-      console.log(JSON.stringify(res, null, 2));
+      console.log(JSON.stringify(homeDirRes ? { ...res, homeDirPatch: homeDirRes, ok: overallOk } : res, null, 2));
     } else if (res.ok) {
       const fnShort = String(res.fnName || 'authclient.ValidateAndOnboardAccount').split('/').pop();
       const fmt32 = (w) => `0x${(w >>> 0).toString(16).padStart(8, '0')}`;
@@ -52,10 +63,27 @@ if (require.main === module) {
           `  patched: file 0x${res.branchOffset.toString(16)}  ${fmt32(res.currentWord)}(b.ne) -> ${fmt32(res.patchedWord)}(b)  target 0x${res.targetOffset.toString(16)}`
         );
       }
+      if (homeDirRes) {
+        if (!homeDirRes.ok) {
+          console.error(homeDirRes.error || '数据根目录补丁失败');
+        } else if (mode === 'analyze') {
+          console.log(
+            `  [home-dir:${homeDirRes.status}] current=${homeDirRes.currentName} target=${homeDirRes.targetName} (core=${homeDirRes.coreSiteCount}, sandbox=${homeDirRes.sandboxSiteCount})`
+          );
+        } else if (homeDirRes.alreadyPatched) {
+          console.log(
+            `  home-dir already patched: ${homeDirRes.targetName} (core=${homeDirRes.coreSiteCount}, sandbox=${homeDirRes.sandboxSiteCount})`
+          );
+        } else {
+          console.log(
+            `  home-dir patched: -> ${homeDirRes.targetName} (${homeDirRes.changedCount} sites: core=${homeDirRes.coreSiteCount}, sandbox=${homeDirRes.sandboxSiteCount})`
+          );
+        }
+      }
     } else {
       console.error(res.error || '地区解锁分析失败');
     }
-    process.exit(res.ok ? 0 : 1);
+    process.exit(overallOk ? 0 : 1);
   } catch (err) {
     if (jsonOut) {
       console.log(JSON.stringify({ ok: false, error: err.message }, null, 2));

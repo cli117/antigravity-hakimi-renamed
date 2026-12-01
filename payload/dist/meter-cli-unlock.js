@@ -8,11 +8,20 @@ const {
   getStateDir,
   assertNotOfficialAntigravityApp,
   isOfficialAntigravityPath,
+  ORIGINAL_HOME_DIR_NAME,
+  normalizeHomeDirName,
+  resolveHomeDirName,
 } = require('./asar-engine');
-const { sha256Buffer } = require('./binary-utils');
+const {
+  sha256Buffer,
+  HOME_DIR_ALL_ANCHORS,
+  scanGopclntabBySuffix,
+  analyzeHomeDirInBinary,
+  applyHomeDirSitesToBuffer,
+} = require('./binary-utils');
 const {
   parseMachOTextSection,
-  findGoFunction,
+  makeMachoRodataMapper,
   analyzeRegionUnlock,
 } = require('./meter-region-unlock');
 const {
@@ -23,6 +32,22 @@ const {
 
 const MH_MAGIC_64 = 0xfeedfacf;
 const FUNC_REGION = 'authclient.ValidateAndOnboardAccount';
+const CLI_SCAN_SYMBOLS = [FUNC_REGION, ...HOME_DIR_ALL_ANCHORS];
+
+function makeElfRodataMapper(elf, bufLen) {
+  const roSections = (elf.sections || []).filter(
+    (s) => s && s.size > 0 && s.addr > 0 && s.name !== '.text'
+  );
+  return (va) => {
+    for (const sec of roSections) {
+      if (va >= sec.addr && va < sec.addr + sec.size) {
+        const fo = sec.offset + (va - sec.addr);
+        if (Number.isSafeInteger(fo) && fo >= 0 && fo < bufLen) return fo;
+      }
+    }
+    return null;
+  };
+}
 
 function isSupportedCliExecutable(filePath) {
   let fd = null;
@@ -147,7 +172,7 @@ function inspectCliBinaryLayout(buf) {
     } catch (e) {
       return { ok: false, format: 'ELF', reason: e.message };
     }
-    const goInfo = findElfGoFunctions(buf, elf, [FUNC_REGION]);
+    const goInfo = findElfGoFunctions(buf, elf, CLI_SCAN_SYMBOLS);
     if (!goInfo.foundPcln) {
       return {
         ok: false,
@@ -162,6 +187,10 @@ function inspectCliBinaryLayout(buf) {
         format: 'ELF64',
         arch: elf.arch,
         goTextSource: goInfo.goTextSource,
+        textVA: elf.textVA,
+        textOff: elf.textOff,
+        textSize: elf.textSize,
+        vaToFileOff: makeElfRodataMapper(elf, buf.length),
       },
       funcs: goInfo.funcs,
       totalSymbols: goInfo.nfunc,
@@ -176,8 +205,12 @@ function inspectCliBinaryLayout(buf) {
     } catch (e) {
       return { ok: false, format: 'Mach-O', reason: e.message };
     }
-    const fn = findGoFunction(buf, macho.textOff, FUNC_REGION);
-    if (!fn.foundPcln) {
+    const goInfo = scanGopclntabBySuffix(buf, CLI_SCAN_SYMBOLS, {
+      minLC: 0x04,
+      textOff: macho.textOff,
+      textVA: macho.textVA,
+    });
+    if (!goInfo.foundPcln) {
       return {
         ok: false,
         format: 'Mach-O',
@@ -185,17 +218,19 @@ function inspectCliBinaryLayout(buf) {
         reason: '未在 Mach-O 二进制中检测到 Go .gopclntab 符号表',
       };
     }
-    const funcs = Object.create(null);
-    if (fn.name) funcs[FUNC_REGION] = fn;
     return {
       ok: true,
       container: {
         format: 'Mach-O',
         arch: macho.arch,
         goTextSource: null,
+        textVA: macho.textVA,
+        textOff: macho.textOff,
+        textSize: macho.textSize,
+        vaToFileOff: makeMachoRodataMapper(macho, buf.length),
       },
-      funcs,
-      totalSymbols: fn.nfunc || 0,
+      funcs: goInfo.funcs,
+      totalSymbols: goInfo.nfunc || 0,
     };
   }
 
@@ -213,6 +248,23 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     binaryPath = options.binaryPath || null;
   }
 
+  let homeDirName;
+  try {
+    homeDirName = resolveHomeDirName({
+      homeDirName: options.homeDirName,
+      appPath: options.appPath,
+      env: options.env,
+    });
+  } catch (e) {
+    return {
+      ok: false,
+      found: false,
+      status: 'invalid_home_dir',
+      code: 'INVALID_HOME_DIR_NAME',
+      error: e.message,
+    };
+  }
+
   const detected = binaryPath
     ? detectAgyCliBinary({ ...options, binaryPath })
     : detectAgyCliBinary(options);
@@ -222,6 +274,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
       ok: true,
       found: false,
       status: 'not_found',
+      homeDirName,
       binaryPath: binaryPath || null,
       brokenSymlinks: detected.brokenSymlinks,
       candidatePaths: detected.candidatePaths,
@@ -238,6 +291,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
       found: true,
       isOfficialProtected: true,
       status: 'unsupported',
+      homeDirName,
       binaryPath: detected.binaryPath,
       realPath: realTarget,
       brokenSymlinks: detected.brokenSymlinks,
@@ -252,6 +306,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
       ok: true,
       found: true,
       status: 'unsupported',
+      homeDirName,
       format: layout.format || null,
       arch: layout.arch || null,
       binaryPath: detected.binaryPath,
@@ -274,15 +329,35 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     }
   }
 
+  let homeDirPatch = null;
+  try {
+    homeDirPatch = analyzeHomeDirInBinary(buf, container, { homeDirName, funcs });
+  } catch (e) {
+    homeDirPatch = { ok: false, status: 'error', code: 'HOME_DIR_ERROR', targetName: homeDirName, error: e.message };
+  }
+
+  const requireHomeDir = homeDirName !== ORIGINAL_HOME_DIR_NAME;
   let status = 'unsupported';
   let reason = null;
   if (!regionUnlock) {
     status = 'unsupported';
     reason = `目标 agy CLI 缺少 ${FUNC_REGION} 符号`;
   } else if (regionUnlock.status === 'patched') {
-    status = 'patched';
+    if (homeDirPatch && homeDirPatch.ok) {
+      status = homeDirPatch.status === 'patched' ? 'patched' : 'unpatched';
+    } else if (requireHomeDir) {
+      status = 'unknown';
+      reason = homeDirPatch?.error || `无法匹配 agy CLI 数据根目录锚点 (${homeDirName})`;
+    } else {
+      status = 'patched';
+    }
   } else if (regionUnlock.status === 'unpatched') {
-    status = 'unpatched';
+    if (requireHomeDir && (!homeDirPatch || !homeDirPatch.ok)) {
+      status = 'unknown';
+      reason = homeDirPatch?.error || `无法匹配 agy CLI 数据根目录锚点 (${homeDirName})`;
+    } else {
+      status = 'unpatched';
+    }
   } else {
     status = 'unknown';
     reason = regionUnlock.error || regionUnlock.reason || null;
@@ -293,6 +368,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     found: true,
     status,
     ...(reason ? { reason } : {}),
+    homeDirName,
     format: container.format,
     arch: container.arch,
     goTextSource: container.goTextSource || null,
@@ -301,6 +377,7 @@ function analyzeAgyCli(binaryPathOrOpts = null, maybeOpts = {}) {
     sha256: sha256Buffer(buf),
     totalSymbols,
     regionUnlock,
+    homeDirPatch,
     brokenSymlinks: detected.brokenSymlinks,
   };
 }
@@ -367,6 +444,17 @@ function atomicWriteCliBinary(targetPath, dataBuf, options = {}) {
 }
 
 function applyAgyCliUnlock(options = {}) {
+  let homeDirName;
+  try {
+    homeDirName = resolveHomeDirName({
+      homeDirName: options.homeDirName,
+      appPath: options.appPath,
+      env: options.env,
+    });
+  } catch (e) {
+    return { ok: false, code: 'INVALID_HOME_DIR_NAME', error: e.message };
+  }
+
   if (options.binaryPath) {
     try {
       assertNotOfficialAntigravityApp(options.binaryPath, 'patch agy CLI');
@@ -375,7 +463,11 @@ function applyAgyCliUnlock(options = {}) {
     }
   }
 
-  const pre = analyzeAgyCli(options.binaryPath || null, options);
+  const resolvedOpts = { ...options, homeDirName };
+  const pre = analyzeAgyCli(options.binaryPath || null, resolvedOpts);
+  if (!pre.ok) {
+    return pre;
+  }
   if (!pre.found) {
     if (options.strict) {
       return {
@@ -388,6 +480,7 @@ function applyAgyCliUnlock(options = {}) {
     return {
       ok: true,
       found: false,
+      homeDirName,
       skippedBinary: true,
       brokenSymlinks: pre.brokenSymlinks,
       message: pre.message,
@@ -415,6 +508,16 @@ function applyAgyCliUnlock(options = {}) {
       ok: false,
       code: pre.regionUnlock?.code || 'REGION_ANALYSIS_FAILED',
       error: pre.regionUnlock?.error || pre.regionUnlock?.reason || 'CLI 地区检查无法安全匹配',
+      analysis: pre,
+    };
+  }
+
+  const requireHomeDir = homeDirName !== ORIGINAL_HOME_DIR_NAME;
+  if (requireHomeDir && (!pre.homeDirPatch || !pre.homeDirPatch.ok)) {
+    return {
+      ok: false,
+      code: pre.homeDirPatch?.code || 'HOME_DIR_ANALYSIS_FAILED',
+      error: pre.homeDirPatch?.error || `CLI 数据根目录补丁无法安全匹配 (${homeDirName})`,
       analysis: pre,
     };
   }
@@ -472,6 +575,26 @@ function applyAgyCliUnlock(options = {}) {
     }
   }
 
+  if (pre.homeDirPatch && pre.homeDirPatch.ok && pre.homeDirPatch.status === 'unpatched') {
+    try {
+      applyHomeDirSitesToBuffer(buf, pre.homeDirPatch);
+    } catch (e) {
+      return { ok: false, code: 'HOME_DIR_SITE_CHANGED', error: e.message };
+    }
+    const postLayout = inspectCliBinaryLayout(buf);
+    const verifiedHome = postLayout.ok
+      ? analyzeHomeDirInBinary(buf, postLayout.container, { homeDirName, funcs: postLayout.funcs })
+      : { ok: false, error: postLayout.reason };
+    if (!verifiedHome.ok || verifiedHome.status !== 'patched') {
+      return {
+        ok: false,
+        code: 'HOME_DIR_VERIFY_FAILED',
+        error: `CLI 数据根目录补丁内存校验失败: ${verifiedHome.error || verifiedHome.status}`,
+      };
+    }
+    patchedHooks.push(`HomeDir(${homeDirName})`);
+  }
+
   const afterSha = sha256Buffer(buf);
   let signed = false;
   const changed = afterSha !== beforeSha;
@@ -486,11 +609,12 @@ function applyAgyCliUnlock(options = {}) {
     signed = Boolean(writeRes.signed);
   }
 
-  const afterAnalysis = analyzeAgyCli(realTarget, options);
+  const afterAnalysis = analyzeAgyCli(realTarget, resolvedOpts);
 
   return {
     ok: true,
     found: true,
+    homeDirName,
     format: pre.format,
     arch: pre.arch,
     targetPath: realTarget,
@@ -504,8 +628,8 @@ function applyAgyCliUnlock(options = {}) {
     afterSha256: afterSha,
     analysis: afterAnalysis,
     message: changed
-      ? `已完成 agy CLI (${pre.format} ${pre.arch}) 地区解锁 (${patchedHooks.join(', ')})`
-      : `agy CLI (${pre.format} ${pre.arch}) 已处于地区解锁状态`,
+      ? `已完成 agy CLI (${pre.format} ${pre.arch}) 解锁与目录配置 [${homeDirName}] (${patchedHooks.join(', ')})`
+      : `agy CLI (${pre.format} ${pre.arch}) 已处于解锁状态 [${homeDirName}]`,
   };
 }
 

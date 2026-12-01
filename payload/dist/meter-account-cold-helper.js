@@ -24,8 +24,8 @@ const { execFileSync, spawn } = require('child_process');
 
 const ACTIVE_KEYCHAIN_SERVICE = 'gemini';
 const ACTIVE_KEYCHAIN_ACCOUNT = 'antigravity';
-const VAULT_KEYCHAIN_SERVICE = 'antigravity-hakimi-accounts';
-const PROFILES_FILE_NAME = 'account-profiles-v1.json';
+const VAULT_KEYCHAIN_SERVICE = 'antigravity-hakimi-renamed-accounts';
+const PROFILES_FILE_NAME = 'account-profiles-renamed-v1.json';
 const PROFILES_SCHEMA_VERSION = '1.0.0';
 const COLD_RESULT_FILE_NAME = 'cold-switch-last-result.json';
 const COLD_LOCK_FILE_NAME = 'cold-switch.lock';
@@ -75,29 +75,39 @@ function getDefaultStateDir(platform = process.platform, env = process.env, home
     return path.resolve(String(override).trim());
   }
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeter');
+    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeterRenamed');
   }
   if (platform === 'win32') {
-    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeter');
+    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeterRenamed');
   }
-  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeter');
+  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeterRenamed');
 }
 
 function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
+  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  if (override) return path.resolve(override);
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'Antigravity');
+    return path.join(homeDir, 'Library', 'Application Support', 'Hakimi');
   }
   if (platform === 'win32') {
-    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Antigravity');
+    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hakimi');
   }
-  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Antigravity');
+  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hakimi');
+}
+
+const DEFAULT_HOME_DIR_NAME = '.hakimi';
+const HOME_DIR_NAME_RE = /^\.[A-Za-z0-9_-]{6}$/;
+
+function resolveDefaultHomeDirName(env = process.env) {
+  const raw = env && typeof env.HAKIMI_HOME_DIR_NAME === 'string' ? env.HAKIMI_HOME_DIR_NAME.trim() : '';
+  return HOME_DIR_NAME_RE.test(raw) ? raw : DEFAULT_HOME_DIR_NAME;
 }
 
 function getDefaultAgDir(env = process.env, homeDir = os.homedir()) {
   if (env.AG_DIR && String(env.AG_DIR).trim()) {
     return path.resolve(String(env.AG_DIR).trim());
   }
-  return path.join(homeDir, '.gemini', 'antigravity');
+  return path.join(homeDir, resolveDefaultHomeDirName(env), 'antigravity');
 }
 
 function isOfficialAntigravityBundle(targetPath) {
@@ -619,21 +629,46 @@ function detectRunningAgyCliProcesses(options = {}) {
   return matched;
 }
 
+function collectMainExecNames(appBundlePath) {
+  const names = new Set(['Hakimi', 'Antigravity']);
+  try {
+    const plistPath = path.join(appBundlePath, 'Contents', 'Info.plist');
+    if (fs.existsSync(plistPath)) {
+      const xml = fs.readFileSync(plistPath, 'utf8');
+      const m = xml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+      const execName = m ? m[1].trim() : '';
+      if (execName && !/[\\/\0]/.test(execName)) names.add(execName);
+    }
+  } catch {}
+  return names;
+}
+
 function findRunningTargetPids(targetAppPath, mode = 'all', options = {}) {
   if (!targetAppPath) return [];
   const execImpl = options.execFileSync || execFileSync;
   const resolvedApp = path.resolve(String(targetAppPath));
   const prefixes = new Set([resolvedApp.replace(/\/+$/, '') + '/']);
-  const execs = new Set([path.join(resolvedApp, 'Contents', 'MacOS', 'Antigravity')]);
+  const execNames = collectMainExecNames(resolvedApp);
+  const execs = new Set();
+  for (const name of execNames) {
+    execs.add(path.join(resolvedApp, 'Contents', 'MacOS', name));
+  }
   try {
     const realApp = fs.realpathSync(resolvedApp);
     prefixes.add(realApp.replace(/\/+$/, '') + '/');
-    execs.add(path.join(realApp, 'Contents', 'MacOS', 'Antigravity'));
+    for (const name of collectMainExecNames(realApp)) {
+      execNames.add(name);
+    }
+    for (const name of execNames) {
+      execs.add(path.join(realApp, 'Contents', 'MacOS', name));
+    }
   } catch {}
-  try {
-    const realExec = fs.realpathSync(path.join(resolvedApp, 'Contents', 'MacOS', 'Antigravity'));
-    execs.add(realExec);
-  } catch {}
+  for (const name of execNames) {
+    try {
+      const realExec = fs.realpathSync(path.join(resolvedApp, 'Contents', 'MacOS', name));
+      execs.add(realExec);
+    } catch {}
+  }
 
   const selfPids = new Set([process.pid, ...(Array.isArray(options.excludePids) ? options.excludePids : [])]);
   let rows = [];
@@ -819,7 +854,7 @@ function cleanupAccountLocalResidue(options = {}) {
     : getDefaultUserDataDir(process.platform, process.env, homeDir);
   const geminiRoot = options.geminiDir
     ? path.resolve(options.geminiDir)
-    : path.join(homeDir, '.gemini');
+    : path.join(homeDir, resolveDefaultHomeDirName(process.env));
 
   const removedFallbackToken = unlinkIfExists(path.join(geminiRoot, 'jetski-standalone-oauth-token'));
   const removedKeyringMarker = unlinkIfExists(path.join(geminiRoot, 'cache', 'antigravity-keyring-unavailable'));
@@ -994,7 +1029,7 @@ function executeColdAccountJob(job, options = {}) {
     : getDefaultUserDataDir(process.platform, process.env, homeDir);
   const geminiDir = job?.geminiDir
     ? path.resolve(job.geminiDir)
-    : path.join(homeDir, '.gemini');
+    : path.join(homeDir, resolveDefaultHomeDirName(process.env));
   const appBundlePath = job?.appBundlePath ? path.resolve(job.appBundlePath) : '';
   const shouldRelaunch = options.relaunch !== false && Boolean(appBundlePath);
 

@@ -5,13 +5,28 @@
 find_running_target_pids() {
   local target_app="$1"
   local mode="${2:-all}"
-  [[ -f "$target_app/Contents/MacOS/Antigravity" ]] || return 0
+  [[ -d "$target_app/Contents/MacOS" ]] || return 0
   node -e '
   const fs = require("fs");
   const path = require("path");
   const { execFileSync } = require("child_process");
-  const appExec = fs.realpathSync(path.join(process.argv[1], "Contents", "MacOS", "Antigravity"));
-  const appPrefix = fs.realpathSync(process.argv[1]) + "/";
+  const targetApp = path.resolve(process.argv[1]);
+  const realApp = fs.realpathSync(targetApp);
+  const appPrefix = realApp.replace(/\/+$/, "") + "/";
+  const execNames = new Set(["Hakimi", "Antigravity"]);
+  try {
+    const plistXml = fs.readFileSync(path.join(realApp, "Contents", "Info.plist"), "utf8");
+    const m = plistXml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
+    if (m && m[1].trim() && !/[\\/\0]/.test(m[1].trim())) execNames.add(m[1].trim());
+  } catch {}
+  const execPaths = new Set();
+  for (const name of execNames) {
+    execPaths.add(path.join(targetApp, "Contents", "MacOS", name));
+    execPaths.add(path.join(realApp, "Contents", "MacOS", name));
+    try {
+      execPaths.add(fs.realpathSync(path.join(realApp, "Contents", "MacOS", name)));
+    } catch {}
+  }
   const mode = process.argv[2] || "all";
   const out = execFileSync("ps", ["-ax", "-o", "pid=,command="], {
     encoding: "utf8",
@@ -25,7 +40,13 @@ find_running_target_pids() {
     const pid = Number(m[1]);
     if (selfPids.has(pid)) continue;
     const cmd = m[2];
-    const isMain = cmd === appExec || cmd.startsWith(appExec + " ");
+    let isMain = false;
+    for (const ex of execPaths) {
+      if (cmd === ex || cmd.startsWith(ex + " ")) {
+        isMain = true;
+        break;
+      }
+    }
     const isUnderApp = cmd.startsWith(appPrefix);
     if (mode === "main" ? isMain : (isMain || isUnderApp)) {
       pids.push(pid);

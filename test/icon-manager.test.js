@@ -70,6 +70,8 @@ function createSyntheticAppBundle(bundleDir, {
   assetsCarBuf = Buffer.from('official-assets-car'),
   iconName = 'AppIcon',
   packWithHakimi = true,
+  execName = packWithHakimi ? asarEngine.DEFAULT_EXECUTABLE_NAME : 'Antigravity',
+  bundleId = packWithHakimi ? asarEngine.DEFAULT_BUNDLE_ID : 'com.google.antigravity',
   stateDir = null,
 } = {}) {
   const macosDir = path.join(bundleDir, 'Contents', 'MacOS');
@@ -77,7 +79,7 @@ function createSyntheticAppBundle(bundleDir, {
   fs.mkdirSync(macosDir, { recursive: true });
   fs.mkdirSync(resDir, { recursive: true });
 
-  const mainExec = path.join(macosDir, 'Antigravity');
+  const mainExec = path.join(macosDir, execName);
   fs.writeFileSync(mainExec, '#!/bin/sh\necho hakimi\n', 'utf8');
   fs.chmodSync(mainExec, 0o755);
 
@@ -142,9 +144,9 @@ function createSyntheticAppBundle(bundleDir, {
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key>
-  <string>com.google.antigravity</string>
+  <string>${bundleId}</string>
   <key>CFBundleExecutable</key>
-  <string>Antigravity</string>
+  <string>${execName}</string>
   <key>CFBundleShortVersionString</key>
   <string>${version}</string>${iconNameXml}
   <key>ElectronAsarIntegrity</key>

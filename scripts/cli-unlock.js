@@ -12,6 +12,7 @@ function parseArgs(argv) {
   const opts = {
     action: 'analyze',
     binaryPath: null,
+    homeDirName: null,
     strict: false,
     json: false,
   };
@@ -20,11 +21,12 @@ function parseArgs(argv) {
     if (a === '--analyze') opts.action = 'analyze';
     else if (a === '--apply') opts.action = 'apply';
     else if (a === '--binary') opts.binaryPath = argv[++i];
+    else if (a === '--home-dir') opts.homeDirName = argv[++i];
     else if (a === '--strict') opts.strict = true;
     else if (a === '--json') opts.json = true;
     else if (a === '-h' || a === '--help') {
       console.log(
-        'Usage: node scripts/cli-unlock.js [--analyze|--apply] [--binary <path>] [--strict] [--json]'
+        'Usage: node scripts/cli-unlock.js [--analyze|--apply] [--binary <path>] [--home-dir <name>] [--strict] [--json]'
       );
       process.exit(0);
     } else if (!a.startsWith('--') && !opts.binaryPath) {
@@ -81,7 +83,10 @@ if (require.main === module) {
       }
     } else {
       const targetMeta = res.format && res.arch ? `${res.format} ${res.arch}` : 'unknown';
-      console.log(`[${res.status}] ${res.realPath} (${targetMeta}; regionUnlock=${res.regionUnlock?.status || 'missing'})`);
+      const hdInfo = res.homeDirPatch?.ok
+        ? `homeDir=${res.homeDirPatch.currentName}->${res.homeDirPatch.targetName}(${res.homeDirPatch.status})`
+        : `homeDir=${res.homeDirPatch?.status || 'missing'}`;
+      console.log(`[${res.status}] ${res.realPath} (${targetMeta}; regionUnlock=${res.regionUnlock?.status || 'missing'}; ${hdInfo})`);
     }
   }
   process.exit(res.ok ? 0 : 1);

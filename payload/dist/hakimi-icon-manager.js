@@ -977,7 +977,7 @@ function stageIconSwapBundle(spec = {}, options = {}) {
     assertNotOfficialAntigravityApp(targetAppPath, '克隆应用图标源');
     assertNotOfficialAntigravityApp(stageDir, '创建图标沙盒目录');
   }
-  const stageAppPath = path.join(stageDir, path.basename(targetAppPath) || '哈基米.app');
+  const stageAppPath = path.join(stageDir, path.basename(targetAppPath) || 'hakimi.app');
   if (!options.allowOfficialForTest) {
     assertNotOfficialAntigravityApp(stageAppPath, '构建图标沙盒应用');
   }
@@ -989,8 +989,8 @@ function stageIconSwapBundle(spec = {}, options = {}) {
     }
     const targetPlist = path.join(targetAppPath, 'Contents', 'Info.plist');
     const targetAsar = path.join(targetAppPath, 'Contents', 'Resources', 'app.asar');
-    const targetMainExec = path.join(targetAppPath, 'Contents', 'MacOS', 'Antigravity');
-    if (!fs.existsSync(targetPlist) || !fs.existsSync(targetAsar) || !fs.existsSync(targetMainExec)) {
+    const targetMainExec = asarEngine.resolveMainExecutablePath(targetAppPath);
+    if (!fs.existsSync(targetPlist) || !fs.existsSync(targetAsar) || !targetMainExec || !fs.existsSync(targetMainExec)) {
       throw new Error(`目标应用结构不完整: ${targetAppPath}`);
     }
 
@@ -1059,7 +1059,7 @@ function stageIconSwapBundle(spec = {}, options = {}) {
     const stageAssetsCar = path.join(stageResDir, 'Assets.car');
     const stageAsar = path.join(stageResDir, 'app.asar');
     const stagePlist = path.join(stageAppPath, 'Contents', 'Info.plist');
-    const stageMainExec = path.join(stageAppPath, 'Contents', 'MacOS', 'Antigravity');
+    const stageMainExec = asarEngine.resolveMainExecutablePath(stageAppPath);
     const stageLs = path.join(stageResDir, 'bin', 'language_server');
 
     currentStage = 'entitlements';
