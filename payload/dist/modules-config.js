@@ -9,7 +9,7 @@ const {
   findAsarPath,
   builtinAsar,
   assertNotOfficialAntigravityApp,
-  getHakimiAppPath,
+  getHajimiAppPath,
 } = require('./asar-engine');
 
 const SCHEMA_VERSION = '0.8.3';
@@ -273,10 +273,10 @@ function inspectDiskModules(customPath = null) {
     }
   } catch {}
   const updaterFilesOk =
-    entries.includes('/dist/hakimi-updater.js') &&
-    entries.includes('/dist/hakimi-builder.js') &&
-    entries.includes('/dist/hakimi-upgrade-helper.js') &&
-    entries.includes('/dist/hakimi-asar-packer.js');
+    entries.includes('/dist/hajimi-updater.js') &&
+    entries.includes('/dist/hajimi-builder.js') &&
+    entries.includes('/dist/hajimi-upgrade-helper.js') &&
+    entries.includes('/dist/hajimi-asar-packer.js');
   const updaterReady = updaterSupported ? (updaterWrapped && updaterFilesOk) : updaterFilesOk;
 
   const homeDirSupported =
@@ -287,7 +287,7 @@ function inspectDiskModules(customPath = null) {
     try {
       const pathsStr = builtinAsar.extractFile(asarPath, 'dist/paths.js').toString('utf8');
       const lsStr = builtinAsar.extractFile(asarPath, 'dist/languageServer.js').toString('utf8');
-      const pathsMatch = pathsStr.match(/,\s*['"](\.[A-Za-z0-9_-]{6})['"],\s*\/\*\s*HAKIMI_HOME_DIR\s*\*\//);
+      const pathsMatch = pathsStr.match(/,\s*['"](\.[A-Za-z0-9_-]{6})['"],\s*\/\*\s*HAJIMI_HOME_DIR\s*\*\//);
       const lsMatch = lsStr.match(/args\.push\('--gemini_dir',\s*['"](\.[A-Za-z0-9_-]{6})['"]\)/);
       const hasLsTags =
         lsStr.includes(TAGS.HOME_DIR_LS_START) && lsStr.includes(TAGS.HOME_DIR_LS_END);
@@ -317,7 +317,7 @@ function inspectDiskModules(customPath = null) {
       const setPathPos = mainStr.indexOf('electron_1.app.setPath("userData"');
       const lockPos = mainStr.indexOf('requestSingleInstanceLock');
       const protoMatch = mainStr.match(
-        /\/\/ --- Antigravity Hakimi Protocol Scheme Injection Start ---\r?\nconst PROTOCOL = "([^"]+)";/
+        /\/\/ --- Antigravity Hajimi Protocol Scheme Injection Start ---\r?\nconst PROTOCOL = "([^"]+)";/
       );
       if (dirMatch) userDataDirName = dirMatch[1];
       if (protoMatch) protocolScheme = protoMatch[1];
@@ -405,18 +405,18 @@ function checkAppVersionSync(options = {}) {
     (fs.existsSync('/Applications/Antigravity.app.orig/Contents/Info.plist')
       ? '/Applications/Antigravity.app.orig/Contents/Info.plist'
       : '/Applications/Antigravity.app/Contents/Info.plist');
-  const hakimiPlist =
-    options.hakimiPlist || path.join(getHakimiAppPath(), 'Contents', 'Info.plist');
+  const hajimiPlist =
+    options.hajimiPlist || path.join(getHajimiAppPath(), 'Contents', 'Info.plist');
 
   const officialVersion = readBundleShortVersion(officialPlist);
-  const hakimiVersion = readBundleShortVersion(hakimiPlist);
-  const cmp = officialVersion && hakimiVersion ? compareBundleSemver(officialVersion, hakimiVersion) : 0;
+  const hajimiVersion = readBundleShortVersion(hajimiPlist);
+  const cmp = officialVersion && hajimiVersion ? compareBundleSemver(officialVersion, hajimiVersion) : 0;
 
   return {
     officialVersion,
-    hakimiVersion,
-    outdated: Boolean(officialVersion && hakimiVersion && cmp > 0),
-    hakimiAhead: Boolean(officialVersion && hakimiVersion && cmp < 0),
+    hajimiVersion,
+    outdated: Boolean(officialVersion && hajimiVersion && cmp > 0),
+    hajimiAhead: Boolean(officialVersion && hajimiVersion && cmp < 0),
   };
 }
 

@@ -8,36 +8,36 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
-const hakimiCodesign = require(path.join(ROOT, 'payload', 'dist', 'hakimi-codesign.js'));
-const { PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const hajimiCodesign = require(path.join(ROOT, 'payload', 'dist', 'hajimi-codesign.js'));
+const { PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 
 const HASH_DEFAULT = 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const HASH_CUSTOM = 'BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB';
 const HASH_OTHER = 'CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
 
-test('PAYLOAD_FILES includes hakimi-codesign.js so in-app updater and icon swap can load it from app.asar', () => {
-  assert.ok(PAYLOAD_FILES.includes('hakimi-codesign.js'), 'PAYLOAD_FILES must include hakimi-codesign.js');
+test('PAYLOAD_FILES includes hajimi-codesign.js so in-app updater and icon swap can load it from app.asar', () => {
+  assert.ok(PAYLOAD_FILES.includes('hajimi-codesign.js'), 'PAYLOAD_FILES must include hajimi-codesign.js');
 });
 
 test('parseFindIdentityOutput and findMatchingIdentity handle exact SHA-1, exact name, unique substring, and ambiguity', () => {
   const sample = [
-    '  1) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "Hakimi Local Codesign"',
+    '  1) aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa "Hajimi Local Codesign"',
     `  2) ${HASH_CUSTOM} "Apple Development: Alice (TEAM1)"`,
     `  3) ${HASH_OTHER} "Apple Development: Bob (TEAM2)"`,
-    `  4) ${HASH_DEFAULT} "Hakimi Local Codesign" (CSSMERR_TP_NOT_TRUSTED)`,
+    `  4) ${HASH_DEFAULT} "Hajimi Local Codesign" (CSSMERR_TP_NOT_TRUSTED)`,
     '     3 valid identities found',
   ].join('\n');
 
-  const parsed = hakimiCodesign.parseFindIdentityOutput(sample);
+  const parsed = hajimiCodesign.parseFindIdentityOutput(sample);
   assert.equal(parsed.length, 3);
-  assert.deepEqual(parsed[0], { hash: HASH_DEFAULT, name: 'Hakimi Local Codesign', flag: null });
+  assert.deepEqual(parsed[0], { hash: HASH_DEFAULT, name: 'Hajimi Local Codesign', flag: null });
 
-  assert.equal(hakimiCodesign.findMatchingIdentity(parsed, HASH_CUSTOM.toLowerCase())?.name, 'Apple Development: Alice (TEAM1)');
-  assert.equal(hakimiCodesign.findMatchingIdentity(parsed, 'Hakimi Local Codesign')?.hash, HASH_DEFAULT);
-  assert.equal(hakimiCodesign.findMatchingIdentity(parsed, 'Alice', { allowUniqueSubstring: false }), null);
-  assert.equal(hakimiCodesign.findMatchingIdentity(parsed, 'Alice', { allowUniqueSubstring: true })?.hash, HASH_CUSTOM);
+  assert.equal(hajimiCodesign.findMatchingIdentity(parsed, HASH_CUSTOM.toLowerCase())?.name, 'Apple Development: Alice (TEAM1)');
+  assert.equal(hajimiCodesign.findMatchingIdentity(parsed, 'Hajimi Local Codesign')?.hash, HASH_DEFAULT);
+  assert.equal(hajimiCodesign.findMatchingIdentity(parsed, 'Alice', { allowUniqueSubstring: false }), null);
+  assert.equal(hajimiCodesign.findMatchingIdentity(parsed, 'Alice', { allowUniqueSubstring: true })?.hash, HASH_CUSTOM);
   // Ambiguous substring matching 2 Apple Development certs must return null
-  assert.equal(hakimiCodesign.findMatchingIdentity(parsed, 'Apple Development', { allowUniqueSubstring: true }), null);
+  assert.equal(hajimiCodesign.findMatchingIdentity(parsed, 'Apple Development', { allowUniqueSubstring: true }), null);
 });
 
 test('parseCodesignDisplayOutput distinguishes official Google, persistent local cert, ad-hoc, and unsigned', () => {
@@ -51,7 +51,7 @@ test('parseCodesignDisplayOutput distinguishes official Google, persistent local
     'CDHash=1122334455',
     'designated => identifier "com.google.antigravity" and anchor apple generic and certificate leaf[subject.OU] = EQHXZ8M8AV',
   ].join('\n');
-  const g = hakimiCodesign.parseCodesignDisplayOutput(googleOut);
+  const g = hajimiCodesign.parseCodesignDisplayOutput(googleOut);
   assert.equal(g.signed, true);
   assert.equal(g.isAdhoc, false);
   assert.equal(g.isOfficialGoogle, true);
@@ -60,17 +60,17 @@ test('parseCodesignDisplayOutput distinguishes official Google, persistent local
 
   const localOut = [
     'Identifier=com.google.antigravity',
-    'Authority=Hakimi Local Codesign',
+    'Authority=Hajimi Local Codesign',
     'TeamIdentifier=not set',
     'CDHash=abcdef0123456789',
     'designated => identifier "com.google.antigravity" and certificate root = H"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"',
   ].join('\n');
-  const l = hakimiCodesign.parseCodesignDisplayOutput(localOut);
+  const l = hajimiCodesign.parseCodesignDisplayOutput(localOut);
   assert.equal(l.signed, true);
   assert.equal(l.isAdhoc, false);
   assert.equal(l.isOfficialGoogle, false);
   assert.equal(l.isPersistentCert, true);
-  assert.equal(l.leafAuthority, 'Hakimi Local Codesign');
+  assert.equal(l.leafAuthority, 'Hajimi Local Codesign');
   assert.equal(l.teamId, null);
 
   const adhocOut = [
@@ -79,25 +79,25 @@ test('parseCodesignDisplayOutput distinguishes official Google, persistent local
     'TeamIdentifier=not set',
     '# designated => cdhash H"454fdfe6602eeb6d70820793e1d81aa71deabd2b"',
   ].join('\n');
-  const a = hakimiCodesign.parseCodesignDisplayOutput(adhocOut);
+  const a = hajimiCodesign.parseCodesignDisplayOutput(adhocOut);
   assert.equal(a.signed, true);
   assert.equal(a.isAdhoc, true);
   assert.equal(a.isPersistentCert, false);
   assert.equal(a.isOfficialGoogle, false);
 
-  const unsigned = hakimiCodesign.parseCodesignDisplayOutput('code object is not signed at all');
+  const unsigned = hajimiCodesign.parseCodesignDisplayOutput('code object is not signed at all');
   assert.equal(unsigned.signed, false);
   assert.equal(unsigned.isPersistentCert, false);
 });
 
 test('resolveSigningIdentity enforces priority, protects existing persistent bundles, and degrades gracefully on create failure', () => {
   const validIdentities = [
-    { hash: HASH_DEFAULT, name: hakimiCodesign.DEFAULT_CERT_NAME, flag: null },
+    { hash: HASH_DEFAULT, name: hajimiCodesign.DEFAULT_CERT_NAME, flag: null },
     { hash: HASH_CUSTOM, name: 'My Custom Signer', flag: null },
   ];
 
   // 1. forceAdhoc / '-' overrides everything
-  const adhocRes = hakimiCodesign.resolveSigningIdentity({
+  const adhocRes = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     forceAdhoc: true,
     validIdentities,
@@ -107,16 +107,16 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.equal(adhocRes.isAdhoc, true);
   assert.equal(adhocRes.source, 'explicit-adhoc');
 
-  const envAdhoc = hakimiCodesign.resolveSigningIdentity({
+  const envAdhoc = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
-    env: { HAKIMI_CODESIGN_IDENTITY: '-' },
+    env: { HAJIMI_CODESIGN_IDENTITY: '-' },
     validIdentities,
   });
   assert.equal(envAdhoc.ok, true);
   assert.equal(envAdhoc.isAdhoc, true);
 
   // 2. Explicit identity resolves to SHA-1 hash; missing explicit identity errors hard
-  const explicitOk = hakimiCodesign.resolveSigningIdentity({
+  const explicitOk = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     requestedIdentity: 'My Custom Signer',
     validIdentities,
@@ -126,7 +126,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.equal(explicitOk.strict, true);
   assert.equal(explicitOk.source, 'explicit');
 
-  const explicitMissing = hakimiCodesign.resolveSigningIdentity({
+  const explicitMissing = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     requestedIdentity: 'NonExistent Cert',
     validIdentities,
@@ -135,7 +135,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.match(explicitMissing.error, /未找到有效的代码签名证书/);
 
   // 3. Inherit existing persistent non-Google cert from installed 哈基米.app
-  const inherited = hakimiCodesign.resolveSigningIdentity({
+  const inherited = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     validIdentities,
     existingSignature: {
@@ -153,9 +153,9 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.equal(inherited.strict, true);
 
   // 4. Protect existing persistent bundle when its cert is missing from keychain
-  const missingExisting = hakimiCodesign.resolveSigningIdentity({
+  const missingExisting = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
-    validIdentities: [{ hash: HASH_DEFAULT, name: hakimiCodesign.DEFAULT_CERT_NAME, flag: null }],
+    validIdentities: [{ hash: HASH_DEFAULT, name: hajimiCodesign.DEFAULT_CERT_NAME, flag: null }],
     existingSignature: {
       signed: true,
       isAdhoc: false,
@@ -170,7 +170,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.match(missingExisting.error, /已中止操作以避免退回 ad-hoc/);
 
   // 5. Never try to inherit official Google certificate
-  const skipGoogle = hakimiCodesign.resolveSigningIdentity({
+  const skipGoogle = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     validIdentities,
     existingSignature: {
@@ -178,7 +178,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
       isAdhoc: false,
       isOfficialGoogle: true,
       isPersistentCert: true,
-      leafAuthority: hakimiCodesign.GOOGLE_AUTHORITY,
+      leafAuthority: hajimiCodesign.GOOGLE_AUTHORITY,
     },
     requirePersistentIfExisting: true,
   });
@@ -187,7 +187,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.equal(skipGoogle.source, 'default-cert');
 
   // 6. Auto-create when allowCreate=true and no default cert exists
-  const autoCreated = hakimiCodesign.resolveSigningIdentity({
+  const autoCreated = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     validIdentities: [],
     allowCreate: true,
@@ -196,7 +196,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
       created: true,
       identity: HASH_DEFAULT,
       hash: HASH_DEFAULT,
-      name: hakimiCodesign.DEFAULT_CERT_NAME,
+      name: hajimiCodesign.DEFAULT_CERT_NAME,
     }),
   });
   assert.equal(autoCreated.ok, true);
@@ -205,7 +205,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.equal(autoCreated.source, 'auto-created');
 
   // 7. Auto-create cancelled/failed falls back cleanly to ad-hoc with warning
-  const fallback = hakimiCodesign.resolveSigningIdentity({
+  const fallback = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     validIdentities: [],
     allowCreate: true,
@@ -218,7 +218,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
   assert.match(fallback.warning, /User canceled/);
 
   // 8. Non-create mode with no cert defaults silently to ad-hoc
-  const defaultAdhoc = hakimiCodesign.resolveSigningIdentity({
+  const defaultAdhoc = hajimiCodesign.resolveSigningIdentity({
     platform: 'darwin',
     validIdentities: [],
     allowCreate: false,
@@ -230,7 +230,7 @@ test('resolveSigningIdentity enforces priority, protects existing persistent bun
 
 test('ensureLocalSigningCert skips in non-interactive sessions, cleans up on trust denial, and retries trustAsRoot on errSecParam', () => {
   // Non-interactive CI / SSH must skip without prompting
-  const skipped = hakimiCodesign.ensureLocalSigningCert({
+  const skipped = hajimiCodesign.ensureLocalSigningCert({
     platform: 'darwin',
     env: { SSH_CONNECTION: '1.2.3.4 1234 5.6.7.8 22' },
     execFileSync: () => '     0 valid identities found\n',
@@ -240,7 +240,7 @@ test('ensureLocalSigningCert skips in non-interactive sessions, cleans up on tru
 
   // User cancels trust dialog -> must NOT retry and must delete-identity to avoid keychain clutter
   const callsCancel = [];
-  const cancelRes = hakimiCodesign.ensureLocalSigningCert({
+  const cancelRes = hajimiCodesign.ensureLocalSigningCert({
     platform: 'darwin',
     isInteractive: true,
     keychainPath: '/tmp/fake-login.keychain-db',
@@ -268,14 +268,14 @@ test('ensureLocalSigningCert skips in non-interactive sessions, cleans up on tru
   // errSecParam on trustRoot -> retries trustAsRoot once and succeeds
   const callsParam = [];
   let trustDone = false;
-  const okRes = hakimiCodesign.ensureLocalSigningCert({
+  const okRes = hajimiCodesign.ensureLocalSigningCert({
     platform: 'darwin',
     isInteractive: true,
     keychainPath: '/tmp/fake-login.keychain-db',
     execFileSync: (bin, args) => {
       callsParam.push({ bin: path.basename(bin), args });
       if (args[0] === 'find-identity') {
-        return trustDone ? `  1) ${HASH_DEFAULT} "${hakimiCodesign.DEFAULT_CERT_NAME}"\n` : '     0 valid identities found\n';
+        return trustDone ? `  1) ${HASH_DEFAULT} "${hajimiCodesign.DEFAULT_CERT_NAME}"\n` : '     0 valid identities found\n';
       }
       if (args[0] === 'x509') return 'SHA1 Fingerprint=AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA:AA\n';
       if (args[0] === 'version') return 'OpenSSL 3.6.5\n';
@@ -303,7 +303,7 @@ test('ensureLocalSigningCert skips in non-interactive sessions, cleans up on tru
 });
 
 test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never add --options runtime/--deep to outer app, guard official app, and respect strict vs fallback', () => {
-  const lsCertArgs = hakimiCodesign.buildCodesignArgs('/tmp/stage/ls', {
+  const lsCertArgs = hajimiCodesign.buildCodesignArgs('/tmp/stage/ls', {
     identity: HASH_DEFAULT,
     identifier: 'language_server',
     hardenedRuntime: true,
@@ -314,7 +314,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   assert.ok(lsCertArgs.includes('--options') && lsCertArgs.includes('runtime'));
   assert.ok(!lsCertArgs.includes('--deep'));
 
-  const appCertArgs = hakimiCodesign.buildCodesignArgs('/tmp/stage/哈基米.app', {
+  const appCertArgs = hajimiCodesign.buildCodesignArgs('/tmp/stage/哈基米.app', {
     identity: HASH_DEFAULT,
     hardenedRuntime: false,
     entitlementsPath: '/tmp/app.ent',
@@ -324,7 +324,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   assert.ok(!appCertArgs.includes('runtime'), 'Outer app must never enable hardened runtime');
   assert.ok(!appCertArgs.includes('--deep'), 'Outer app must never use --deep');
 
-  const appAdhocArgs = hakimiCodesign.buildCodesignArgs('/tmp/stage/哈基米.app', {
+  const appAdhocArgs = hajimiCodesign.buildCodesignArgs('/tmp/stage/哈基米.app', {
     identity: '-',
     hardenedRuntime: false,
     entitlementsPath: '/tmp/app.ent',
@@ -334,7 +334,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   // Official Antigravity.app must be blocked
   assert.throws(
     () =>
-      hakimiCodesign.signAndVerifyTargets({
+      hajimiCodesign.signAndVerifyTargets({
         stageAppPath: '/Applications/Antigravity.app',
         entAppPath: '/tmp/app.ent',
       }),
@@ -343,7 +343,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
 
   // Non-strict persistent cert signing error falls back cleanly to ad-hoc, preserving normalized lsIdentifier on both paths
   const callsFallback = [];
-  const resFb = hakimiCodesign.signAndVerifyTargets(
+  const resFb = hajimiCodesign.signAndVerifyTargets(
     {
       stageAppPath: '/tmp/stage/哈基米.app',
       entAppPath: '/tmp/app.ent',
@@ -355,7 +355,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
       resolvedIdentity: {
         ok: true,
         identity: HASH_DEFAULT,
-        name: hakimiCodesign.DEFAULT_CERT_NAME,
+        name: hajimiCodesign.DEFAULT_CERT_NAME,
         hash: HASH_DEFAULT,
         isAdhoc: false,
         source: 'default-cert',
@@ -388,7 +388,7 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   // Strict persistent cert signing error MUST throw and never downgrade to ad-hoc
   const callsStrict = [];
   assert.throws(() => {
-    hakimiCodesign.signAndVerifyTargets(
+    hajimiCodesign.signAndVerifyTargets(
       {
         stageAppPath: '/tmp/stage/哈基米.app',
         entAppPath: '/tmp/app.ent',
@@ -421,8 +421,8 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   // Nested helperTargets are signed BEFORE outer app (without --options runtime or --deep), verified, and guarded against official app
   assert.throws(
     () =>
-      hakimiCodesign.signAndVerifyTargets({
-        stageAppPath: '/tmp/stage/hakimi.app',
+      hajimiCodesign.signAndVerifyTargets({
+        stageAppPath: '/tmp/stage/hajimi.app',
         entAppPath: '/tmp/app.ent',
         helperTargets: [{ appPath: '/Applications/Antigravity.app/Contents/Frameworks/Antigravity Helper.app' }],
       }),
@@ -430,9 +430,9 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   );
 
   const helperCalls = [];
-  const resHelpers = hakimiCodesign.signAndVerifyTargets(
+  const resHelpers = hajimiCodesign.signAndVerifyTargets(
     {
-      stageAppPath: '/tmp/stage/hakimi.app',
+      stageAppPath: '/tmp/stage/hajimi.app',
       entAppPath: '/tmp/app.ent',
       stageLsPath: '/tmp/stage/ls',
       entLsPath: '/tmp/ls.ent',
@@ -440,13 +440,13 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
       signLs: true,
       verifyLs: false,
       helperTargets: [
-        { appPath: '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app', entitlementsPath: '/tmp/h1.ent' },
-        { appPath: '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app', entitlementsPath: '/tmp/h2.ent' },
+        { appPath: '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper.app', entitlementsPath: '/tmp/h1.ent' },
+        { appPath: '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper (Renderer).app', entitlementsPath: '/tmp/h2.ent' },
       ],
       resolvedIdentity: {
         ok: true,
         identity: HASH_DEFAULT,
-        name: hakimiCodesign.DEFAULT_CERT_NAME,
+        name: hajimiCodesign.DEFAULT_CERT_NAME,
         hash: HASH_DEFAULT,
         isAdhoc: false,
         source: 'default-cert',
@@ -464,9 +464,9 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   const signCalls = helperCalls.filter((a) => a.includes('--force'));
   assert.equal(signCalls.length, 4, 'Should sign language_server, 2 helpers, then outer app');
   assert.equal(signCalls[0][signCalls[0].length - 1], '/tmp/stage/ls');
-  assert.equal(signCalls[1][signCalls[1].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app');
-  assert.equal(signCalls[2][signCalls[2].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app');
-  assert.equal(signCalls[3][signCalls[3].length - 1], '/tmp/stage/hakimi.app');
+  assert.equal(signCalls[1][signCalls[1].length - 1], '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper.app');
+  assert.equal(signCalls[2][signCalls[2].length - 1], '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper (Renderer).app');
+  assert.equal(signCalls[3][signCalls[3].length - 1], '/tmp/stage/hajimi.app');
   for (const hArgs of [signCalls[1], signCalls[2]]) {
     assert.ok(hArgs.includes('--timestamp=none'));
     assert.ok(!hArgs.includes('runtime'), 'Helper bundles must never enable hardened runtime');
@@ -475,23 +475,23 @@ test('buildCodesignArgs and signAndVerifyTargets enforce --timestamp=none, never
   }
   const verifyCalls = helperCalls.filter((a) => a.includes('--verify'));
   assert.equal(verifyCalls.length, 3, 'Should strictly verify both helpers and outer app');
-  assert.equal(verifyCalls[0][verifyCalls[0].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper.app');
-  assert.equal(verifyCalls[1][verifyCalls[1].length - 1], '/tmp/stage/hakimi.app/Contents/Frameworks/Hakimi Helper (Renderer).app');
-  assert.equal(verifyCalls[2][verifyCalls[2].length - 1], '/tmp/stage/hakimi.app');
+  assert.equal(verifyCalls[0][verifyCalls[0].length - 1], '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper.app');
+  assert.equal(verifyCalls[1][verifyCalls[1].length - 1], '/tmp/stage/hajimi.app/Contents/Frameworks/Hajimi Helper (Renderer).app');
+  assert.equal(verifyCalls[2][verifyCalls[2].length - 1], '/tmp/stage/hajimi.app');
 });
 
-test('build-hakimi.sh and set-hakimi-icon.sh pass bash -n and enforce --sign-identity / --adhoc conflict guards', () => {
-  const buildShPath = path.join(ROOT, 'build-hakimi.sh');
-  const iconShPath = path.join(ROOT, 'set-hakimi-icon.sh');
+test('build-hajimi.sh and set-hajimi-icon.sh pass bash -n and enforce --sign-identity / --adhoc conflict guards', () => {
+  const buildShPath = path.join(ROOT, 'build-hajimi.sh');
+  const iconShPath = path.join(ROOT, 'set-hajimi-icon.sh');
   execFileSync('bash', ['-n', buildShPath]);
   execFileSync('bash', ['-n', iconShPath]);
 
   const buildSrc = fs.readFileSync(buildShPath, 'utf8');
   const iconSrc = fs.readFileSync(iconShPath, 'utf8');
-  assert.ok(buildSrc.includes('hakimi-codesign.js'));
+  assert.ok(buildSrc.includes('hajimi-codesign.js'));
   assert.ok(buildSrc.includes('--timestamp=none'));
   assert.ok(buildSrc.includes('--allow-create'));
-  assert.ok(iconSrc.includes('hakimi-codesign.js'));
+  assert.ok(iconSrc.includes('hajimi-codesign.js'));
   assert.ok(iconSrc.includes('--require-persistent-if-existing'));
   assert.ok(iconSrc.includes('--timestamp=none'));
 
@@ -501,10 +501,10 @@ test('build-hakimi.sh and set-hakimi-icon.sh pass bash -n and enforce --sign-ide
   assert.equal(c2.status, 2);
 });
 
-test('hakimi-codesign CLI resolve prints error to stderr and exits non-zero when explicit identity does not exist', () => {
+test('hajimi-codesign CLI resolve prints error to stderr and exits non-zero when explicit identity does not exist', () => {
   const cli = spawnSync(
     process.execPath,
-    [path.join(ROOT, 'payload', 'dist', 'hakimi-codesign.js'), 'resolve', '--identity', '__NON_EXISTENT_HAKIMI_CERT__', '--json'],
+    [path.join(ROOT, 'payload', 'dist', 'hajimi-codesign.js'), 'resolve', '--identity', '__NON_EXISTENT_HAJIMI_CERT__', '--json'],
     { encoding: 'utf8' }
   );
   if (process.platform === 'darwin') {

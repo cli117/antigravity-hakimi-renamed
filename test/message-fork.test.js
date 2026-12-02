@@ -294,18 +294,18 @@ test('message fork mounts after Copy, uses Fiber stepIndex, supports Scheme A in
   const api = sandbox.__AGContextMeter;
 
   // Sidebar stays untouched; message fork sits right after Copy
-  assert.equal(rowActive.actions.querySelector('button[data-hakimi-msg-fork="true"]'), null);
-  const histBtn = tbHist.group.querySelector('button[data-hakimi-msg-fork="true"]');
-  const latestBtn = tbLatest.group.querySelector('button[data-hakimi-msg-fork="true"]');
-  const clearedBtn = tbCleared.group.querySelector('button[data-hakimi-msg-fork="true"]');
+  assert.equal(rowActive.actions.querySelector('button[data-hajimi-msg-fork="true"]'), null);
+  const histBtn = tbHist.group.querySelector('button[data-hajimi-msg-fork="true"]');
+  const latestBtn = tbLatest.group.querySelector('button[data-hajimi-msg-fork="true"]');
+  const clearedBtn = tbCleared.group.querySelector('button[data-hajimi-msg-fork="true"]');
   assert.equal(tbHist.group.children[1], histBtn);
   assert.equal(histBtn.getAttribute('data-fork-step-index'), '11');
   assert.equal(latestBtn.getAttribute('data-fork-step-index'), '25');
   assert.equal(clearedBtn.disabled, true);
-  assert.equal(tbNoFiberHist.group.querySelector('button[data-hakimi-msg-fork="true"]'), null);
-  assert.equal(tbSide.group.querySelector('button[data-hakimi-msg-fork="true"]'), null);
-  assert.equal(tbNative.group.querySelector('button[data-hakimi-msg-fork="true"]'), null);
-  assert.equal(tbBattle.group.querySelector('button[data-hakimi-msg-fork="true"]'), null);
+  assert.equal(tbNoFiberHist.group.querySelector('button[data-hajimi-msg-fork="true"]'), null);
+  assert.equal(tbSide.group.querySelector('button[data-hajimi-msg-fork="true"]'), null);
+  assert.equal(tbNative.group.querySelector('button[data-hajimi-msg-fork="true"]'), null);
+  assert.equal(tbBattle.group.querySelector('button[data-hajimi-msg-fork="true"]'), null);
 
   // Tooltip renders and tracks panel language
   histBtn.dispatchEvent({ type: 'focus' });
@@ -359,7 +359,7 @@ test('message fork mounts after Copy, uses Fiber stepIndex, supports Scheme A in
   stopBtn.remove();
 
   api.dispose();
-  assert.equal(doc.querySelectorAll('button[data-hakimi-msg-fork="true"]').length, 0);
+  assert.equal(doc.querySelectorAll('button[data-hajimi-msg-fork="true"]').length, 0);
   assert.equal(doc.getElementById('ag-message-fork-style'), null);
   assert.equal(doc.getElementById('ag-message-fork-tooltip'), null);
   assert.equal(doc.getElementById('ag-message-fork-menu'), null);

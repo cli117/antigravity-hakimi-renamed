@@ -1608,10 +1608,10 @@
     :host([data-theme="light"]) .unlock-btn-danger{color:#dc2626}
     .unlock-btn-upgrade{background:#16a34a;color:#fff;border:1px solid #15803d}
     .unlock-btn-upgrade:hover:not(:disabled){background:#15803d}
-    .hakimi-upgrade-diag{background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.32);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:4px}
-    .hakimi-upgrade-diag[hidden]{display:none!important}
-    .hakimi-upgrade-diag-title{font-size:11px;font-weight:600;color:#f59e0b}
-    .hakimi-upgrade-diag-body{font-size:10px;line-height:1.45;color:var(--ag-text-secondary);white-space:pre-wrap;word-break:break-word;user-select:text;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
+    .hajimi-upgrade-diag{background:rgba(245,158,11,0.09);border:1px solid rgba(245,158,11,0.32);border-radius:6px;padding:7px 9px;display:flex;flex-direction:column;gap:4px}
+    .hajimi-upgrade-diag[hidden]{display:none!important}
+    .hajimi-upgrade-diag-title{font-size:11px;font-weight:600;color:#f59e0b}
+    .hajimi-upgrade-diag-body{font-size:10px;line-height:1.45;color:var(--ag-text-secondary);white-space:pre-wrap;word-break:break-word;user-select:text;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}
 
     .acc-settings-list{display:flex;flex-direction:column;gap:5px;margin:2px 0}
     .acc-settings-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:6px;background:var(--ag-bg-subcard);border:1px solid var(--ag-border-subcard)}
@@ -1622,31 +1622,31 @@
     .acc-settings-mini-btn{padding:2px 8px;font-size:10.5px}
 
     /* 应用内换图标卡片与预览区 */
-    .hakimi-icon-preview-row{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;background:var(--ag-bg-subcard);border:1px dashed var(--ag-border-subcard);transition:border-color .15s ease,background-color .15s ease}
-    .hakimi-icon-preview-row.is-dragover{border-color:#38bdf8;background:rgba(56,189,248,0.1)}
-    .hakimi-icon-tiles{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
-    .hakimi-icon-tile-group{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
-    .hakimi-icon-tile-group[hidden]{display:none!important}
-    .hakimi-icon-tile{position:relative;width:48px;height:48px;padding:3px;border-radius:11px;border:1px solid var(--ag-border-card);background-color:rgba(128,128,128,0.12);background-image:linear-gradient(45deg,rgba(128,128,128,0.14) 25%,transparent 25%,transparent 75%,rgba(128,128,128,0.14) 75%),linear-gradient(45deg,rgba(128,128,128,0.14) 25%,transparent 25%,transparent 75%,rgba(128,128,128,0.14) 75%);background-size:10px 10px;background-position:0 0,5px 5px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;flex-shrink:0}
-    button.hakimi-icon-tile{cursor:pointer;transition:border-color .15s ease,transform .12s ease}
-    button.hakimi-icon-tile:hover{border-color:#38bdf8;transform:scale(1.03)}
-    .hakimi-icon-tile-next{border-color:rgba(34,197,94,0.55)}
-    .hakimi-icon-tile-lg{width:56px;height:56px;border-radius:13px}
-    .hakimi-icon-tile[hidden]{display:none!important}
-    .hakimi-icon-img{width:100%;height:100%;object-fit:contain;display:block}
-    .hakimi-icon-img[hidden]{display:none!important}
-    .hakimi-icon-empty{font-size:18px;line-height:1;opacity:0.75}
-    .hakimi-icon-empty[hidden]{display:none!important}
-    .hakimi-icon-tile-cap{font-size:9.5px;color:var(--ag-text-muted);line-height:1.1}
-    .hakimi-icon-arrow{font-size:13px;color:var(--ag-text-muted);margin-bottom:13px;flex-shrink:0}
-    .hakimi-icon-arrow[hidden]{display:none!important}
-    .hakimi-icon-meta-col{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:5px}
-    .hakimi-icon-meta{font-size:10.5px;line-height:1.45;color:var(--ag-text-secondary);white-space:pre-line;word-break:break-word}
-    .hakimi-icon-mask-toggle{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ag-text-primary);cursor:pointer;user-select:none}
-    .hakimi-icon-mask-toggle[hidden]{display:none!important}
-    .hakimi-icon-mask-toggle input[type="checkbox"]{margin:0;cursor:pointer;flex-shrink:0}
-    .hakimi-icon-modal-row{display:flex;align-items:flex-start;gap:12px}
-    .hakimi-icon-modal-row .ag-modal-body{white-space:pre-line;flex:1;min-width:0}
+    .hajimi-icon-preview-row{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:7px;background:var(--ag-bg-subcard);border:1px dashed var(--ag-border-subcard);transition:border-color .15s ease,background-color .15s ease}
+    .hajimi-icon-preview-row.is-dragover{border-color:#38bdf8;background:rgba(56,189,248,0.1)}
+    .hajimi-icon-tiles{display:inline-flex;align-items:center;gap:7px;flex-shrink:0}
+    .hajimi-icon-tile-group{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+    .hajimi-icon-tile-group[hidden]{display:none!important}
+    .hajimi-icon-tile{position:relative;width:48px;height:48px;padding:3px;border-radius:11px;border:1px solid var(--ag-border-card);background-color:rgba(128,128,128,0.12);background-image:linear-gradient(45deg,rgba(128,128,128,0.14) 25%,transparent 25%,transparent 75%,rgba(128,128,128,0.14) 75%),linear-gradient(45deg,rgba(128,128,128,0.14) 25%,transparent 25%,transparent 75%,rgba(128,128,128,0.14) 75%);background-size:10px 10px;background-position:0 0,5px 5px;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;box-sizing:border-box;flex-shrink:0}
+    button.hajimi-icon-tile{cursor:pointer;transition:border-color .15s ease,transform .12s ease}
+    button.hajimi-icon-tile:hover{border-color:#38bdf8;transform:scale(1.03)}
+    .hajimi-icon-tile-next{border-color:rgba(34,197,94,0.55)}
+    .hajimi-icon-tile-lg{width:56px;height:56px;border-radius:13px}
+    .hajimi-icon-tile[hidden]{display:none!important}
+    .hajimi-icon-img{width:100%;height:100%;object-fit:contain;display:block}
+    .hajimi-icon-img[hidden]{display:none!important}
+    .hajimi-icon-empty{font-size:18px;line-height:1;opacity:0.75}
+    .hajimi-icon-empty[hidden]{display:none!important}
+    .hajimi-icon-tile-cap{font-size:9.5px;color:var(--ag-text-muted);line-height:1.1}
+    .hajimi-icon-arrow{font-size:13px;color:var(--ag-text-muted);margin-bottom:13px;flex-shrink:0}
+    .hajimi-icon-arrow[hidden]{display:none!important}
+    .hajimi-icon-meta-col{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:5px}
+    .hajimi-icon-meta{font-size:10.5px;line-height:1.45;color:var(--ag-text-secondary);white-space:pre-line;word-break:break-word}
+    .hajimi-icon-mask-toggle{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--ag-text-primary);cursor:pointer;user-select:none}
+    .hajimi-icon-mask-toggle[hidden]{display:none!important}
+    .hajimi-icon-mask-toggle input[type="checkbox"]{margin:0;cursor:pointer;flex-shrink:0}
+    .hajimi-icon-modal-row{display:flex;align-items:flex-start;gap:12px}
+    .hajimi-icon-modal-row .ag-modal-body{white-space:pre-line;flex:1;min-width:0}
 
     @media (max-width:440px){
       .ctx-preset-grid{grid-template-columns:1fr}
@@ -1915,25 +1915,25 @@
         </div>
 
         <!-- 0. 自动更新（官方反重力 & 哈基米） -->
-        <div class="ctx-settings-card" id="hakimi-upgrade-card">
+        <div class="ctx-settings-card" id="hajimi-upgrade-card">
           <div class="ctx-settings-card-hdr">
             <div class="ctx-settings-card-title" data-i18n="upgrade.card.title">🚀 自动更新（反重力 &amp; 哈基米）</div>
-            <span id="hakimi-upgrade-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+            <span id="hajimi-upgrade-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
           </div>
-          <div id="hakimi-upgrade-desc" class="ctx-settings-card-desc" data-i18n="upgrade.card.desc">后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。</div>
-          <div id="hakimi-upgrade-meta" class="ctx-client-lang-note">—</div>
-          <div id="hakimi-upgrade-diag" class="hakimi-upgrade-diag" hidden>
-            <div id="hakimi-upgrade-diag-title" class="hakimi-upgrade-diag-title"></div>
-            <div id="hakimi-upgrade-diag-body" class="hakimi-upgrade-diag-body"></div>
+          <div id="hajimi-upgrade-desc" class="ctx-settings-card-desc" data-i18n="upgrade.card.desc">后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。</div>
+          <div id="hajimi-upgrade-meta" class="ctx-client-lang-note">—</div>
+          <div id="hajimi-upgrade-diag" class="hajimi-upgrade-diag" hidden>
+            <div id="hajimi-upgrade-diag-title" class="hajimi-upgrade-diag-title"></div>
+            <div id="hajimi-upgrade-diag-body" class="hajimi-upgrade-diag-body"></div>
           </div>
           <div class="ctx-settings-card-actions">
-            <button id="btn-hakimi-upgrade-install" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="upgrade.btn.install">立即重启并更新</button>
-            <button id="btn-hakimi-upgrade-sync" class="unlock-btn unlock-btn-primary" type="button" data-i18n="upgrade.btn.sync">立即检查更新</button>
-            <button id="btn-hakimi-upgrade-force-main" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.forceMain">强制同步远程 main</button>
-            <button id="btn-hakimi-upgrade-copy-diag" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.copyDiag">复制诊断</button>
+            <button id="btn-hajimi-upgrade-install" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="upgrade.btn.install">立即重启并更新</button>
+            <button id="btn-hajimi-upgrade-sync" class="unlock-btn unlock-btn-primary" type="button" data-i18n="upgrade.btn.sync">立即检查更新</button>
+            <button id="btn-hajimi-upgrade-force-main" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.forceMain">强制同步远程 main</button>
+            <button id="btn-hajimi-upgrade-copy-diag" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.copyDiag">复制诊断</button>
           </div>
-          <div id="hakimi-upgrade-result" class="unlock-result-box" style="display:none;">
-            <div id="hakimi-upgrade-result-text" class="unlock-result-text"></div>
+          <div id="hajimi-upgrade-result" class="unlock-result-box" style="display:none;">
+            <div id="hajimi-upgrade-result-text" class="unlock-result-text"></div>
           </div>
         </div>
 
@@ -1995,46 +1995,46 @@
         </div>
 
         <!-- 4. 应用图标自定义（哈基米） -->
-        <div class="ctx-settings-card" id="hakimi-icon-card" hidden>
+        <div class="ctx-settings-card" id="hajimi-icon-card" hidden>
           <div class="ctx-settings-card-hdr">
             <div class="ctx-settings-card-title" data-i18n="icon.card.title">🖼️ 应用图标（哈基米）</div>
-            <span id="hakimi-icon-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+            <span id="hajimi-icon-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
           </div>
-          <div id="hakimi-icon-desc" class="ctx-settings-card-desc" data-i18n="icon.card.desc">选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。</div>
-          <div id="hakimi-icon-dropzone" class="hakimi-icon-preview-row" role="region" aria-label="应用图标预览与拖放区" data-i18n-aria="icon.dropzoneAria">
-            <div class="hakimi-icon-tiles">
-              <div class="hakimi-icon-tile-group">
-                <button id="btn-hakimi-icon-tile-pick" class="hakimi-icon-tile" type="button" title="点击选择图片或拖入图片文件" data-i18n-title="icon.tilePickTitle">
-                  <img id="hakimi-icon-cur-img" class="hakimi-icon-img" alt="" hidden />
-                  <span id="hakimi-icon-cur-empty" class="hakimi-icon-empty">🖼️</span>
+          <div id="hajimi-icon-desc" class="ctx-settings-card-desc" data-i18n="icon.card.desc">选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。</div>
+          <div id="hajimi-icon-dropzone" class="hajimi-icon-preview-row" role="region" aria-label="应用图标预览与拖放区" data-i18n-aria="icon.dropzoneAria">
+            <div class="hajimi-icon-tiles">
+              <div class="hajimi-icon-tile-group">
+                <button id="btn-hajimi-icon-tile-pick" class="hajimi-icon-tile" type="button" title="点击选择图片或拖入图片文件" data-i18n-title="icon.tilePickTitle">
+                  <img id="hajimi-icon-cur-img" class="hajimi-icon-img" alt="" hidden />
+                  <span id="hajimi-icon-cur-empty" class="hajimi-icon-empty">🖼️</span>
                 </button>
-                <span class="hakimi-icon-tile-cap" data-i18n="icon.cap.current">当前</span>
+                <span class="hajimi-icon-tile-cap" data-i18n="icon.cap.current">当前</span>
               </div>
-              <span id="hakimi-icon-arrow" class="hakimi-icon-arrow" hidden aria-hidden="true">→</span>
-              <div id="hakimi-icon-next-wrap" class="hakimi-icon-tile-group" hidden>
-                <div class="hakimi-icon-tile hakimi-icon-tile-next">
-                  <img id="hakimi-icon-next-img" class="hakimi-icon-img" alt="" hidden />
-                  <span id="hakimi-icon-next-empty" class="hakimi-icon-empty">…</span>
+              <span id="hajimi-icon-arrow" class="hajimi-icon-arrow" hidden aria-hidden="true">→</span>
+              <div id="hajimi-icon-next-wrap" class="hajimi-icon-tile-group" hidden>
+                <div class="hajimi-icon-tile hajimi-icon-tile-next">
+                  <img id="hajimi-icon-next-img" class="hajimi-icon-img" alt="" hidden />
+                  <span id="hajimi-icon-next-empty" class="hajimi-icon-empty">…</span>
                 </div>
-                <span class="hakimi-icon-tile-cap" data-i18n="icon.cap.preview">新图标</span>
+                <span class="hajimi-icon-tile-cap" data-i18n="icon.cap.preview">新图标</span>
               </div>
             </div>
-            <div class="hakimi-icon-meta-col">
-              <div id="hakimi-icon-meta" class="hakimi-icon-meta">—</div>
-              <label id="hakimi-icon-mask-wrap" class="hakimi-icon-mask-toggle" hidden>
-                <input id="chk-hakimi-icon-mask" type="checkbox" checked />
+            <div class="hajimi-icon-meta-col">
+              <div id="hajimi-icon-meta" class="hajimi-icon-meta">—</div>
+              <label id="hajimi-icon-mask-wrap" class="hajimi-icon-mask-toggle" hidden>
+                <input id="chk-hajimi-icon-mask" type="checkbox" checked />
                 <span data-i18n="icon.maskLabel">自动添加 macOS 圆角留白遮罩</span>
               </label>
             </div>
           </div>
           <div class="ctx-settings-card-actions">
-            <button id="btn-hakimi-icon-pick" class="unlock-btn unlock-btn-primary" type="button" data-i18n="icon.btn.pick">选择图片…</button>
-            <button id="btn-hakimi-icon-apply" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="icon.btn.apply">应用并重启生效</button>
-            <button id="btn-hakimi-icon-clear" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.clear">取消选择</button>
-            <button id="btn-hakimi-icon-restore" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.restore">恢复默认图标</button>
+            <button id="btn-hajimi-icon-pick" class="unlock-btn unlock-btn-primary" type="button" data-i18n="icon.btn.pick">选择图片…</button>
+            <button id="btn-hajimi-icon-apply" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="icon.btn.apply">应用并重启生效</button>
+            <button id="btn-hajimi-icon-clear" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.clear">取消选择</button>
+            <button id="btn-hajimi-icon-restore" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.restore">恢复默认图标</button>
           </div>
-          <div id="hakimi-icon-result" class="unlock-result-box" style="display:none;">
-            <div id="hakimi-icon-result-text" class="unlock-result-text"></div>
+          <div id="hajimi-icon-result" class="unlock-result-box" style="display:none;">
+            <div id="hajimi-icon-result-text" class="unlock-result-text"></div>
           </div>
         </div>
 
@@ -2140,7 +2140,7 @@
     </div>
 
     <!-- 哈基米冷切更新确认模态弹窗 -->
-    <div id="hakimi-upgrade-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-upgrade-title">
+    <div id="hajimi-upgrade-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-upgrade-title">
       <div class="ag-modal-card">
         <div id="modal-upgrade-title" class="ag-modal-title" data-i18n="upgrade.modal.title">重启并应用更新</div>
         <div id="modal-upgrade-body" class="ag-modal-body"></div>
@@ -2153,12 +2153,12 @@
     </div>
 
     <!-- 哈基米应用图标替换/恢复确认模态弹窗 -->
-    <div id="hakimi-icon-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-icon-title">
+    <div id="hajimi-icon-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-icon-title">
       <div class="ag-modal-card">
         <div id="modal-icon-title" class="ag-modal-title" data-i18n="icon.modal.applyTitle">替换应用图标并重启</div>
-        <div class="hakimi-icon-modal-row">
-          <div id="modal-icon-preview-box" class="hakimi-icon-tile hakimi-icon-tile-lg" hidden>
-            <img id="modal-icon-preview-img" class="hakimi-icon-img" alt="" />
+        <div class="hajimi-icon-modal-row">
+          <div id="modal-icon-preview-box" class="hajimi-icon-tile hajimi-icon-tile-lg" hidden>
+            <img id="modal-icon-preview-img" class="hajimi-icon-img" alt="" />
           </div>
           <div id="modal-icon-body" class="ag-modal-body"></div>
         </div>
@@ -2570,7 +2570,7 @@
     'tab.settings': { 'zh-CN': '配置', 'zh-TW': '配置', en: 'setting' },
 
     // 分页 1: 当前会话与版本同步提示
-    'versionSync.mismatch': { 'zh-CN': '⚠️ 检测到官方 Antigravity 已更新至 v{officialVer}（当前哈基米基于 v{hakimiVer}）。如需同步新版底座，请运行：bash ./build-hakimi.sh', 'zh-TW': '⚠️ 偵測到官方 Antigravity 已更新至 v{officialVer}（目前哈基米基於 v{hakimiVer}）。如需同步新版底座，請執行：bash ./build-hakimi.sh', en: '⚠️ Official Antigravity updated to v{officialVer} (Hakimi is on v{hakimiVer}). Rebuild with: bash ./build-hakimi.sh' },
+    'versionSync.mismatch': { 'zh-CN': '⚠️ 检测到官方 Antigravity 已更新至 v{officialVer}（当前哈基米基于 v{hajimiVer}）。如需同步新版底座，请运行：bash ./build-hajimi.sh', 'zh-TW': '⚠️ 偵測到官方 Antigravity 已更新至 v{officialVer}（目前哈基米基於 v{hajimiVer}）。如需同步新版底座，請執行：bash ./build-hajimi.sh', en: '⚠️ Official Antigravity updated to v{officialVer} (Hajimi is on v{hajimiVer}). Rebuild with: bash ./build-hajimi.sh' },
     'ssh.remote.contextBanner': {
       'zh-CN': '🌐 SSH 远端窗口（{host}）：远端 language_server 已在连接时自动应用地区解锁；客户端界面语言与 CLI 地区解锁设置仅作用于本机。',
       'zh-TW': '🌐 SSH 遠端視窗（{host}）：遠端 language_server 已在連線時自動套用地區解鎖；用戶端介面語言與 CLI 地區解鎖設定僅作用於本機。',
@@ -2579,7 +2579,7 @@
     'ssh.remote.localRestartLsTitle': {
       'zh-CN': '仅重启本机 哈基米.app 语言服务（不影响已连接的 SSH 远端主机）',
       'zh-TW': '僅重啟本機 哈基米.app 語言服務（不影響已連線的 SSH 遠端主機）',
-      en: 'Only restarts local 哈基米.app language_server (does not restart connected SSH remote host)'
+      en: 'Only restarts the local Hajimi language server (does not restart connected SSH remote host)'
     },
     'session.quick.compactBusy': { 'zh-CN': '⏳ 正在压缩…', 'zh-TW': '⏳ 正在壓縮…', en: '⏳ Compacting…' },
     'session.quick.compactDone': { 'zh-CN': '✔ 已向当前会话发送 /compact 指令，上下文即将更新。', 'zh-TW': '✔ 已向目前工作階段發送 /compact 指令，上下文即將更新。', en: '✔ Sent /compact command to active chat; context will refresh shortly.' },
@@ -2686,7 +2686,7 @@
     'models.list.aria': { 'zh-CN': '按厂商分组的模型产品列表', 'zh-TW': '依廠商分組的模型產品清單', en: 'Models grouped by vendor' },
     'models.list.empty': { 'zh-CN': '暂无已知模型，发一条消息或等待模型列表加载后显示。', 'zh-TW': '暫無已知模型，發送一則訊息或等待模型清單載入後顯示。', en: 'No models detected yet. Send a message or wait for the model list to load.' },
     'models.restartBtn': { 'zh-CN': '重启客户端使设置生效', 'zh-TW': '重新啟動用戶端使設定生效', en: 'Restart client to apply' },
-    'models.manualRestart': { 'zh-CN': '请手动重启：关闭所有 Antigravity 窗口（包括托盘图标里的“退出”），再重新打开 Antigravity。', 'zh-TW': '請手動重新啟動：關閉所有 Antigravity 視窗（包含系統匣圖示中的「結束」），再重新開啟 Antigravity。', en: 'Please restart manually: close all Antigravity windows (including Quit from the tray icon) and reopen Antigravity.' },
+    'models.manualRestart': { 'zh-CN': '请手动重启：关闭所有 哈基米 窗口（包括托盘图标里的“退出”），再重新打开 哈基米。', 'zh-TW': '請手動重新啟動：關閉所有 哈基米 視窗（包含系統匣圖示中的「結束」），再重新開啟 哈基米。', en: 'Please restart manually: close all Hajimi windows (including Quit from the tray icon) and reopen Hajimi.' },
     'models.restartConfirm.text': { 'zh-CN': '重启会中断正在运行的任务。请先保存未保存的内容。', 'zh-TW': '重新啟動會中斷正在執行的任務。請先儲存未儲存的內容。', en: 'Restarting will interrupt active tasks. Please save any unsaved work first.' },
     'models.restartConfirm.cancel': { 'zh-CN': '取消', 'zh-TW': '取消', en: 'Cancel' },
     'models.restartConfirm.go': { 'zh-CN': '重启', 'zh-TW': '重新啟動', en: 'Restart' },
@@ -2781,7 +2781,7 @@
     'models.details.li5': { 'zh-CN': '<strong>精确数值</strong>：512K = 512,000 tokens；1M = 1,000,000 tokens；可设置范围 16,384 – 2,097,152 tokens；跟随模型不固定数值。', 'zh-TW': '<strong>精確數值</strong>：512K = 512,000 tokens；1M = 1,000,000 tokens；可設定範圍 16,384 – 2,097,152 tokens；跟隨模型不固定數值。', en: '<strong>Exact values</strong>: 512K = 512,000; 1M = 1,000,000 tokens; allowed range 16,384 – 2,097,152 tokens; Follow Model has no fixed cap.' },
     'models.btn.restoreOriginal': { 'zh-CN': '客户端恢复原始设置', 'zh-TW': '用戶端恢復原始設定', en: 'Restore Client Default' },
     'models.btn.refreshStatus': { 'zh-CN': '刷新状态', 'zh-TW': '重新整理狀態', en: 'Refresh' },
-    'models.status.detecting': { 'zh-CN': '正在检测当前 Antigravity 状态…', 'zh-TW': '正在偵測目前 Antigravity 狀態…', en: 'Detecting current Antigravity status…' },
+    'models.status.detecting': { 'zh-CN': '正在检测当前 哈基米 状态…', 'zh-TW': '正在偵測目前 哈基米 狀態…', en: 'Detecting current Hajimi status…' },
     'models.meta.mode': { 'zh-CN': '当前配置 / 实测', 'zh-TW': '目前設定 / 實測', en: 'Config / Observed' },
     'models.meta.target': { 'zh-CN': '目标进程', 'zh-TW': '目標行程', en: 'Target Binary' },
     'models.meta.arch': { 'zh-CN': '系统架构', 'zh-TW': '系統架構', en: 'Architecture' },
@@ -2860,10 +2860,10 @@
     'settings.panelLang.desc': { 'zh-CN': '控制 Context Meter 面板、按钮、图表与提示文字。切换立即生效并保存，重启后保留；不改写上下文长度，不触发重启。', 'zh-TW': '控制 Context Meter 面板、按鈕、圖表與提示文字。切換立即生效並儲存，重啟後保留；不改寫上下文長度，不觸發重啟。', en: 'Controls Context Meter UI, charts, and messages. Applies and saves immediately without changing context limits or restarting.' },
     'settings.panelLang.saved': { 'zh-CN': '已切换并保存', 'zh-TW': '已切換並儲存', en: 'Saved' },
     'settings.panelLang.saveLocal': { 'zh-CN': '已切换（仅本地生效）', 'zh-TW': '已切換（僅本機生效）', en: 'Applied locally' },
-    'settings.clientLang.title': { 'zh-CN': '🖥️ 客户端界面语言（Antigravity 本身）', 'zh-TW': '🖥️ 用戶端介面語言（Antigravity 本身）', en: '🖥️ Client UI Language (Antigravity)' },
+    'settings.clientLang.title': { 'zh-CN': '🖥️ 客户端界面语言（哈基米）', 'zh-TW': '🖥️ 用戶端介面語言（哈基米）', en: '🖥️ Client UI Language (Hajimi)' },
     'settings.clientLang.aria': { 'zh-CN': '客户端界面语言', 'zh-TW': '用戶端介面語言', en: 'Client UI language' },
     'settings.clientLang.statusLabel': { 'zh-CN': '客户端当前语言与生效方式', 'zh-TW': '用戶端目前語言與生效方式', en: 'Client language status & apply behavior' },
-    'settings.clientLang.licenseNote': { 'zh-CN': '说明：此设置控制 Antigravity 客户端本身，与上方插件面板语言相互独立。切换客户端语言需重新安装/重启客户端后生效。由于上游客户端繁體中文词典（qqxpee/antigravity2-cn）未声明开源许可证，暂未内置客户端繁體中文选项。', 'zh-TW': '說明：此設定控制 Antigravity 用戶端本身，與上方外掛面板語言相互獨立。切換用戶端語言需重新安裝／重新啟動用戶端後生效。由於上游用戶端繁體中文詞典（qqxpee/antigravity2-cn）未聲明開源授權，暫未內建用戶端繁體中文選項。', en: 'Note: Controls Antigravity itself, independent from Panel Language. Changing client language requires reinstalling/restarting Antigravity. Traditional Chinese client dicts (upstream qqxpee/antigravity2-cn) have no declared license and are not bundled.' },
+    'settings.clientLang.licenseNote': { 'zh-CN': '说明：此设置控制 哈基米 客户端本身，与上方插件面板语言相互独立。切换客户端语言需重新安装/重启客户端后生效。由于上游客户端繁體中文词典（qqxpee/antigravity2-cn）未声明开源许可证，暂未内置客户端繁體中文选项。', 'zh-TW': '說明：此設定控制 哈基米 用戶端本身，與上方外掛面板語言相互獨立。切換用戶端語言需重新安裝／重新啟動用戶端後生效。由於上游用戶端繁體中文詞典（qqxpee/antigravity2-cn）未聲明開源授權，暫未內建用戶端繁體中文選項。', en: 'Note: Controls Hajimi itself, independent from Panel Language. Changing client language requires reinstalling/restarting Hajimi. Traditional Chinese client dicts (upstream qqxpee/antigravity2-cn) have no declared license and are not bundled.' },
     'settings.clientLang.sourceLabel': { 'zh-CN': '汉化方案来源：', 'zh-TW': '中文化方案來源：', en: 'Localization source:' },
     'settings.clientLang.sourceValue': { 'zh-CN': 'AntigravityChinese (开源社区贡献)', 'zh-TW': 'AntigravityChinese（開源社群貢獻）', en: 'AntigravityChinese (Community)' },
     'settings.colors.title': { 'zh-CN': '🎨 指标与背景颜色自定义（默认跟随主题）', 'zh-TW': '🎨 指標與背景顏色自訂（預設跟隨主題）', en: '🎨 Metric & Background Colors (Follow Theme)' },
@@ -2942,12 +2942,12 @@
     'mod.zh.badgeActive': { 'zh-CN': '🟢 已翻译生效', 'zh-TW': '🟢 已翻譯生效', en: '🟢 zh-CN Active' },
     'mod.zh.badgeNotInjected': { 'zh-CN': '⚠️ 磁盘未注入', 'zh-TW': '⚠️ 磁碟未注入', en: '⚠️ Not Injected' },
     'mod.zh.badgePendingRestart': { 'zh-CN': '⏳ 待重启客户端生效', 'zh-TW': '⏳ 待重啟用戶端生效', en: '⏳ Restart Required' },
-    'mod.zh.descRestartEn': { 'zh-CN': '已切换为官方英文；当前界面仍保留已加载的中文 DOM 缓存，需完全退出并重新打开 Antigravity 客户端后彻底生效。', 'zh-TW': '已切換為官方英文；目前介面仍保留已載入的中文 DOM 快取，需完全結束並重新開啟 Antigravity 用戶端後徹底生效。', en: 'Switched to English; current UI still retains loaded Chinese DOM cache. Fully quit and reopen Antigravity to apply.' },
+    'mod.zh.descRestartEn': { 'zh-CN': '已切换为官方英文；当前界面仍保留已加载的中文 DOM 缓存，需完全退出并重新打开 哈基米 客户端后彻底生效。', 'zh-TW': '已切換為官方英文；目前介面仍保留已載入的中文 DOM 快取，需完全結束並重新開啟 哈基米 用戶端後徹底生效。', en: 'Switched to English; current UI still retains loaded Chinese DOM cache. Fully quit and reopen Hajimi to apply.' },
     'mod.zh.descOffReady': { 'zh-CN': '客户端当前保持官方原生英文（磁盘已具备简体中文资源与配置门禁，切换为简体中文并重启即可生效）。', 'zh-TW': '用戶端目前保持官方原生英文（磁碟已具備簡體中文資源與設定門禁，切換為簡體中文並重啟即可生效）。', en: 'Client is running native English (zh-CN resources are staged on disk; switch to zh-CN and restart to apply).' },
     'mod.zh.descOffNotInstalled': { 'zh-CN': '客户端汉化处于未安装状态，保持官方原生英文界面。', 'zh-TW': '用戶端中文化處於未安裝狀態，保持官方原生英文介面。', en: 'Client localization is not installed; running native English.' },
     'mod.zh.descActive': { 'zh-CN': '客户端简体中文运行中：DOM 监听器正常工作，左侧边栏与核心菜单已翻译。', 'zh-TW': '用戶端簡體中文執行中：DOM 監聽器正常運作，左側邊欄與核心選單已翻譯。', en: 'Client zh-CN localization is active.' },
-    'mod.zh.descNeedInject': { 'zh-CN': '配置已开启简体中文，但当前磁盘 ASAR 未注入汉化资源；请重新运行 bash ./build-hakimi.sh 重建 哈基米.app。', 'zh-TW': '設定已開啟簡體中文，但目前磁碟 ASAR 未注入中文化資源；請重新執行 bash ./build-hakimi.sh 重建 哈基米.app。', en: 'zh-CN is enabled in config, but ASAR lacks localization injection. Rebuild with: bash ./build-hakimi.sh' },
-    'mod.zh.descPendingRestart': { 'zh-CN': '简体中文代码已注入且配置已开启；需完全退出并重新打开 Antigravity 客户端加载生效。', 'zh-TW': '簡體中文程式碼已注入且設定已開啟；需完全結束並重新開啟 Antigravity 用戶端載入生效。', en: 'zh-CN localization is injected and enabled; quit and reopen Antigravity to take effect.' },
+    'mod.zh.descNeedInject': { 'zh-CN': '配置已开启简体中文，但当前磁盘 ASAR 未注入汉化资源；请重新运行 bash ./build-hajimi.sh 重建 哈基米.app。', 'zh-TW': '設定已開啟簡體中文，但目前磁碟 ASAR 未注入中文化資源；請重新執行 bash ./build-hajimi.sh 重建 哈基米.app。', en: 'zh-CN is enabled in config, but ASAR lacks localization injection. Rebuild with: bash ./build-hajimi.sh' },
+    'mod.zh.descPendingRestart': { 'zh-CN': '简体中文代码已注入且配置已开启；需完全退出并重新打开 哈基米 客户端加载生效。', 'zh-TW': '簡體中文程式碼已注入且設定已開啟；需完全結束並重新開啟 哈基米 用戶端載入生效。', en: 'zh-CN localization is injected and enabled; quit and reopen Hajimi to take effect.' },
     'mod.zh.btnDisable': { 'zh-CN': '切换为官方英文 (需重启)', 'zh-TW': '切換為官方英文 (需重啟)', en: 'Switch to English (Restart)' },
     'mod.zh.btnEnable': { 'zh-CN': '切换为简体中文 (需重启)', 'zh-TW': '切換為簡體中文 (需重啟)', en: 'Switch to 简体中文 (Restart)' },
     'mod.zh.toggleFail': { 'zh-CN': '切换客户端语言失败', 'zh-TW': '切換用戶端語言失敗', en: 'Failed to switch client language' },
@@ -3211,7 +3211,7 @@
       'accounts.switchConfirmText': {
         'zh-CN': '即将安全关闭并自动重启 哈基米.app（约 3–5 秒）以无串号切换到「{name}」；当前账号最新凭据将自动回写备份，历史对话保持共享。',
         'zh-TW': '即將安全關閉並自動重啟 哈基米.app（約 3–5 秒）以無串號切換至「{name}」；目前帳號最新憑證將自動回寫備份，歷史對話維持共享。',
-        en: 'Safely quits and relaunches 哈基米.app (~3–5s) for a clean cold switch to "{name}". Current credentials are backed up automatically and conversation history remains shared.'
+        en: 'Safely quits and relaunches Hajimi (~3–5s) for a clean cold switch to "{name}". Current credentials are backed up automatically and conversation history remains shared.'
       },
       'accounts.switchConfirmGo': { 'zh-CN': '确认冷切换', 'zh-TW': '確認冷切換', en: 'Cold switch' },
       'accounts.renameTip': { 'zh-CN': '编辑备注名', 'zh-TW': '編輯備註名', en: 'Rename label' },
@@ -3266,7 +3266,7 @@
         en: 'Active session ({live}) differs from Keychain credential ({keychain}); refresh or restart before saving/switching.'
       },
       'accounts.toast.switched': { 'zh-CN': '已冷切换账号：{name}', 'zh-TW': '已冷切換帳號：{name}', en: 'Switched account: {name}' },
-      'accounts.err.noBridge': { 'zh-CN': '当前宿主版本缺少账号切换桥接，请重新构建 哈基米.app', 'zh-TW': '目前宿主版本缺少帳號切換橋接，請重新建置 哈基米.app', en: 'Account switcher bridge unavailable; rebuild 哈基米.app' },
+      'accounts.err.noBridge': { 'zh-CN': '当前宿主版本缺少账号切换桥接，请重新构建 哈基米.app', 'zh-TW': '目前宿主版本缺少帳號切換橋接，請重新建置 哈基米.app', en: 'Account switcher bridge unavailable; rebuild Hajimi' },
       'accounts.err.saveFail': { 'zh-CN': '保存当前账号失败', 'zh-TW': '儲存目前帳號失敗', en: 'Failed to save current account' },
       'accounts.err.switchFail': { 'zh-CN': '发起账号冷切换失败', 'zh-TW': '發起帳號冷切換失敗', en: 'Failed to start cold switch' },
       'accounts.err.addFail': { 'zh-CN': '发起新增账号冷切换失败', 'zh-TW': '發起新增帳號冷切換失敗', en: 'Failed to prepare new account' },
@@ -3319,7 +3319,7 @@
       'plan.dt.updated': { 'zh-CN': '状态更新时间：', 'zh-TW': '狀態更新時間：', en: 'Updated:' },
       'plan.account.unknown': { 'zh-CN': '未识别当前登录邮箱', 'zh-TW': '未識別目前登入信箱', en: 'Signed-in email not detected' },
       'plan.tag.saved': { 'zh-CN': '已保存', 'zh-TW': '已儲存', en: 'Saved' },
-      'models.restartConfirm.title': { 'zh-CN': '重启 Antigravity 客户端', 'zh-TW': '重新啟動 Antigravity 用戶端', en: 'Restart Antigravity Client' },
+      'models.restartConfirm.title': { 'zh-CN': '重启 哈基米 客户端', 'zh-TW': '重新啟動 哈基米 用戶端', en: 'Restart Hajimi Client' },
       'plan.credits.avail': { 'zh-CN': '{avail} 可用 / {monthly} 月额度', 'zh-TW': '{avail} 可用 / {monthly} 月額度', en: '{avail} left / {monthly} monthly' },
 
       // Token 统计与热力图控制
@@ -3519,11 +3519,11 @@
       // 模型查看提示 & 状态扩展 & 重启交互
       'panel.ctx.viewModelHint': { 'zh-CN': '仅查看模型配置；在此切换不会改变发送模型', 'zh-TW': '僅檢視模型設定；在此切換不會改變發送模型', en: 'Inspect model config only; does not change active chat model' },
       'status.badge.partialMatch': { 'zh-CN': '特征未识别（部分匹配）', 'zh-TW': '特徵未識別（部分匹配）', en: 'Signature mismatch (partial)' },
-      'client.restart.hostNotSupported': { 'zh-CN': '当前窗口为热注入或预览模式，不支持一键重启客户端，请手动完全退出后重新打开。', 'zh-TW': '目前視窗為熱注入或預覽模式，不支援一鍵重啟用戶端，請手動完全結束後重新開啟。', en: 'Current mode does not support one-click host restart. Fully quit and reopen 哈基米 manually.' },
+      'client.restart.hostNotSupported': { 'zh-CN': '当前窗口为热注入或预览模式，不支持一键重启客户端，请手动完全退出后重新打开。', 'zh-TW': '目前視窗為熱注入或預覽模式，不支援一鍵重啟用戶端，請手動完全結束後重新開啟。', en: 'Current mode does not support one-click host restart. Fully quit and reopen Hajimi manually.' },
       'client.restart.triggering': { 'zh-CN': '正在通知客户端退出并重启…', 'zh-TW': '正在通知用戶端結束並重新啟動…', en: 'Requesting restart…' },
-      'client.restart.triggered': { 'zh-CN': '已触发客户端重启；若未自动拉起，请手动重新打开 哈基米.app。', 'zh-TW': '已觸發用戶端重啟；若未自動拉起，請手動重新開啟 哈基米.app。', en: 'Restart requested. Reopen 哈基米.app manually if it does not relaunch automatically.' },
+      'client.restart.triggered': { 'zh-CN': '已触发客户端重启；若未自动拉起，请手动重新打开 哈基米.app。', 'zh-TW': '已觸發用戶端重啟；若未自動拉起，請手動重新開啟 哈基米.app。', en: 'Restart requested. Reopen Hajimi manually if it does not relaunch automatically.' },
       'client.restart.failed': { 'zh-CN': '无法自动重启：{err}，请手动完全退出后重新打开客户端。', 'zh-TW': '無法自動重啟：{err}，請手動完全結束後重新開啟用戶端。', en: 'Auto-restart failed: {err}. Please quit and reopen manually.' },
-      'client.restart.manualNote': { 'zh-CN': '请手动完全退出 哈基米.app（Cmd+Q）并重新打开，然后刷新状态确认是否生效。', 'zh-TW': '請手動完全結束 哈基米.app（Cmd+Q）並重新開啟，然後重新整理狀態確認是否生效。', en: 'Quit 哈基米.app completely (Cmd+Q) and reopen it, then refresh status to verify.' },
+      'client.restart.manualNote': { 'zh-CN': '请手动完全退出 哈基米.app（Cmd+Q）并重新打开，然后刷新状态确认是否生效。', 'zh-TW': '請手動完全結束 哈基米.app（Cmd+Q）並重新開啟，然後重新整理狀態確認是否生效。', en: 'Quit Hajimi completely (Cmd+Q) and reopen it, then refresh status to verify.' },
       'msg.saveFail': { 'zh-CN': '保存失败', 'zh-TW': '儲存失敗', en: 'Save failed' },
       'msg.noHostBridge': { 'zh-CN': '未连接到宿主设置桥接', 'zh-TW': '未連線到宿主設定橋接', en: 'Host settings bridge is not connected' },
       'msg.noModelsDetected': { 'zh-CN': '尚未检测到可选模型，请先开启对话或等待列表读取。', 'zh-TW': '尚未偵測到可選模型，請先開啟對話或等待清單讀取。', en: 'No models detected yet. Start a chat or wait for the model list to load.' },
@@ -3532,7 +3532,7 @@
 
       // 推荐配置设置
       'enhance.preset.title': { 'zh-CN': '✨ 推荐配置（按需主动应用）', 'zh-TW': '✨ 推薦設定（依需求主動套用）', en: '✨ Recommended Setup (Opt-In)' },
-      'enhance.preset.desc': { 'zh-CN': '下方列出推荐增强组合；勾选并确认后写入 哈基米.app，且始终保留账号地区免切锁补丁。', 'zh-TW': '下方列出推薦增強組合；勾選並確認後寫入 哈基米.app，且始終保留帳號地區免切鎖修補。', en: 'Select desired features below and confirm before writing to 哈基米.app. Region unlock patch is always preserved.' },
+      'enhance.preset.desc': { 'zh-CN': '下方列出推荐增强组合；勾选并确认后写入 哈基米.app，且始终保留账号地区免切锁补丁。', 'zh-TW': '下方列出推薦增強組合；勾選並確認後寫入 哈基米.app，且始終保留帳號地區免切鎖修補。', en: 'Select desired features below and confirm before writing to Hajimi. Region unlock patch is always preserved.' },
       'enhance.preset.itemLang': { 'zh-CN': '客户端界面简体中文', 'zh-TW': '用戶端介面簡體中文', en: 'Client Simplified Chinese UI' },
       'enhance.preset.itemLangSub': { 'zh-CN': '切换桌面端宿主本身为简体中文（可随时切回官方英文）', 'zh-TW': '切換桌面端宿主本身為簡體中文（可隨時切回官方英文）', en: 'Switches host UI to zh-CN (reversible to English)' },
       'enhance.preset.itemCtx': { 'zh-CN': '上下文跟随模型 (推荐上限释放)', 'zh-TW': '上下文跟隨模型 (推薦上限釋放)', en: 'Follow Model Context Limit' },
@@ -3555,7 +3555,7 @@
       'enhance.result.presetDone': { 'zh-CN': '✔ 所选推荐配置已写入（{summary}）。请重启语言服务或客户端让全部变更加载生效。', 'zh-TW': '✔ 所選推薦設定已寫入（{summary}）。請重啟語言服務或用戶端讓全部變更載入生效。', en: '✔ Selected preset applied ({summary}). Restart language server or client to load changes.' },
       'enhance.result.restoredDone': { 'zh-CN': '✔ 已恢复为功能默认状态（官方英文界面与默认上下文，已保留地区解锁）。请重启客户端完整生效。', 'zh-TW': '✔ 已恢復為功能預設狀態（官方英文介面與預設上下文，已保留地區解鎖）。請重啟用戶端完整生效。', en: '✔ Restored defaults (English host UI, native context; region unlock preserved). Restart client to take effect.' },
       'enhance.result.partialFail': { 'zh-CN': '⚠ 部分完成，未全部成功。已成功：{done}；失败：{failed}。请处理异常项后重试。', 'zh-TW': '⚠ 部分完成，未全部成功。已成功：{done}；失敗：{failed}。請處理異常項後重試。', en: '⚠ Partial completion. Succeeded: {done}; Failed: {failed}. Please retry failed items.' },
-      'enhance.result.lsRestarted': { 'zh-CN': '✔ 已通知语言服务重载（终止 {killed} 个旧进程），哈基米 将自动拉起新版后端。', 'zh-TW': '✔ 已通知語言服務重載（終止 {killed} 個舊行程），哈基米 將自動拉起新版後端。', en: '✔ Language server signaled to reload ({killed} process(es) cycled); 哈基米 will respawn it.' },
+      'enhance.result.lsRestarted': { 'zh-CN': '✔ 已通知语言服务重载（终止 {killed} 个旧进程），哈基米 将自动拉起新版后端。', 'zh-TW': '✔ 已通知語言服務重載（終止 {killed} 個舊行程），哈基米 將自動拉起新版後端。', en: '✔ Language server signaled to reload ({killed} process(es) cycled); Hajimi will respawn it.' },
       'enhance.result.lsRestartFail': { 'zh-CN': '重启语言服务失败：{err}', 'zh-TW': '重啟語言服務失敗：{err}', en: 'Failed to restart language server: {err}' },
       'enhance.result.noBridge': { 'zh-CN': '当前预览模式未连接到语言服务增强桥接。', 'zh-TW': '目前預覽模式未連線到語言服務增強橋接。', en: 'Enhance bridge unavailable in this mode.' },
       'enhance.result.fail': { 'zh-CN': '操作失败：{err}', 'zh-TW': '操作失敗：{err}', en: 'Action failed: {err}' },
@@ -3610,8 +3610,8 @@
       'upgrade.topbarLabel': { 'zh-CN': '重启更新', 'zh-TW': '重啟更新', en: 'Restart Upgrade' },
       'upgrade.topbarTipTitle': { 'zh-CN': '新版本已校验就绪', 'zh-TW': '新版本已校驗就緒', en: 'Verified Upgrade Ready' },
       'upgrade.topbarTipFallback': { 'zh-CN': '后台沙盒补丁与签名校验已通过，点击重启即可原子替换生效', 'zh-TW': '後台沙盒修補與簽章校驗已通過，點擊重啟即可原子替換生效', en: 'Sandbox patch & codesign verified. Click to restart and apply.' },
-      'upgrade.card.title': { 'zh-CN': '🚀 自动更新（反重力 & 哈基米）', 'zh-TW': '🚀 自動更新（反重力 & 哈基米）', en: '🚀 Auto Upgrade (Antigravity & Hakimi)' },
-      'upgrade.card.desc': { 'zh-CN': '后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。', 'zh-TW': '後台靜默偵測官方 Antigravity 與哈基米 main 更新並在獨立沙盒完成修補與驗簽，僅全部通過後提示重啟替換；試建構失敗時安全保留目前版本。', en: 'Silently checks official Antigravity & Hakimi main updates in an isolated sandbox and only prompts when patching & signing succeed. Current app stays untouched on failure.' },
+      'upgrade.card.title': { 'zh-CN': '🚀 自动更新（反重力 & 哈基米）', 'zh-TW': '🚀 自動更新（反重力 & 哈基米）', en: '🚀 Auto Upgrade (Antigravity & Hajimi)' },
+      'upgrade.card.desc': { 'zh-CN': '后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。', 'zh-TW': '後台靜默偵測官方 Antigravity 與哈基米 main 更新並在獨立沙盒完成修補與驗簽，僅全部通過後提示重啟替換；試建構失敗時安全保留目前版本。', en: 'Silently checks official Antigravity & Hajimi main updates in an isolated sandbox and only prompts when patching & signing succeed. Current app stays untouched on failure.' },
       'upgrade.badge.idle': { 'zh-CN': '已是最新', 'zh-TW': '已是最新', en: 'Up to Date' },
       'upgrade.badge.checking': { 'zh-CN': '检查中…', 'zh-TW': '檢查中…', en: 'Checking…' },
       'upgrade.badge.staging': { 'zh-CN': '后台试构建…', 'zh-TW': '後台試建構…', en: 'Staging…' },
@@ -3625,26 +3625,26 @@
       'upgrade.btn.syncBusy': { 'zh-CN': '正在后台检测与试构建…', 'zh-TW': '正在後台偵測與試建構…', en: 'Checking & Staging…' },
       'upgrade.btn.forceMain': { 'zh-CN': '强制同步远程 main', 'zh-TW': '強制同步遠端 main', en: 'Sync Remote main' },
       'upgrade.btn.copyDiag': { 'zh-CN': '复制诊断', 'zh-TW': '複製診斷', en: 'Copy Diagnostics' },
-      'upgrade.meta.installed': { 'zh-CN': '当前版本：Antigravity v{ag} · 哈基米 {commit}', 'zh-TW': '目前版本：Antigravity v{ag} · 哈基米 {commit}', en: 'Installed: Antigravity v{ag} · Hakimi {commit}' },
+      'upgrade.meta.installed': { 'zh-CN': '当前版本：Antigravity v{ag} · 哈基米 {commit}', 'zh-TW': '目前版本：Antigravity v{ag} · 哈基米 {commit}', en: 'Installed: Antigravity v{ag} · Hajimi {commit}' },
       'upgrade.meta.cache': { 'zh-CN': '单槽底包缓存：v{ver}', 'zh-TW': '單槽底包快取：v{ver}', en: 'Clean base cache: v{ver}' },
       'upgrade.meta.checked': { 'zh-CN': '上次检查：{time}', 'zh-TW': '上次檢查：{time}', en: 'Last checked: {time}' },
       'upgrade.meta.localDevNote': { 'zh-CN': '当前包包含本地未推送或超前提交，已自动保护不降级回旧 main。', 'zh-TW': '目前套件包含本機未推送或超前提交，已自動保護不降級回舊 main。', en: 'Local unpushed/ahead commit detected; auto-protected from downgrading to main.' },
-      'upgrade.readySummary.both': { 'zh-CN': 'Antigravity v{agFrom} → v{agTo} · 哈基米 {cFrom} → {cTo}', 'zh-TW': 'Antigravity v{agFrom} → v{agTo} · 哈基米 {cFrom} → {cTo}', en: 'Antigravity v{agFrom} → v{agTo} · Hakimi {cFrom} → {cTo}' },
+      'upgrade.readySummary.both': { 'zh-CN': 'Antigravity v{agFrom} → v{agTo} · 哈基米 {cFrom} → {cTo}', 'zh-TW': 'Antigravity v{agFrom} → v{agTo} · 哈基米 {cFrom} → {cTo}', en: 'Antigravity v{agFrom} → v{agTo} · Hajimi {cFrom} → {cTo}' },
       'upgrade.readySummary.agOnly': { 'zh-CN': 'Antigravity v{agFrom} → v{agTo}（补丁与验签已通过）', 'zh-TW': 'Antigravity v{agFrom} → v{agTo}（修補與驗簽已通過）', en: 'Antigravity v{agFrom} → v{agTo} (patched & signed)' },
-      'upgrade.readySummary.hakimiOnly': { 'zh-CN': '哈基米 {cFrom} → {cTo}（基于 Antigravity v{agTo}）', 'zh-TW': '哈基米 {cFrom} → {cTo}（基於 Antigravity v{agTo}）', en: 'Hakimi {cFrom} → {cTo} (on Antigravity v{agTo})' },
+      'upgrade.readySummary.hajimiOnly': { 'zh-CN': '哈基米 {cFrom} → {cTo}（基于 Antigravity v{agTo}）', 'zh-TW': '哈基米 {cFrom} → {cTo}（基於 Antigravity v{agTo}）', en: 'Hajimi {cFrom} → {cTo} (on Antigravity v{agTo})' },
       'upgrade.diag.title': { 'zh-CN': '⚠️ 官方 Antigravity v{ver} 后台试构建未通过（已安全留在当前版本）', 'zh-TW': '⚠️ 官方 Antigravity v{ver} 後台試建構未通過（已安全留在目前版本）', en: '⚠️ Official Antigravity v{ver} failed sandbox staging (current app untouched)' },
-      'upgrade.diag.body': { 'zh-CN': '失败阶段：{stage}\n原因：{err}\n测试提交：{commit} · 哈基米 main 有新提交后会自动重试。', 'zh-TW': '失敗階段：{stage}\n原因：{err}\n測試提交：{commit} · 哈基米 main 有新提交後會自動重試。', en: 'Stage: {stage}\nError: {err}\nTested commit: {commit} · Auto-retries when Hakimi main updates.' },
+      'upgrade.diag.body': { 'zh-CN': '失败阶段：{stage}\n原因：{err}\n测试提交：{commit} · 哈基米 main 有新提交后会自动重试。', 'zh-TW': '失敗階段：{stage}\n原因：{err}\n測試提交：{commit} · 哈基米 main 有新提交後會自動重試。', en: 'Stage: {stage}\nError: {err}\nTested commit: {commit} · Auto-retries when Hajimi main updates.' },
       'upgrade.diag.copied': { 'zh-CN': '✔ 已复制更新诊断信息到剪贴板', 'zh-TW': '✔ 已複製更新診斷資訊到剪貼簿', en: '✔ Diagnostics copied to clipboard' },
       'upgrade.modal.title': { 'zh-CN': '重启并应用更新', 'zh-TW': '重啟並套用更新', en: 'Restart & Apply Upgrade' },
-      'upgrade.modal.body': { 'zh-CN': '即将应用已通过验签的新版本：\n{summary}\n\n确认后将优雅退出当前 哈基米.app，由独立接力进程原子替换并重新打开（约 2 秒，不会中断或修改官方 Antigravity.app）。', 'zh-TW': '即將套用已通過驗簽的新版本：\n{summary}\n\n確認後將優雅結束目前 哈基米.app，由獨立接力行程原子替換並重新開啟（約 2 秒，不會修改官方 Antigravity.app）。', en: 'Ready to install verified upgrade:\n{summary}\n\nConfirm to cleanly quit 哈基米.app, atomically swap via the detached helper, and relaunch (~2s; official Antigravity.app is never touched).' },
+      'upgrade.modal.body': { 'zh-CN': '即将应用已通过验签的新版本：\n{summary}\n\n确认后将优雅退出当前 哈基米.app，由独立接力进程原子替换并重新打开（约 2 秒，不会中断或修改官方 Antigravity.app）。', 'zh-TW': '即將套用已通過驗簽的新版本：\n{summary}\n\n確認後將優雅結束目前 哈基米.app，由獨立接力行程原子替換並重新開啟（約 2 秒，不會修改官方 Antigravity.app）。', en: 'Ready to install verified upgrade:\n{summary}\n\nConfirm to cleanly quit Hajimi, atomically swap via the detached helper, and relaunch (~2s; official Antigravity.app is never touched).' },
       'upgrade.modal.starting': { 'zh-CN': '正在启动冷切更新接力进程并退出当前客户端…', 'zh-TW': '正在啟動冷切更新接力行程並結束目前用戶端…', en: 'Launching detached swap helper and quitting…' },
       'upgrade.modal.failed': { 'zh-CN': '启动更新失败：{err}', 'zh-TW': '啟動更新失敗：{err}', en: 'Upgrade failed to start: {err}' },
       'upgrade.sync.upToDate': { 'zh-CN': '当前已是最新版本。', 'zh-TW': '目前已是最新版本。', en: 'Already up to date.' },
       'upgrade.sync.readyNow': { 'zh-CN': '✔ 后台试构建与验签已通过，可立即重启应用更新！', 'zh-TW': '✔ 後台試建構與驗簽已通過，可立即重啟套用更新！', en: '✔ Verified in sandbox — ready to restart and upgrade!' },
 
       // 哈基米应用内换图标
-      'icon.card.title': { 'zh-CN': '🖼️ 应用图标（哈基米）', 'zh-TW': '🖼️ 應用圖示（哈基米）', en: '🖼️ App Icon (Hakimi)' },
-      'icon.card.desc': { 'zh-CN': '选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。', 'zh-TW': '選擇或拖入本機圖片（PNG / JPG / WebP / HEIC / ICNS）即時預覽並替換 哈基米.app 圖示；在沙盒完成簽章校驗後再原子冷替換重啟，後續自動升級會自動沿用。', en: 'Pick or drop a local image (PNG / JPG / WebP / HEIC / ICNS) to preview and replace the 哈基米.app icon. Verified in an isolated sandbox before atomic cold-swap restart, and auto-preserved on future upgrades.' },
+      'icon.card.title': { 'zh-CN': '🖼️ 应用图标（哈基米）', 'zh-TW': '🖼️ 應用圖示（哈基米）', en: '🖼️ App Icon (Hajimi)' },
+      'icon.card.desc': { 'zh-CN': '选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。', 'zh-TW': '選擇或拖入本機圖片（PNG / JPG / WebP / HEIC / ICNS）即時預覽並替換 哈基米.app 圖示；在沙盒完成簽章校驗後再原子冷替換重啟，後續自動升級會自動沿用。', en: 'Pick or drop a local image (PNG / JPG / WebP / HEIC / ICNS) to preview and replace the Hajimi icon. Verified in an isolated sandbox before atomic cold-swap restart, and auto-preserved on future upgrades.' },
       'icon.dropzoneAria': { 'zh-CN': '应用图标预览与拖放区', 'zh-TW': '應用圖示預覽與拖放區', en: 'App icon preview and dropzone' },
       'icon.tilePickTitle': { 'zh-CN': '点击选择图片或拖入图片文件', 'zh-TW': '點擊選擇圖片或拖入圖片檔案', en: 'Click to pick an image or drop one here' },
       'icon.cap.current': { 'zh-CN': '当前', 'zh-TW': '目前', en: 'Current' },
@@ -3669,9 +3669,9 @@
       'icon.meta.previewIcns': { 'zh-CN': '{name} · macOS .icns\n将原样应用 .icns 图标并提取 512×512 Dock 图标', 'zh-TW': '{name} · macOS .icns\n將原樣套用 .icns 圖示並擷取 512×512 Dock 圖示', en: '{name} · macOS .icns\nWill apply .icns directly and extract 512×512 Dock PNG' },
       'icon.dropUnsupported': { 'zh-CN': '无法读取拖入文件的本地路径，请点击「选择图片…」按钮选取。', 'zh-TW': '無法讀取拖入檔案的本機路徑，請點擊「選擇圖片…」按鈕選取。', en: 'Could not read dropped file path. Please use "Choose Image…".' },
       'icon.modal.applyTitle': { 'zh-CN': '替换应用图标并重启', 'zh-TW': '替換應用圖示並重啟', en: 'Apply Custom Icon & Restart' },
-      'icon.modal.applyBody': { 'zh-CN': '即将把 哈基米.app 图标替换为：{name}\n\n确认后会先在隔离沙盒中更新图标、重算 ASAR 完整性摘要并严格校验 codesign；全部通过后再优雅退出、原子替换并重启（约 2 秒，绝不修改官方 Antigravity.app）。', 'zh-TW': '即將把 哈基米.app 圖示替換為：{name}\n\n確認後會先在隔離沙盒中更新圖示、重算 ASAR 完整性摘要並嚴格校驗 codesign；全部通過後再優雅結束、原子替換並重啟（約 2 秒，絕不修改官方 Antigravity.app）。', en: 'Replace 哈基米.app icon with: {name}\n\nThe bundle will be cloned in an isolated sandbox, updated, re-signed, and strictly verified before cleanly quitting and atomically swapping (~2s; official Antigravity.app is never touched).' },
+      'icon.modal.applyBody': { 'zh-CN': '即将把 哈基米.app 图标替换为：{name}\n\n确认后会先在隔离沙盒中更新图标、重算 ASAR 完整性摘要并严格校验 codesign；全部通过后再优雅退出、原子替换并重启（约 2 秒，绝不修改官方 Antigravity.app）。', 'zh-TW': '即將把 哈基米.app 圖示替換為：{name}\n\n確認後會先在隔離沙盒中更新圖示、重算 ASAR 完整性摘要並嚴格校驗 codesign；全部通過後再優雅結束、原子替換並重啟（約 2 秒，絕不修改官方 Antigravity.app）。', en: 'Replace the Hajimi icon with: {name}\n\nThe bundle will be cloned in an isolated sandbox, updated, re-signed, and strictly verified before cleanly quitting and atomically swapping (~2s; official Antigravity.app is never touched).' },
       'icon.modal.restoreTitle': { 'zh-CN': '恢复默认图标并重启', 'zh-TW': '恢復預設圖示並重啟', en: 'Restore Default Icon & Restart' },
-      'icon.modal.restoreBody': { 'zh-CN': '即将将 哈基米.app 恢复为 Antigravity 官方默认图标。\n\n确认后会先在隔离沙盒中还原图标资源并严格校验 codesign；全部通过后再优雅退出、原子替换并重启（约 2 秒，仅只读提取，不修改官方 Antigravity.app）。', 'zh-TW': '即將將 哈基米.app 恢復為 Antigravity 官方預設圖示。\n\n確認後會先在隔離沙盒中還原圖示資源並嚴格校驗 codesign；全部通過後再優雅結束、原子替換並重啟（約 2 秒，僅唯讀擷取，不修改官方 Antigravity.app）。', en: 'Restore 哈基米.app back to the official Antigravity default icon.\n\nIcon resources will be restored in an isolated sandbox and strictly verified before cleanly quitting and atomically swapping (~2s; official Antigravity.app is read-only).' },
+      'icon.modal.restoreBody': { 'zh-CN': '即将将 哈基米.app 恢复为 Antigravity 官方默认图标。\n\n确认后会先在隔离沙盒中还原图标资源并严格校验 codesign；全部通过后再优雅退出、原子替换并重启（约 2 秒，仅只读提取，不修改官方 Antigravity.app）。', 'zh-TW': '即將將 哈基米.app 恢復為 Antigravity 官方預設圖示。\n\n確認後會先在隔離沙盒中還原圖示資源並嚴格校驗 codesign；全部通過後再優雅結束、原子替換並重啟（約 2 秒，僅唯讀擷取，不修改官方 Antigravity.app）。', en: 'Restore the official Antigravity icon for Hajimi.\n\nIcon resources will be restored in an isolated sandbox and strictly verified before cleanly quitting and atomically swapping (~2s; official Antigravity.app is read-only).' },
       'icon.modal.staging': { 'zh-CN': '正在沙盒中生成图标并严格校验签名（当前应用不受影响）…', 'zh-TW': '正在沙盒中產生圖示並嚴格校驗簽章（目前應用不受影響）…', en: 'Staging icon & verifying codesign in sandbox…' },
       'icon.modal.swapping': { 'zh-CN': '✔ 校验通过，正在启动冷替换接力进程并重启 哈基米.app…', 'zh-TW': '✔ 校驗通過，正在啟動冷替換接力行程並重啟 哈基米.app…', en: '✔ Verified — launching detached cold-swap and restarting…' },
       'icon.modal.failed': { 'zh-CN': '图标替换未执行（当前版本未受影响）：{err}', 'zh-TW': '圖示替換未執行（目前版本未受影響）：{err}', en: 'Icon swap aborted (current app untouched): {err}' },
@@ -5271,8 +5271,8 @@
     } else if (kind === 'upgrade') {
       tip.setAttribute('data-tone', 'success');
       titleEl.textContent = t('upgrade.topbarTipTitle');
-      descEl.textContent = typeof formatHakimiUpgradeSummary === 'function'
-        ? formatHakimiUpgradeSummary(currentHakimiUpgradeState)
+      descEl.textContent = typeof formatHajimiUpgradeSummary === 'function'
+        ? formatHajimiUpgradeSummary(currentHajimiUpgradeState)
         : t('upgrade.topbarTipFallback');
       descEl.hidden = false;
     } else if (kind === 'cache') {
@@ -5537,8 +5537,8 @@
         renderSshRemoteContextBanners();
         void refreshModulesDisplay();
         void refreshCliUnlockDisplay();
-        if (typeof refreshHakimiUpgradeStatus === 'function') void refreshHakimiUpgradeStatus();
-        if (typeof refreshHakimiIconStatus === 'function') void refreshHakimiIconStatus();
+        if (typeof refreshHajimiUpgradeStatus === 'function') void refreshHajimiUpgradeStatus();
+        if (typeof refreshHajimiIconStatus === 'function') void refreshHajimiIconStatus();
         if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
       }
     } else {
@@ -10048,7 +10048,7 @@
   // 挂载在 [data-testid="cascade-system-message-toolbar"] 紧邻「复制」按钮之后；
   // 单击当前工作区派生，Shift+点击新建 Git Worktree，右键弹出双项菜单。
   // =========================================================================
-  const MSG_FORK_BTN_ATTR = 'data-hakimi-msg-fork';
+  const MSG_FORK_BTN_ATTR = 'data-hajimi-msg-fork';
   const MSG_FORK_STYLE_ID = 'ag-message-fork-style';
   const MSG_FORK_TIP_ID = 'ag-message-fork-tooltip';
   const MSG_FORK_MENU_ID = 'ag-message-fork-menu';
@@ -10497,9 +10497,9 @@
   // 单击立即直接执行（无二次确认），Shift+点击 / 右键菜单可在独立终端窗口运行。
   // Remote SSH 窗口自动隐藏，防止把远端 Linux 命令误跑在本机 Mac 上。
   // =========================================================================
-  const CODE_RUN_BTN_ATTR = 'data-hakimi-code-run';
-  const CODE_RUN_OUT_ATTR = 'data-hakimi-code-output';
-  const CODE_RUN_WRAP_ATTR = 'data-hakimi-code-wrap';
+  const CODE_RUN_BTN_ATTR = 'data-hajimi-code-run';
+  const CODE_RUN_OUT_ATTR = 'data-hajimi-code-output';
+  const CODE_RUN_WRAP_ATTR = 'data-hajimi-code-wrap';
   const CODE_RUN_STYLE_ID = 'ag-code-block-runner-style';
   const CODE_RUN_MENU_ID = 'ag-code-block-runner-menu';
   const CODE_RUN_SHELL_LANGS = new Set([
@@ -11576,66 +11576,66 @@
       const styleEl = document.createElement('style');
       styleEl.id = MODEL_VIS_STYLE_ID;
       styleEl.textContent =
-        '[data-testid="model-selector-header"][data-hakimi-vis-header="true"]{' +
+        '[data-testid="model-selector-header"][data-hajimi-vis-header="true"]{' +
         'display:flex!important;align-items:center!important;gap:6px!important;' +
         '}' +
-        '[data-hakimi-vis-el="badge"]{' +
+        '[data-hajimi-vis-el="badge"]{' +
         'display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;' +
         'font-size:11px;line-height:1.3;font-weight:500;letter-spacing:0;' +
         'background:color-mix(in srgb,currentColor 12%,transparent);' +
         'color:var(--muted-foreground,inherit);white-space:nowrap;user-select:none;' +
         '}' +
-        '[data-hakimi-vis-el="badge"][hidden]{display:none!important}' +
-        '[data-hakimi-vis-el="actions"]{' +
+        '[data-hajimi-vis-el="badge"][hidden]{display:none!important}' +
+        '[data-hajimi-vis-el="actions"]{' +
         'margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"],[data-hakimi-vis-el="show-all"]{' +
+        '[data-hajimi-vis-el="hidden-count"],[data-hajimi-vis-el="show-all"]{' +
         'border:0;margin:0;padding:1px 5px;border-radius:5px;background:transparent;' +
         'color:var(--muted-foreground,inherit);font:inherit;font-size:11.5px;font-weight:500;' +
         'line-height:1.3;cursor:pointer;white-space:nowrap;opacity:0.78;' +
         'transition:opacity .14s ease,background-color .14s ease,color .14s ease;' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"]:hover,[data-hakimi-vis-el="show-all"]:hover{' +
+        '[data-hajimi-vis-el="hidden-count"]:hover,[data-hajimi-vis-el="show-all"]:hover{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.16));' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"][hidden],[data-hakimi-vis-el="show-all"][hidden]{display:none!important}' +
-        '[data-hakimi-vis-el="gear"]{' +
+        '[data-hajimi-vis-el="hidden-count"][hidden],[data-hajimi-vis-el="show-all"][hidden]{display:none!important}' +
+        '[data-hajimi-vis-el="gear"]{' +
         'display:inline-flex;align-items:center;justify-content:center;' +
         'width:22px;height:22px;padding:0;margin:0;border:0;border-radius:6px;' +
         'background:transparent;color:var(--muted-foreground,inherit);cursor:pointer;flex-shrink:0;' +
         'opacity:0.72;transition:opacity .14s ease,background-color .14s ease,color .14s ease;' +
         '}' +
-        '[data-hakimi-vis-el="gear"]:hover{' +
+        '[data-hajimi-vis-el="gear"]:hover{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.16));' +
         '}' +
-        '[data-hakimi-vis-el="gear"][data-active="true"]{' +
+        '[data-hajimi-vis-el="gear"][data-active="true"]{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.22));' +
         '}' +
-        '[data-hakimi-model-hidden="true"],[data-hakimi-group-hidden="true"],[data-hakimi-sep-hidden="true"]{' +
+        '[data-hajimi-model-hidden="true"],[data-hajimi-group-hidden="true"],[data-hajimi-sep-hidden="true"]{' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"]{' +
         'cursor:pointer!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"]:hover{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"]:hover{' +
         'background:color-mix(in srgb,var(--secondary,rgba(128,128,128,0.16)) 75%,transparent);' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-model-active="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-model-active="true"]{' +
         'cursor:default!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-model-active="true"]:hover{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-model-active="true"]:hover{' +
         'background:transparent;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"] > [data-hakimi-native-trailing="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"] > [data-hajimi-native-trailing="true"]{' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-custom-wrap="true"] > button:not([data-hakimi-model-row="true"]){' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-custom-wrap="true"] > button:not([data-hajimi-model-row="true"]){' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-row-dimmed="true"] > :not([data-hakimi-model-ctrl="true"]){' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-row-dimmed="true"] > :not([data-hajimi-model-ctrl="true"]){' +
         'opacity:0.4!important;transition:opacity .15s ease;' +
         '}' +
-        '[data-hakimi-model-ctrl="true"]{' +
+        '[data-hajimi-model-ctrl="true"]{' +
         'margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;' +
         'flex-shrink:0;padding-left:8px;' +
         '}' +
@@ -11675,7 +11675,7 @@
 
   function isNativeTrailingChild(ch, idx) {
     if (!ch || ch.nodeType !== 1) return false;
-    if (ch.getAttribute?.('data-hakimi-model-ctrl') === 'true') return false;
+    if (ch.getAttribute?.('data-hajimi-model-ctrl') === 'true') return false;
     if (ch.hasAttribute?.('data-icon')) return false;
     if (ch.querySelector?.('[data-testid="model-selector-effort-group"], [data-testid="model-selector-orchestrator-model"]')) {
       return false;
@@ -11815,21 +11815,21 @@
 
   function ensureHeaderControls(header) {
     if (!header) return null;
-    header.setAttribute('data-hakimi-vis-header', 'true');
+    header.setAttribute('data-hajimi-vis-header', 'true');
 
-    let badge = header.querySelector?.('[data-hakimi-vis-el="badge"]') || null;
+    let badge = header.querySelector?.('[data-hajimi-vis-el="badge"]') || null;
     if (!badge) {
       badge = document.createElement('span');
-      badge.setAttribute('data-hakimi-vis-el', 'badge');
+      badge.setAttribute('data-hajimi-vis-el', 'badge');
       badge.setAttribute('translate', 'no');
       badge.hidden = true;
       header.appendChild(badge);
     }
 
-    let actions = header.querySelector?.('[data-hakimi-vis-el="actions"]') || null;
+    let actions = header.querySelector?.('[data-hajimi-vis-el="actions"]') || null;
     if (!actions) {
       actions = document.createElement('span');
-      actions.setAttribute('data-hakimi-vis-el', 'actions');
+      actions.setAttribute('data-hajimi-vis-el', 'actions');
       actions.setAttribute('translate', 'no');
       header.appendChild(actions);
     }
@@ -11846,11 +11846,11 @@
       e?.stopPropagation?.();
     };
 
-    let hiddenCountBtn = actions.querySelector?.('[data-hakimi-vis-el="hidden-count"]') || null;
+    let hiddenCountBtn = actions.querySelector?.('[data-hajimi-vis-el="hidden-count"]') || null;
     if (!hiddenCountBtn) {
       hiddenCountBtn = document.createElement('button');
       hiddenCountBtn.type = 'button';
-      hiddenCountBtn.setAttribute('data-hakimi-vis-el', 'hidden-count');
+      hiddenCountBtn.setAttribute('data-hajimi-vis-el', 'hidden-count');
       hiddenCountBtn.setAttribute('translate', 'no');
       hiddenCountBtn.hidden = true;
       hiddenCountBtn.addEventListener('pointerdown', stopPointerDown);
@@ -11862,11 +11862,11 @@
       actions.appendChild(hiddenCountBtn);
     }
 
-    let showAllBtn = actions.querySelector?.('[data-hakimi-vis-el="show-all"]') || null;
+    let showAllBtn = actions.querySelector?.('[data-hajimi-vis-el="show-all"]') || null;
     if (!showAllBtn) {
       showAllBtn = document.createElement('button');
       showAllBtn.type = 'button';
-      showAllBtn.setAttribute('data-hakimi-vis-el', 'show-all');
+      showAllBtn.setAttribute('data-hajimi-vis-el', 'show-all');
       showAllBtn.setAttribute('translate', 'no');
       showAllBtn.hidden = true;
       showAllBtn.addEventListener('pointerdown', stopPointerDown);
@@ -11878,11 +11878,11 @@
       actions.appendChild(showAllBtn);
     }
 
-    let gearBtn = actions.querySelector?.('[data-hakimi-vis-el="gear"]') || null;
+    let gearBtn = actions.querySelector?.('[data-hajimi-vis-el="gear"]') || null;
     if (!gearBtn) {
       gearBtn = document.createElement('button');
       gearBtn.type = 'button';
-      gearBtn.setAttribute('data-hakimi-vis-el', 'gear');
+      gearBtn.setAttribute('data-hajimi-vis-el', 'gear');
       gearBtn.setAttribute('translate', 'no');
       gearBtn.innerHTML = MODEL_VIS_GEAR_SVG;
       gearBtn.addEventListener('pointerdown', stopPointerDown);
@@ -11902,26 +11902,26 @@
   }
 
   function removeRowEditControl(row) {
-    const ctrl = row?.querySelector?.('[data-hakimi-model-ctrl="true"]');
+    const ctrl = row?.querySelector?.('[data-hajimi-model-ctrl="true"]');
     if (ctrl) ctrl.remove();
   }
 
   function syncRowEditControl(entry) {
     const { row, displayLabel, isActive, isHiddenPref } = entry;
-    let ctrl = row.querySelector?.('[data-hakimi-model-ctrl="true"]') || null;
+    let ctrl = row.querySelector?.('[data-hajimi-model-ctrl="true"]') || null;
     if (!ctrl) {
       ctrl = document.createElement('span');
-      ctrl.setAttribute('data-hakimi-model-ctrl', 'true');
+      ctrl.setAttribute('data-hajimi-model-ctrl', 'true');
       ctrl.setAttribute('translate', 'no');
       row.appendChild(ctrl);
     }
     if (isActive) {
-      let tag = ctrl.querySelector?.('[data-hakimi-vis-active="true"]') || null;
+      let tag = ctrl.querySelector?.('[data-hajimi-vis-active="true"]') || null;
       if (!tag) {
         ctrl.replaceChildren();
         tag = document.createElement('span');
         tag.className = 'ag-mv-active-tag';
-        tag.setAttribute('data-hakimi-vis-active', 'true');
+        tag.setAttribute('data-hajimi-vis-active', 'true');
         tag.setAttribute('translate', 'no');
         ctrl.appendChild(tag);
       }
@@ -11931,14 +11931,14 @@
     }
 
     const visible = !isHiddenPref;
-    let sw = ctrl.querySelector?.('[data-hakimi-vis-toggle="true"]') || null;
+    let sw = ctrl.querySelector?.('[data-hajimi-vis-toggle="true"]') || null;
     if (!sw) {
       ctrl.replaceChildren();
       sw = document.createElement('button');
       sw.type = 'button';
       sw.className = 'ag-mv-switch';
       sw.setAttribute('role', 'switch');
-      sw.setAttribute('data-hakimi-vis-toggle', 'true');
+      sw.setAttribute('data-hajimi-vis-toggle', 'true');
       sw.setAttribute('translate', 'no');
       const thumb = document.createElement('span');
       thumb.className = 'ag-mv-switch-thumb';
@@ -11961,30 +11961,30 @@
     if (!panel || boundModelVisibilityPanels.has(panel) || typeof panel.addEventListener !== 'function') return;
     boundModelVisibilityPanels.add(panel);
 
-    const isEdit = () => panel.getAttribute?.('data-hakimi-edit-mode') === 'true';
+    const isEdit = () => panel.getAttribute?.('data-hajimi-edit-mode') === 'true';
 
     const suppressHover = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.stopPropagation?.();
       }
     };
     const suppressPointerOnly = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.stopPropagation?.();
       }
     };
     const suppressMouseDown = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.preventDefault?.();
         e.stopPropagation?.();
       }
     };
     const handleEditClick = (e) => {
       if (!isEdit()) return;
-      const row = e.target?.closest?.('[data-hakimi-model-row="true"]');
+      const row = e.target?.closest?.('[data-hajimi-model-row="true"]');
       if (!row) return;
       e.preventDefault?.();
       e.stopPropagation?.();
@@ -11999,7 +11999,7 @@
         return;
       }
       if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
-        const row = e.target?.closest?.('[data-hakimi-model-row="true"]');
+        const row = e.target?.closest?.('[data-hajimi-model-row="true"]');
         if (row) {
           e.preventDefault?.();
           e.stopPropagation?.();
@@ -12024,11 +12024,11 @@
   function syncGroupAndSeparatorVisibility(panel, entries, editMode) {
     // 清理旧的分组/分隔线隐藏标记
     if (typeof panel.querySelectorAll === 'function') {
-      for (const el of panel.querySelectorAll('[data-hakimi-group-hidden="true"]')) {
-        el.removeAttribute('data-hakimi-group-hidden');
+      for (const el of panel.querySelectorAll('[data-hajimi-group-hidden="true"]')) {
+        el.removeAttribute('data-hajimi-group-hidden');
       }
-      for (const el of panel.querySelectorAll('[data-hakimi-sep-hidden="true"]')) {
-        el.removeAttribute('data-hakimi-sep-hidden');
+      for (const el of panel.querySelectorAll('[data-hajimi-sep-hidden="true"]')) {
+        el.removeAttribute('data-hajimi-sep-hidden');
       }
     }
     if (editMode) return;
@@ -12050,10 +12050,10 @@
     for (const [container, stats] of groupContainers.entries()) {
       if (stats.total > 0 && stats.hidden === stats.total) {
         const hasUnmanagedChild = Array.from(container.children || []).some(
-          ch => ch && ch.getAttribute?.('data-hakimi-model-hidden') !== 'true' && !ch.hidden
+          ch => ch && ch.getAttribute?.('data-hajimi-model-hidden') !== 'true' && !ch.hidden
         );
         if (!hasUnmanagedChild) {
-          container.setAttribute('data-hakimi-group-hidden', 'true');
+          container.setAttribute('data-hajimi-group-hidden', 'true');
         }
       }
     }
@@ -12064,9 +12064,9 @@
     const kids = Array.from(scrollBox.children || []);
     const isVisibleNode = (node) => {
       if (!node || node.hidden) return false;
-      if (node.getAttribute?.('data-hakimi-group-hidden') === 'true') return false;
-      if (node.getAttribute?.('data-hakimi-model-hidden') === 'true') return false;
-      if (node.getAttribute?.('data-hakimi-sep-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-group-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-model-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-sep-hidden') === 'true') return false;
       if (node.getAttribute?.('data-testid') === 'model-selector-header') return false;
       return true;
     };
@@ -12076,7 +12076,7 @@
       if (!isVisibleNode(node)) continue;
       if (node.getAttribute?.('role') === 'separator') {
         if (!seenVisibleContent || lastVisibleSep) {
-          node.setAttribute('data-hakimi-sep-hidden', 'true');
+          node.setAttribute('data-hajimi-sep-hidden', 'true');
         } else {
           lastVisibleSep = node;
         }
@@ -12086,7 +12086,7 @@
       }
     }
     if (lastVisibleSep) {
-      lastVisibleSep.setAttribute('data-hakimi-sep-hidden', 'true');
+      lastVisibleSep.setAttribute('data-hajimi-sep-hidden', 'true');
     }
   }
 
@@ -12108,8 +12108,8 @@
     bindPanelEditListeners(panel);
 
     const editMode = Boolean(modelVisibilityEditMode);
-    if (editMode) panel.setAttribute('data-hakimi-edit-mode', 'true');
-    else panel.removeAttribute('data-hakimi-edit-mode');
+    if (editMode) panel.setAttribute('data-hajimi-edit-mode', 'true');
+    else panel.removeAttribute('data-hajimi-edit-mode');
 
     let hiddenInPanel = 0;
     for (const entry of entries) {
@@ -12118,39 +12118,39 @@
       if (effectivelyHidden) hiddenInPanel++;
 
       modelVisibilityRowMeta.set(row, entry);
-      row.setAttribute('data-hakimi-model-row', 'true');
-      row.setAttribute('data-hakimi-model-key', canonicalKey);
-      if (isActive) row.setAttribute('data-hakimi-model-active', 'true');
-      else row.removeAttribute('data-hakimi-model-active');
+      row.setAttribute('data-hajimi-model-row', 'true');
+      row.setAttribute('data-hajimi-model-key', canonicalKey);
+      if (isActive) row.setAttribute('data-hajimi-model-active', 'true');
+      else row.removeAttribute('data-hajimi-model-active');
 
-      if (customWrap) customWrap.setAttribute('data-hakimi-custom-wrap', 'true');
+      if (customWrap) customWrap.setAttribute('data-hajimi-custom-wrap', 'true');
 
       if (editMode) {
-        hideTarget.removeAttribute('data-hakimi-model-hidden');
+        hideTarget.removeAttribute('data-hajimi-model-hidden');
         hideTarget.removeAttribute('aria-hidden');
-        if (effectivelyHidden) row.setAttribute('data-hakimi-row-dimmed', 'true');
-        else row.removeAttribute('data-hakimi-row-dimmed');
+        if (effectivelyHidden) row.setAttribute('data-hajimi-row-dimmed', 'true');
+        else row.removeAttribute('data-hajimi-row-dimmed');
 
         const children = Array.from(row.children || []);
         children.forEach((ch, idx) => {
           if (isNativeTrailingChild(ch, idx)) {
-            ch.setAttribute('data-hakimi-native-trailing', 'true');
+            ch.setAttribute('data-hajimi-native-trailing', 'true');
           } else {
-            ch.removeAttribute?.('data-hakimi-native-trailing');
+            ch.removeAttribute?.('data-hajimi-native-trailing');
           }
         });
         syncRowEditControl(entry);
       } else {
-        row.removeAttribute('data-hakimi-row-dimmed');
+        row.removeAttribute('data-hajimi-row-dimmed');
         removeRowEditControl(row);
         for (const ch of Array.from(row.children || [])) {
-          ch.removeAttribute?.('data-hakimi-native-trailing');
+          ch.removeAttribute?.('data-hajimi-native-trailing');
         }
         if (effectivelyHidden) {
-          hideTarget.setAttribute('data-hakimi-model-hidden', 'true');
+          hideTarget.setAttribute('data-hajimi-model-hidden', 'true');
           hideTarget.setAttribute('aria-hidden', 'true');
         } else {
-          hideTarget.removeAttribute('data-hakimi-model-hidden');
+          hideTarget.removeAttribute('data-hajimi-model-hidden');
           hideTarget.removeAttribute('aria-hidden');
         }
       }
@@ -12230,10 +12230,10 @@
       hiddenModels: getHiddenModelsList(),
       editMode: modelVisibilityEditMode,
       panelOpen: Boolean(panel),
-      badgeVisible: Boolean(header?.querySelector?.('[data-hakimi-vis-el="badge"]') && !header.querySelector('[data-hakimi-vis-el="badge"]').hidden),
-      showAllVisible: Boolean(header?.querySelector?.('[data-hakimi-vis-el="show-all"]') && !header.querySelector('[data-hakimi-vis-el="show-all"]').hidden),
-      hiddenCountText: header?.querySelector?.('[data-hakimi-vis-el="hidden-count"]')?.hidden === false
-        ? (header.querySelector('[data-hakimi-vis-el="hidden-count"]').textContent || '')
+      badgeVisible: Boolean(header?.querySelector?.('[data-hajimi-vis-el="badge"]') && !header.querySelector('[data-hajimi-vis-el="badge"]').hidden),
+      showAllVisible: Boolean(header?.querySelector?.('[data-hajimi-vis-el="show-all"]') && !header.querySelector('[data-hajimi-vis-el="show-all"]').hidden),
+      hiddenCountText: header?.querySelector?.('[data-hajimi-vis-el="hidden-count"]')?.hidden === false
+        ? (header.querySelector('[data-hajimi-vis-el="hidden-count"]').textContent || '')
         : ''
     };
   }
@@ -12241,8 +12241,8 @@
   function isOwnModelVisibilityNode(node) {
     if (!node || node.nodeType !== 1) return false;
     return Boolean(
-      node.hasAttribute?.('data-hakimi-vis-el') ||
-      node.getAttribute?.('data-hakimi-model-ctrl') === 'true' ||
+      node.hasAttribute?.('data-hajimi-vis-el') ||
+      node.getAttribute?.('data-hajimi-model-ctrl') === 'true' ||
       node.id === MODEL_VIS_STYLE_ID
     );
   }
@@ -12265,7 +12265,7 @@
       for (const m of mutations) {
         if (m.type !== 'childList') continue;
         const target = m.target;
-        if (target?.closest?.('[data-hakimi-vis-el], [data-hakimi-model-ctrl="true"]')) continue;
+        if (target?.closest?.('[data-hajimi-vis-el], [data-hajimi-model-ctrl="true"]')) continue;
         if (target?.closest?.('[data-testid="model-selector-panel"]')) {
           const allOwn = [...(m.addedNodes || []), ...(m.removedNodes || [])].every(isOwnModelVisibilityNode);
           if (!allOwn) {
@@ -12308,35 +12308,35 @@
     try {
       if (typeof document.querySelectorAll === 'function') {
         for (const panel of document.querySelectorAll('[data-testid="model-selector-panel"]')) {
-          panel.removeAttribute('data-hakimi-edit-mode');
+          panel.removeAttribute('data-hajimi-edit-mode');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-vis-el], [data-hakimi-model-ctrl="true"]')) {
+        for (const el of document.querySelectorAll('[data-hajimi-vis-el], [data-hajimi-model-ctrl="true"]')) {
           el.remove?.();
         }
-        for (const el of document.querySelectorAll('[data-hakimi-vis-header="true"]')) {
-          el.removeAttribute('data-hakimi-vis-header');
+        for (const el of document.querySelectorAll('[data-hajimi-vis-header="true"]')) {
+          el.removeAttribute('data-hajimi-vis-header');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-model-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-model-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-model-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-model-hidden');
           el.removeAttribute('aria-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-group-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-group-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-group-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-group-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-sep-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-sep-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-sep-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-sep-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-model-row="true"]')) {
-          el.removeAttribute('data-hakimi-model-row');
-          el.removeAttribute('data-hakimi-model-key');
-          el.removeAttribute('data-hakimi-model-active');
-          el.removeAttribute('data-hakimi-row-dimmed');
+        for (const el of document.querySelectorAll('[data-hajimi-model-row="true"]')) {
+          el.removeAttribute('data-hajimi-model-row');
+          el.removeAttribute('data-hajimi-model-key');
+          el.removeAttribute('data-hajimi-model-active');
+          el.removeAttribute('data-hajimi-row-dimmed');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-native-trailing="true"]')) {
-          el.removeAttribute('data-hakimi-native-trailing');
+        for (const el of document.querySelectorAll('[data-hajimi-native-trailing="true"]')) {
+          el.removeAttribute('data-hajimi-native-trailing');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-custom-wrap="true"]')) {
-          el.removeAttribute('data-hakimi-custom-wrap');
+        for (const el of document.querySelectorAll('[data-hajimi-custom-wrap="true"]')) {
+          el.removeAttribute('data-hajimi-custom-wrap');
         }
       }
     } catch {}
@@ -12831,8 +12831,8 @@
       renderSshRemoteContextBanners();
       void refreshModulesDisplay();
       void refreshCliUnlockDisplay();
-      if (typeof refreshHakimiUpgradeStatus === 'function') void refreshHakimiUpgradeStatus();
-      if (typeof refreshHakimiIconStatus === 'function') void refreshHakimiIconStatus();
+      if (typeof refreshHajimiUpgradeStatus === 'function') void refreshHajimiUpgradeStatus();
+      if (typeof refreshHajimiIconStatus === 'function') void refreshHajimiIconStatus();
       if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
     }
     positionFloatingPanels();
@@ -13406,8 +13406,8 @@
     try { render(); } catch {}
     try { renderSpeedComparisonTab(); } catch {}
     try { renderCliUnlockState(currentCliUnlockStatus); } catch {}
-    try { renderHakimiUpgradeState(currentHakimiUpgradeState); } catch {}
-    try { renderHakimiIconState(currentHakimiIconState); } catch {}
+    try { renderHajimiUpgradeState(currentHajimiUpgradeState); } catch {}
+    try { renderHajimiIconState(currentHajimiIconState); } catch {}
     try { if (typeof syncMessageForkButtons === 'function') syncMessageForkButtons(); } catch {}
     try { if (typeof syncCodeBlockRunButtons === 'function') syncCodeBlockRunButtons(); } catch {}
     try { if (typeof syncModelVisibilityPanels === 'function') syncModelVisibilityPanels(); } catch {}
@@ -13422,8 +13422,8 @@
       }
       if (isContextSettingsView) {
         void refreshCliUnlockDisplay();
-        void refreshHakimiUpgradeStatus();
-        void refreshHakimiIconStatus();
+        void refreshHajimiUpgradeStatus();
+        void refreshHajimiIconStatus();
         if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
       }
     } catch {}
@@ -13525,10 +13525,10 @@
     const banner = el('version-sync-banner');
     const textEl = el('version-sync-text');
     if (!banner || !textEl) return;
-    if (vs && vs.outdated && !vs.hakimiAhead && vs.officialVersion && vs.hakimiVersion) {
+    if (vs && vs.outdated && !vs.hajimiAhead && vs.officialVersion && vs.hajimiVersion) {
       textEl.textContent = t('versionSync.mismatch', {
         officialVer: vs.officialVersion,
-        hakimiVer: vs.hakimiVersion
+        hajimiVer: vs.hajimiVersion
       });
       banner.hidden = false;
     } else {
@@ -13812,62 +13812,62 @@
   // 模块 2.5: 哈基米双源自更新（官方反重力 + GitHub main）
   // -------------------------------------------------------------
   const btnTopbarUpgrade = el('btn-topbar-upgrade');
-  const hakimiUpgradeCard = el('hakimi-upgrade-card');
-  const hakimiUpgradeBadge = el('hakimi-upgrade-badge');
-  const hakimiUpgradeMeta = el('hakimi-upgrade-meta');
-  const hakimiUpgradeDiag = el('hakimi-upgrade-diag');
-  const hakimiUpgradeDiagTitle = el('hakimi-upgrade-diag-title');
-  const hakimiUpgradeDiagBody = el('hakimi-upgrade-diag-body');
-  const btnHakimiUpgradeInstall = el('btn-hakimi-upgrade-install');
-  const btnHakimiUpgradeSync = el('btn-hakimi-upgrade-sync');
-  const btnHakimiUpgradeForceMain = el('btn-hakimi-upgrade-force-main');
-  const btnHakimiUpgradeCopyDiag = el('btn-hakimi-upgrade-copy-diag');
-  const hakimiUpgradeResultBox = el('hakimi-upgrade-result');
-  const hakimiUpgradeResultText = el('hakimi-upgrade-result-text');
-  const hakimiUpgradeModal = el('hakimi-upgrade-modal');
+  const hajimiUpgradeCard = el('hajimi-upgrade-card');
+  const hajimiUpgradeBadge = el('hajimi-upgrade-badge');
+  const hajimiUpgradeMeta = el('hajimi-upgrade-meta');
+  const hajimiUpgradeDiag = el('hajimi-upgrade-diag');
+  const hajimiUpgradeDiagTitle = el('hajimi-upgrade-diag-title');
+  const hajimiUpgradeDiagBody = el('hajimi-upgrade-diag-body');
+  const btnHajimiUpgradeInstall = el('btn-hajimi-upgrade-install');
+  const btnHajimiUpgradeSync = el('btn-hajimi-upgrade-sync');
+  const btnHajimiUpgradeForceMain = el('btn-hajimi-upgrade-force-main');
+  const btnHajimiUpgradeCopyDiag = el('btn-hajimi-upgrade-copy-diag');
+  const hajimiUpgradeResultBox = el('hajimi-upgrade-result');
+  const hajimiUpgradeResultText = el('hajimi-upgrade-result-text');
+  const hajimiUpgradeModal = el('hajimi-upgrade-modal');
   const modalUpgradeBody = el('modal-upgrade-body');
   const modalUpgradeFeedback = el('modal-upgrade-feedback');
   const btnModalUpgradeCancel = el('btn-modal-upgrade-cancel');
   const btnModalUpgradeConfirm = el('btn-modal-upgrade-confirm');
 
-  let currentHakimiUpgradeState = null;
-  let isHakimiUpgradeSyncBusy = false;
-  let isHakimiUpgradeInstallBusy = false;
-  let unsubscribeHakimiUpgradeChanged = null;
+  let currentHajimiUpgradeState = null;
+  let isHajimiUpgradeSyncBusy = false;
+  let isHajimiUpgradeInstallBusy = false;
+  let unsubscribeHajimiUpgradeChanged = null;
 
-  function formatHakimiUpgradeSummary(st = currentHakimiUpgradeState) {
+  function formatHajimiUpgradeSummary(st = currentHajimiUpgradeState) {
     const staged = st?.staged;
     if (!staged) return t('upgrade.topbarTipFallback');
     const agFrom = st?.installed?.antigravityVersion || '?';
     const agTo = staged.targetAntigravityVersion || agFrom;
-    const cFrom = st?.installed?.hakimiCommitShort || 'local';
-    const cTo = staged.targetHakimiCommitShort || (staged.targetHakimiCommit ? staged.targetHakimiCommit.slice(0, 7) : 'latest');
-    if (staged.antigravityChanged && staged.hakimiChanged) {
+    const cFrom = st?.installed?.hajimiCommitShort || 'local';
+    const cTo = staged.targetHajimiCommitShort || (staged.targetHajimiCommit ? staged.targetHajimiCommit.slice(0, 7) : 'latest');
+    if (staged.antigravityChanged && staged.hajimiChanged) {
       return t('upgrade.readySummary.both', { agFrom, agTo, cFrom, cTo });
     }
     if (staged.antigravityChanged) {
       return t('upgrade.readySummary.agOnly', { agFrom, agTo });
     }
-    return t('upgrade.readySummary.hakimiOnly', { cFrom, cTo, agTo });
+    return t('upgrade.readySummary.hajimiOnly', { cFrom, cTo, agTo });
   }
 
-  function showHakimiUpgradeResult(ok, msg) {
-    if (!hakimiUpgradeResultBox || !hakimiUpgradeResultText) return;
+  function showHajimiUpgradeResult(ok, msg) {
+    if (!hajimiUpgradeResultBox || !hajimiUpgradeResultText) return;
     if (!msg) {
-      hakimiUpgradeResultBox.style.display = 'none';
+      hajimiUpgradeResultBox.style.display = 'none';
       return;
     }
-    hakimiUpgradeResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
-    hakimiUpgradeResultBox.style.display = 'block';
-    hakimiUpgradeResultText.textContent = msg;
+    hajimiUpgradeResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
+    hajimiUpgradeResultBox.style.display = 'block';
+    hajimiUpgradeResultText.textContent = msg;
   }
 
-  function renderHakimiUpgradeState(st = currentHakimiUpgradeState) {
+  function renderHajimiUpgradeState(st = currentHajimiUpgradeState) {
     const isRemote = Boolean(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta());
     const prevTopbarHidden = btnTopbarUpgrade ? btnTopbarUpgrade.hidden : true;
 
     if (isRemote) {
-      if (hakimiUpgradeCard) hakimiUpgradeCard.hidden = true;
+      if (hajimiUpgradeCard) hajimiUpgradeCard.hidden = true;
       if (btnTopbarUpgrade) btnTopbarUpgrade.hidden = true;
       if (btnTopbarUpgrade && prevTopbarHidden !== btnTopbarUpgrade.hidden) {
         updateResponsiveLayout();
@@ -13875,7 +13875,7 @@
       return;
     }
 
-    if (hakimiUpgradeCard) hakimiUpgradeCard.hidden = false;
+    if (hajimiUpgradeCard) hajimiUpgradeCard.hidden = false;
 
     const status = st?.status || 'idle';
     const isReady = Boolean(st && st.ok && st.supported !== false && status === 'ready' && st.staged);
@@ -13888,47 +13888,47 @@
       }
     }
 
-    if (hakimiUpgradeBadge) {
+    if (hajimiUpgradeBadge) {
       if (!st || !st.ok) {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.error');
-        hakimiUpgradeBadge.className = 'key-pill pill-danger';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.error');
+        hajimiUpgradeBadge.className = 'key-pill pill-danger';
       } else if (status === 'unsupported') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.unsupported');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.unsupported');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       } else if (status === 'ready') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.ready');
-        hakimiUpgradeBadge.className = 'key-pill pill-ok';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.ready');
+        hajimiUpgradeBadge.className = 'key-pill pill-ok';
       } else if (status === 'checking') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.checking');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.checking');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'staging') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.staging');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.staging');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'incompatible') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.incompatible');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.incompatible');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'local_dev') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.localDev');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.localDev');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       } else if (status === 'error') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.error');
-        hakimiUpgradeBadge.className = 'key-pill pill-danger';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.error');
+        hajimiUpgradeBadge.className = 'key-pill pill-danger';
       } else {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.idle');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.idle');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       }
     }
 
-    if (hakimiUpgradeMeta) {
+    if (hajimiUpgradeMeta) {
       if (!st || !st.ok) {
-        hakimiUpgradeMeta.textContent = st?.error || '—';
+        hajimiUpgradeMeta.textContent = st?.error || '—';
       } else {
         const lines = [];
         const agVer = st.installed?.antigravityVersion || '?';
-        const commitShort = st.installed?.hakimiCommitShort || 'local';
+        const commitShort = st.installed?.hajimiCommitShort || 'local';
         lines.push(t('upgrade.meta.installed', { ag: agVer, commit: commitShort }));
         if (isReady) {
-          lines.push(`✔ ${formatHakimiUpgradeSummary(st)}`);
+          lines.push(`✔ ${formatHajimiUpgradeSummary(st)}`);
         }
         const extras = [];
         if (st.cleanBaseCache?.version) {
@@ -13945,140 +13945,140 @@
         if (status === 'error' && st.lastError) {
           lines.push(st.lastError);
         }
-        hakimiUpgradeMeta.textContent = lines.join('\n');
+        hajimiUpgradeMeta.textContent = lines.join('\n');
       }
     }
 
     const inc = st?.incompatible || null;
-    if (hakimiUpgradeDiag && hakimiUpgradeDiagTitle && hakimiUpgradeDiagBody) {
+    if (hajimiUpgradeDiag && hajimiUpgradeDiagTitle && hajimiUpgradeDiagBody) {
       if (inc && inc.antigravityVersion) {
-        hakimiUpgradeDiagTitle.textContent = t('upgrade.diag.title', { ver: inc.antigravityVersion });
-        hakimiUpgradeDiagBody.textContent = t('upgrade.diag.body', {
+        hajimiUpgradeDiagTitle.textContent = t('upgrade.diag.title', { ver: inc.antigravityVersion });
+        hajimiUpgradeDiagBody.textContent = t('upgrade.diag.body', {
           stage: inc.failedStage || 'unknown',
           err: inc.error || t('msg.unknownErr'),
-          commit: inc.testedHakimiCommitShort || String(inc.testedHakimiCommit || 'local').slice(0, 7),
+          commit: inc.testedHajimiCommitShort || String(inc.testedHajimiCommit || 'local').slice(0, 7),
         });
-        hakimiUpgradeDiag.hidden = false;
+        hajimiUpgradeDiag.hidden = false;
       } else {
-        hakimiUpgradeDiag.hidden = true;
+        hajimiUpgradeDiag.hidden = true;
       }
     }
 
-    const busy = isHakimiUpgradeSyncBusy || Boolean(st?.busy);
+    const busy = isHajimiUpgradeSyncBusy || Boolean(st?.busy);
     const unsupported = st?.supported === false;
-    if (btnHakimiUpgradeInstall) {
-      btnHakimiUpgradeInstall.hidden = !isReady;
-      btnHakimiUpgradeInstall.disabled = isHakimiUpgradeInstallBusy || !isReady;
+    if (btnHajimiUpgradeInstall) {
+      btnHajimiUpgradeInstall.hidden = !isReady;
+      btnHajimiUpgradeInstall.disabled = isHajimiUpgradeInstallBusy || !isReady;
     }
-    if (btnHakimiUpgradeSync) {
-      btnHakimiUpgradeSync.disabled = busy || unsupported || isHakimiUpgradeInstallBusy;
-      btnHakimiUpgradeSync.textContent = busy ? t('upgrade.btn.syncBusy') : t('upgrade.btn.sync');
+    if (btnHajimiUpgradeSync) {
+      btnHajimiUpgradeSync.disabled = busy || unsupported || isHajimiUpgradeInstallBusy;
+      btnHajimiUpgradeSync.textContent = busy ? t('upgrade.btn.syncBusy') : t('upgrade.btn.sync');
     }
-    if (btnHakimiUpgradeForceMain) {
-      btnHakimiUpgradeForceMain.hidden = status !== 'local_dev';
-      btnHakimiUpgradeForceMain.disabled = busy || unsupported || isHakimiUpgradeInstallBusy;
+    if (btnHajimiUpgradeForceMain) {
+      btnHajimiUpgradeForceMain.hidden = status !== 'local_dev';
+      btnHajimiUpgradeForceMain.disabled = busy || unsupported || isHajimiUpgradeInstallBusy;
     }
-    if (btnHakimiUpgradeCopyDiag) {
-      btnHakimiUpgradeCopyDiag.hidden = !inc;
+    if (btnHajimiUpgradeCopyDiag) {
+      btnHajimiUpgradeCopyDiag.hidden = !inc;
     }
   }
 
-  function closeHakimiUpgradeModal() {
-    if (hakimiUpgradeModal) hakimiUpgradeModal.hidden = true;
+  function closeHajimiUpgradeModal() {
+    if (hajimiUpgradeModal) hajimiUpgradeModal.hidden = true;
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.hidden = true;
       modalUpgradeFeedback.textContent = '';
     }
   }
 
-  function openHakimiUpgradeModal() {
-    if (!currentHakimiUpgradeState?.staged || currentHakimiUpgradeState?.status !== 'ready') return;
+  function openHajimiUpgradeModal() {
+    if (!currentHajimiUpgradeState?.staged || currentHajimiUpgradeState?.status !== 'ready') return;
     if (el('panel')?.hidden) showPanel('context');
     if (modalUpgradeBody) {
       modalUpgradeBody.textContent = t('upgrade.modal.body', {
-        summary: formatHakimiUpgradeSummary(currentHakimiUpgradeState),
+        summary: formatHajimiUpgradeSummary(currentHajimiUpgradeState),
       });
     }
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.hidden = true;
       modalUpgradeFeedback.textContent = '';
     }
-    if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = isHakimiUpgradeInstallBusy;
-    if (hakimiUpgradeModal) hakimiUpgradeModal.hidden = false;
+    if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = isHajimiUpgradeInstallBusy;
+    if (hajimiUpgradeModal) hajimiUpgradeModal.hidden = false;
   }
 
-  async function refreshHakimiUpgradeStatus() {
+  async function refreshHajimiUpgradeStatus() {
     if (typeof getRemoteSshMeta === 'function' && getRemoteSshMeta()) {
-      renderHakimiUpgradeState(null);
+      renderHajimiUpgradeState(null);
       return null;
     }
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHakimiUpgradeStatus !== 'function') {
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHajimiUpgradeStatus !== 'function') {
       return null;
     }
     try {
-      const res = await window.contextMeterAPI.getHakimiUpgradeStatus();
-      currentHakimiUpgradeState = res;
-      renderHakimiUpgradeState(res);
+      const res = await window.contextMeterAPI.getHajimiUpgradeStatus();
+      currentHajimiUpgradeState = res;
+      renderHajimiUpgradeState(res);
       return res;
     } catch (err) {
       const fallback = { ok: false, error: err?.message || t('msg.unknownErr') };
-      currentHakimiUpgradeState = fallback;
-      renderHakimiUpgradeState(fallback);
+      currentHajimiUpgradeState = fallback;
+      renderHajimiUpgradeState(fallback);
       return fallback;
     }
   }
 
-  async function triggerHakimiUpgradeSync(opts = {}) {
-    if (isHakimiUpgradeSyncBusy) return null;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.syncHakimiUpgrade !== 'function') {
-      showHakimiUpgradeResult(false, t('msg.noHostBridge'));
+  async function triggerHajimiUpgradeSync(opts = {}) {
+    if (isHajimiUpgradeSyncBusy) return null;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.syncHajimiUpgrade !== 'function') {
+      showHajimiUpgradeResult(false, t('msg.noHostBridge'));
       return null;
     }
-    isHakimiUpgradeSyncBusy = true;
-    showHakimiUpgradeResult(true, '');
-    renderHakimiUpgradeState(currentHakimiUpgradeState);
+    isHajimiUpgradeSyncBusy = true;
+    showHajimiUpgradeResult(true, '');
+    renderHajimiUpgradeState(currentHajimiUpgradeState);
     try {
-      const res = await window.contextMeterAPI.syncHakimiUpgrade(opts);
-      currentHakimiUpgradeState = res;
-      renderHakimiUpgradeState(res);
+      const res = await window.contextMeterAPI.syncHajimiUpgrade(opts);
+      currentHajimiUpgradeState = res;
+      renderHajimiUpgradeState(res);
       if (!res || !res.ok) {
-        showHakimiUpgradeResult(false, res?.error || t('msg.unknownErr'));
+        showHajimiUpgradeResult(false, res?.error || t('msg.unknownErr'));
       } else if (res.status === 'ready') {
-        showHakimiUpgradeResult(true, t('upgrade.sync.readyNow'));
+        showHajimiUpgradeResult(true, t('upgrade.sync.readyNow'));
       } else if (res.status === 'idle' || res.status === 'local_dev') {
-        showHakimiUpgradeResult(true, t('upgrade.sync.upToDate'));
+        showHajimiUpgradeResult(true, t('upgrade.sync.upToDate'));
       } else if (res.status === 'error' && res.lastError) {
-        showHakimiUpgradeResult(false, res.lastError);
+        showHajimiUpgradeResult(false, res.lastError);
       }
       return res;
     } catch (err) {
-      showHakimiUpgradeResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiUpgradeResult(false, err?.message || t('msg.unknownErr'));
       return null;
     } finally {
-      isHakimiUpgradeSyncBusy = false;
-      renderHakimiUpgradeState(currentHakimiUpgradeState);
+      isHajimiUpgradeSyncBusy = false;
+      renderHajimiUpgradeState(currentHajimiUpgradeState);
     }
   }
 
-  async function confirmInstallHakimiUpgrade() {
-    if (isHakimiUpgradeInstallBusy) return;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.installHakimiUpgrade !== 'function') {
+  async function confirmInstallHajimiUpgrade() {
+    if (isHajimiUpgradeInstallBusy) return;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.installHajimiUpgrade !== 'function') {
       if (modalUpgradeFeedback) {
         modalUpgradeFeedback.textContent = t('msg.noHostBridge');
         modalUpgradeFeedback.hidden = false;
       }
       return;
     }
-    isHakimiUpgradeInstallBusy = true;
+    isHajimiUpgradeInstallBusy = true;
     if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = true;
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.textContent = t('upgrade.modal.starting');
       modalUpgradeFeedback.hidden = false;
     }
     try {
-      const res = await window.contextMeterAPI.installHakimiUpgrade();
+      const res = await window.contextMeterAPI.installHajimiUpgrade();
       if (!res || !res.ok) {
-        isHakimiUpgradeInstallBusy = false;
+        isHajimiUpgradeInstallBusy = false;
         if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = false;
         if (modalUpgradeFeedback) {
           modalUpgradeFeedback.textContent = t('upgrade.modal.failed', { err: res?.error || t('msg.unknownErr') });
@@ -14086,7 +14086,7 @@
         }
       }
     } catch (err) {
-      isHakimiUpgradeInstallBusy = false;
+      isHajimiUpgradeInstallBusy = false;
       if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = false;
       if (modalUpgradeFeedback) {
         modalUpgradeFeedback.textContent = t('upgrade.modal.failed', { err: err?.message || t('msg.unknownErr') });
@@ -14097,7 +14097,7 @@
 
   btnTopbarUpgrade?.addEventListener('click', () => {
     hideTopbarActionTooltip(true);
-    openHakimiUpgradeModal();
+    openHajimiUpgradeModal();
   });
   btnTopbarUpgrade?.addEventListener('mouseenter', () => {
     if (!isAnyPanelOpen()) showTopbarActionTooltip('upgrade', btnTopbarUpgrade);
@@ -14111,51 +14111,51 @@
   btnTopbarUpgrade?.addEventListener('blur', () => {
     hideTopbarActionTooltip(false);
   });
-  btnHakimiUpgradeInstall?.addEventListener('click', openHakimiUpgradeModal);
-  btnHakimiUpgradeSync?.addEventListener('click', () => {
-    void triggerHakimiUpgradeSync({ forceMainSync: false });
+  btnHajimiUpgradeInstall?.addEventListener('click', openHajimiUpgradeModal);
+  btnHajimiUpgradeSync?.addEventListener('click', () => {
+    void triggerHajimiUpgradeSync({ forceMainSync: false });
   });
-  btnHakimiUpgradeForceMain?.addEventListener('click', () => {
-    void triggerHakimiUpgradeSync({ forceMainSync: true });
+  btnHajimiUpgradeForceMain?.addEventListener('click', () => {
+    void triggerHajimiUpgradeSync({ forceMainSync: true });
   });
-  btnHakimiUpgradeCopyDiag?.addEventListener('click', () => {
-    const inc = currentHakimiUpgradeState?.incompatible;
+  btnHajimiUpgradeCopyDiag?.addEventListener('click', () => {
+    const inc = currentHajimiUpgradeState?.incompatible;
     if (!inc) return;
     const text = [
       `Antigravity target: v${inc.antigravityVersion || '?'}`,
-      `Installed: Antigravity v${currentHakimiUpgradeState?.installed?.antigravityVersion || '?'} / Hakimi ${currentHakimiUpgradeState?.installed?.hakimiCommit || 'unknown'}`,
-      `Tested Hakimi commit: ${inc.testedHakimiCommit || 'unknown'}`,
+      `Installed: Antigravity v${currentHajimiUpgradeState?.installed?.antigravityVersion || '?'} / Hajimi ${currentHajimiUpgradeState?.installed?.hajimiCommit || 'unknown'}`,
+      `Tested Hajimi commit: ${inc.testedHajimiCommit || 'unknown'}`,
       `Failed stage: ${inc.failedStage || 'unknown'}`,
       `Error: ${inc.error || 'unknown'}`,
       `Tested at: ${inc.testedAt || ''}`,
     ].join('\n');
     try {
       navigator?.clipboard?.writeText?.(text);
-      showHakimiUpgradeResult(true, t('upgrade.diag.copied'));
+      showHajimiUpgradeResult(true, t('upgrade.diag.copied'));
     } catch {
-      showHakimiUpgradeResult(false, text);
+      showHajimiUpgradeResult(false, text);
     }
   });
-  btnModalUpgradeCancel?.addEventListener('click', closeHakimiUpgradeModal);
+  btnModalUpgradeCancel?.addEventListener('click', closeHajimiUpgradeModal);
   btnModalUpgradeConfirm?.addEventListener('click', () => {
-    void confirmInstallHakimiUpgrade();
+    void confirmInstallHajimiUpgrade();
   });
-  hakimiUpgradeModal?.addEventListener('click', (e) => {
-    if (e.target === hakimiUpgradeModal && !isHakimiUpgradeInstallBusy) {
-      closeHakimiUpgradeModal();
+  hajimiUpgradeModal?.addEventListener('click', (e) => {
+    if (e.target === hajimiUpgradeModal && !isHajimiUpgradeInstallBusy) {
+      closeHajimiUpgradeModal();
     }
   });
 
   if (
     typeof window !== 'undefined' &&
-    typeof window.contextMeterAPI?.onHakimiUpgradeChanged === 'function' &&
+    typeof window.contextMeterAPI?.onHajimiUpgradeChanged === 'function' &&
     !(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta())
   ) {
     try {
-      unsubscribeHakimiUpgradeChanged = window.contextMeterAPI.onHakimiUpgradeChanged((snap) => {
+      unsubscribeHajimiUpgradeChanged = window.contextMeterAPI.onHajimiUpgradeChanged((snap) => {
         if (state.disposed) return;
-        currentHakimiUpgradeState = snap;
-        renderHakimiUpgradeState(snap);
+        currentHajimiUpgradeState = snap;
+        renderHajimiUpgradeState(snap);
       });
     } catch {}
   }
@@ -14163,26 +14163,26 @@
   // -------------------------------------------------------------
   // 模块 2.6: 哈基米应用内换图标（实时预览 + 沙盒验签 + 原子冷替换）
   // -------------------------------------------------------------
-  const hakimiIconCard = el('hakimi-icon-card');
-  const hakimiIconBadge = el('hakimi-icon-badge');
-  const hakimiIconDropzone = el('hakimi-icon-dropzone');
-  const btnHakimiIconTilePick = el('btn-hakimi-icon-tile-pick');
-  const hakimiIconCurImg = el('hakimi-icon-cur-img');
-  const hakimiIconCurEmpty = el('hakimi-icon-cur-empty');
-  const hakimiIconArrow = el('hakimi-icon-arrow');
-  const hakimiIconNextWrap = el('hakimi-icon-next-wrap');
-  const hakimiIconNextImg = el('hakimi-icon-next-img');
-  const hakimiIconNextEmpty = el('hakimi-icon-next-empty');
-  const hakimiIconMeta = el('hakimi-icon-meta');
-  const hakimiIconMaskWrap = el('hakimi-icon-mask-wrap');
-  const chkHakimiIconMask = el('chk-hakimi-icon-mask');
-  const btnHakimiIconPick = el('btn-hakimi-icon-pick');
-  const btnHakimiIconApply = el('btn-hakimi-icon-apply');
-  const btnHakimiIconClear = el('btn-hakimi-icon-clear');
-  const btnHakimiIconRestore = el('btn-hakimi-icon-restore');
-  const hakimiIconResultBox = el('hakimi-icon-result');
-  const hakimiIconResultText = el('hakimi-icon-result-text');
-  const hakimiIconModal = el('hakimi-icon-modal');
+  const hajimiIconCard = el('hajimi-icon-card');
+  const hajimiIconBadge = el('hajimi-icon-badge');
+  const hajimiIconDropzone = el('hajimi-icon-dropzone');
+  const btnHajimiIconTilePick = el('btn-hajimi-icon-tile-pick');
+  const hajimiIconCurImg = el('hajimi-icon-cur-img');
+  const hajimiIconCurEmpty = el('hajimi-icon-cur-empty');
+  const hajimiIconArrow = el('hajimi-icon-arrow');
+  const hajimiIconNextWrap = el('hajimi-icon-next-wrap');
+  const hajimiIconNextImg = el('hajimi-icon-next-img');
+  const hajimiIconNextEmpty = el('hajimi-icon-next-empty');
+  const hajimiIconMeta = el('hajimi-icon-meta');
+  const hajimiIconMaskWrap = el('hajimi-icon-mask-wrap');
+  const chkHajimiIconMask = el('chk-hajimi-icon-mask');
+  const btnHajimiIconPick = el('btn-hajimi-icon-pick');
+  const btnHajimiIconApply = el('btn-hajimi-icon-apply');
+  const btnHajimiIconClear = el('btn-hajimi-icon-clear');
+  const btnHajimiIconRestore = el('btn-hajimi-icon-restore');
+  const hajimiIconResultBox = el('hajimi-icon-result');
+  const hajimiIconResultText = el('hajimi-icon-result-text');
+  const hajimiIconModal = el('hajimi-icon-modal');
   const modalIconTitle = el('modal-icon-title');
   const modalIconPreviewBox = el('modal-icon-preview-box');
   const modalIconPreviewImg = el('modal-icon-preview-img');
@@ -14191,230 +14191,230 @@
   const btnModalIconCancel = el('btn-modal-icon-cancel');
   const btnModalIconConfirm = el('btn-modal-icon-confirm');
 
-  let currentHakimiIconState = null;
+  let currentHajimiIconState = null;
   let pendingIconFilePath = null;
   let pendingIconPreview = null;
   let pendingIconRawMode = false;
   let pendingIconModalMode = null; // 'custom' | 'restore'
-  let isHakimiIconPreviewBusy = false;
-  let isHakimiIconApplyBusy = false;
+  let isHajimiIconPreviewBusy = false;
+  let isHajimiIconApplyBusy = false;
   let iconPreviewSeq = 0;
 
-  function showHakimiIconResult(ok, msg) {
-    if (!hakimiIconResultBox || !hakimiIconResultText) return;
+  function showHajimiIconResult(ok, msg) {
+    if (!hajimiIconResultBox || !hajimiIconResultText) return;
     if (!msg) {
-      hakimiIconResultBox.style.display = 'none';
+      hajimiIconResultBox.style.display = 'none';
       return;
     }
-    hakimiIconResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
-    hakimiIconResultBox.style.display = 'block';
-    hakimiIconResultText.textContent = msg;
+    hajimiIconResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
+    hajimiIconResultBox.style.display = 'block';
+    hajimiIconResultText.textContent = msg;
   }
 
-  function renderHakimiIconState(st = currentHakimiIconState) {
+  function renderHajimiIconState(st = currentHajimiIconState) {
     const isRemote = Boolean(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta());
     const hasBridge = Boolean(
-      typeof window !== 'undefined' && typeof window.contextMeterAPI?.getHakimiIconStatus === 'function'
+      typeof window !== 'undefined' && typeof window.contextMeterAPI?.getHajimiIconStatus === 'function'
     );
     if (isRemote || !hasBridge) {
-      if (hakimiIconCard) hakimiIconCard.hidden = true;
+      if (hajimiIconCard) hajimiIconCard.hidden = true;
       return;
     }
 
     if (st && st.supported === false) {
-      if (hakimiIconCard) hakimiIconCard.hidden = true;
+      if (hajimiIconCard) hajimiIconCard.hidden = true;
       return;
     }
 
-    if (hakimiIconCard) hakimiIconCard.hidden = false;
+    if (hajimiIconCard) hajimiIconCard.hidden = false;
 
-    const busy = isHakimiIconPreviewBusy || isHakimiIconApplyBusy || Boolean(st?.busy);
+    const busy = isHajimiIconPreviewBusy || isHajimiIconApplyBusy || Boolean(st?.busy);
     const hasPendingFile = Boolean(pendingIconFilePath);
     const hasValidPreview = Boolean(pendingIconPreview && pendingIconPreview.ok && pendingIconPreview.dataUrl);
 
-    if (hakimiIconBadge) {
+    if (hajimiIconBadge) {
       if (busy) {
-        hakimiIconBadge.textContent = t('icon.badge.busy');
-        hakimiIconBadge.className = 'key-pill pill-warn';
+        hajimiIconBadge.textContent = t('icon.badge.busy');
+        hajimiIconBadge.className = 'key-pill pill-warn';
       } else if (!st) {
-        hakimiIconBadge.textContent = t('settings.common.reading');
-        hakimiIconBadge.className = 'key-pill pill-muted';
+        hajimiIconBadge.textContent = t('settings.common.reading');
+        hajimiIconBadge.className = 'key-pill pill-muted';
       } else if (!st.ok) {
-        hakimiIconBadge.textContent = t('icon.badge.error');
-        hakimiIconBadge.className = 'key-pill pill-danger';
+        hajimiIconBadge.textContent = t('icon.badge.error');
+        hajimiIconBadge.className = 'key-pill pill-danger';
       } else if (st.isCustomIcon === true) {
-        hakimiIconBadge.textContent = t('icon.badge.custom');
-        hakimiIconBadge.className = 'key-pill pill-ok';
+        hajimiIconBadge.textContent = t('icon.badge.custom');
+        hajimiIconBadge.className = 'key-pill pill-ok';
       } else {
-        hakimiIconBadge.textContent = t('icon.badge.default');
-        hakimiIconBadge.className = 'key-pill pill-muted';
+        hajimiIconBadge.textContent = t('icon.badge.default');
+        hajimiIconBadge.className = 'key-pill pill-muted';
       }
     }
 
-    if (hakimiIconCurImg && hakimiIconCurEmpty) {
+    if (hajimiIconCurImg && hajimiIconCurEmpty) {
       if (st?.currentIconDataUrl) {
-        if (hakimiIconCurImg.getAttribute('src') !== st.currentIconDataUrl) {
-          hakimiIconCurImg.setAttribute('src', st.currentIconDataUrl);
+        if (hajimiIconCurImg.getAttribute('src') !== st.currentIconDataUrl) {
+          hajimiIconCurImg.setAttribute('src', st.currentIconDataUrl);
         }
-        hakimiIconCurImg.hidden = false;
-        hakimiIconCurEmpty.hidden = true;
+        hajimiIconCurImg.hidden = false;
+        hajimiIconCurEmpty.hidden = true;
       } else {
-        hakimiIconCurImg.hidden = true;
-        hakimiIconCurEmpty.hidden = false;
+        hajimiIconCurImg.hidden = true;
+        hajimiIconCurEmpty.hidden = false;
       }
     }
 
-    if (hakimiIconArrow) hakimiIconArrow.hidden = !hasPendingFile;
-    if (hakimiIconNextWrap) hakimiIconNextWrap.hidden = !hasPendingFile;
-    if (hakimiIconNextImg && hakimiIconNextEmpty) {
+    if (hajimiIconArrow) hajimiIconArrow.hidden = !hasPendingFile;
+    if (hajimiIconNextWrap) hajimiIconNextWrap.hidden = !hasPendingFile;
+    if (hajimiIconNextImg && hajimiIconNextEmpty) {
       if (hasValidPreview) {
-        if (hakimiIconNextImg.getAttribute('src') !== pendingIconPreview.dataUrl) {
-          hakimiIconNextImg.setAttribute('src', pendingIconPreview.dataUrl);
+        if (hajimiIconNextImg.getAttribute('src') !== pendingIconPreview.dataUrl) {
+          hajimiIconNextImg.setAttribute('src', pendingIconPreview.dataUrl);
         }
-        hakimiIconNextImg.hidden = false;
-        hakimiIconNextEmpty.hidden = true;
+        hajimiIconNextImg.hidden = false;
+        hajimiIconNextEmpty.hidden = true;
       } else {
-        hakimiIconNextImg.hidden = true;
-        hakimiIconNextEmpty.hidden = false;
+        hajimiIconNextImg.hidden = true;
+        hajimiIconNextEmpty.hidden = false;
       }
     }
 
-    if (hakimiIconMaskWrap && chkHakimiIconMask) {
+    if (hajimiIconMaskWrap && chkHajimiIconMask) {
       const showMaskToggle = hasPendingFile && pendingIconPreview?.mode !== 'icns';
-      hakimiIconMaskWrap.hidden = !showMaskToggle;
-      chkHakimiIconMask.checked = !pendingIconRawMode;
-      chkHakimiIconMask.disabled = busy;
+      hajimiIconMaskWrap.hidden = !showMaskToggle;
+      chkHajimiIconMask.checked = !pendingIconRawMode;
+      chkHajimiIconMask.disabled = busy;
     }
 
-    if (hakimiIconMeta) {
-      if (isHakimiIconPreviewBusy && pendingIconFilePath) {
+    if (hajimiIconMeta) {
+      if (isHajimiIconPreviewBusy && pendingIconFilePath) {
         const baseName = pendingIconFilePath.split(/[\\/]/).pop() || pendingIconFilePath;
-        hakimiIconMeta.textContent = t('icon.meta.previewBusy', { name: baseName });
+        hajimiIconMeta.textContent = t('icon.meta.previewBusy', { name: baseName });
       } else if (hasValidPreview) {
         const p = pendingIconPreview;
         const name = p.fileName || (pendingIconFilePath || '').split(/[\\/]/).pop() || '';
         if (p.mode === 'icns') {
-          hakimiIconMeta.textContent = t('icon.meta.previewIcns', { name });
+          hajimiIconMeta.textContent = t('icon.meta.previewIcns', { name });
         } else if (p.masked) {
-          hakimiIconMeta.textContent = t('icon.meta.previewMasked', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewMasked', { name, w: p.w || '?', h: p.h || '?' });
         } else if (p.hasTransparentCorners && !pendingIconRawMode) {
-          hakimiIconMeta.textContent = t('icon.meta.previewTransparent', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewTransparent', { name, w: p.w || '?', h: p.h || '?' });
         } else {
-          hakimiIconMeta.textContent = t('icon.meta.previewRaw', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewRaw', { name, w: p.w || '?', h: p.h || '?' });
         }
       } else if (!st || !st.ok) {
-        hakimiIconMeta.textContent = st?.error || '—';
+        hajimiIconMeta.textContent = st?.error || '—';
       } else if (st.isCustomIcon === true) {
-        hakimiIconMeta.textContent = t('icon.meta.custom');
+        hajimiIconMeta.textContent = t('icon.meta.custom');
       } else {
-        hakimiIconMeta.textContent = t('icon.meta.default');
+        hajimiIconMeta.textContent = t('icon.meta.default');
       }
     }
 
-    if (btnHakimiIconPick) {
-      btnHakimiIconPick.disabled = busy;
-      btnHakimiIconPick.textContent = hasPendingFile ? t('icon.btn.pickAnother') : t('icon.btn.pick');
-      btnHakimiIconPick.className = hasPendingFile
+    if (btnHajimiIconPick) {
+      btnHajimiIconPick.disabled = busy;
+      btnHajimiIconPick.textContent = hasPendingFile ? t('icon.btn.pickAnother') : t('icon.btn.pick');
+      btnHajimiIconPick.className = hasPendingFile
         ? 'unlock-btn unlock-btn-secondary'
         : 'unlock-btn unlock-btn-primary';
     }
-    if (btnHakimiIconTilePick) {
-      btnHakimiIconTilePick.disabled = busy;
+    if (btnHajimiIconTilePick) {
+      btnHajimiIconTilePick.disabled = busy;
     }
-    if (btnHakimiIconApply) {
-      btnHakimiIconApply.hidden = !hasValidPreview;
-      btnHakimiIconApply.disabled = busy || !hasValidPreview;
+    if (btnHajimiIconApply) {
+      btnHajimiIconApply.hidden = !hasValidPreview;
+      btnHajimiIconApply.disabled = busy || !hasValidPreview;
     }
-    if (btnHakimiIconClear) {
-      btnHakimiIconClear.hidden = !hasPendingFile;
-      btnHakimiIconClear.disabled = busy;
+    if (btnHajimiIconClear) {
+      btnHajimiIconClear.hidden = !hasPendingFile;
+      btnHajimiIconClear.disabled = busy;
     }
-    if (btnHakimiIconRestore) {
+    if (btnHajimiIconRestore) {
       const canShowRestore = Boolean(st?.ok && st.canRestoreDefault && st.isCustomIcon !== false);
-      btnHakimiIconRestore.hidden = !canShowRestore;
-      btnHakimiIconRestore.disabled = busy || !canShowRestore;
+      btnHajimiIconRestore.hidden = !canShowRestore;
+      btnHajimiIconRestore.disabled = busy || !canShowRestore;
     }
   }
 
-  async function requestHakimiIconPreview(filePath, rawMode = pendingIconRawMode) {
-    if (!filePath || typeof window === 'undefined' || typeof window.contextMeterAPI?.previewHakimiIcon !== 'function') {
+  async function requestHajimiIconPreview(filePath, rawMode = pendingIconRawMode) {
+    if (!filePath || typeof window === 'undefined' || typeof window.contextMeterAPI?.previewHajimiIcon !== 'function') {
       return null;
     }
     const seq = ++iconPreviewSeq;
     pendingIconFilePath = filePath;
     pendingIconRawMode = Boolean(rawMode);
-    isHakimiIconPreviewBusy = true;
-    showHakimiIconResult(true, '');
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconPreviewBusy = true;
+    showHajimiIconResult(true, '');
+    renderHajimiIconState(currentHajimiIconState);
     try {
-      const res = await window.contextMeterAPI.previewHakimiIcon({
+      const res = await window.contextMeterAPI.previewHajimiIcon({
         inputPath: filePath,
         rawIcon: pendingIconRawMode,
       });
       if (seq !== iconPreviewSeq) return null;
       if (res && res.ok && res.dataUrl) {
         pendingIconPreview = res;
-        showHakimiIconResult(true, '');
+        showHajimiIconResult(true, '');
       } else {
         pendingIconPreview = null;
-        showHakimiIconResult(false, res?.error || t('msg.unknownErr'));
+        showHajimiIconResult(false, res?.error || t('msg.unknownErr'));
       }
       return res;
     } catch (err) {
       if (seq !== iconPreviewSeq) return null;
       pendingIconPreview = null;
-      showHakimiIconResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiIconResult(false, err?.message || t('msg.unknownErr'));
       return null;
     } finally {
       if (seq === iconPreviewSeq) {
-        isHakimiIconPreviewBusy = false;
-        renderHakimiIconState(currentHakimiIconState);
+        isHajimiIconPreviewBusy = false;
+        renderHajimiIconState(currentHajimiIconState);
       }
     }
   }
 
-  async function handlePickHakimiIconFile() {
-    if (isHakimiIconPreviewBusy || isHakimiIconApplyBusy) return;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.pickHakimiIconFile !== 'function') {
-      showHakimiIconResult(false, t('msg.noHostBridge'));
+  async function handlePickHajimiIconFile() {
+    if (isHajimiIconPreviewBusy || isHajimiIconApplyBusy) return;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.pickHajimiIconFile !== 'function') {
+      showHajimiIconResult(false, t('msg.noHostBridge'));
       return;
     }
     try {
-      const pick = await window.contextMeterAPI.pickHakimiIconFile();
+      const pick = await window.contextMeterAPI.pickHajimiIconFile();
       if (!pick || pick.canceled || !pick.filePath) return;
       if (pick.ok === false) {
-        showHakimiIconResult(false, pick.error || t('msg.unknownErr'));
+        showHajimiIconResult(false, pick.error || t('msg.unknownErr'));
         return;
       }
-      await requestHakimiIconPreview(pick.filePath, pendingIconRawMode);
+      await requestHajimiIconPreview(pick.filePath, pendingIconRawMode);
     } catch (err) {
-      showHakimiIconResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiIconResult(false, err?.message || t('msg.unknownErr'));
     }
   }
 
-  function clearPendingHakimiIcon() {
+  function clearPendingHajimiIcon() {
     iconPreviewSeq++;
     pendingIconFilePath = null;
     pendingIconPreview = null;
-    isHakimiIconPreviewBusy = false;
-    showHakimiIconResult(true, '');
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconPreviewBusy = false;
+    showHajimiIconResult(true, '');
+    renderHajimiIconState(currentHajimiIconState);
   }
 
-  function closeHakimiIconModal() {
-    if (isHakimiIconApplyBusy) return;
+  function closeHajimiIconModal() {
+    if (isHajimiIconApplyBusy) return;
     pendingIconModalMode = null;
-    if (hakimiIconModal) hakimiIconModal.hidden = true;
+    if (hajimiIconModal) hajimiIconModal.hidden = true;
     if (modalIconFeedback) {
       modalIconFeedback.hidden = true;
       modalIconFeedback.textContent = '';
     }
   }
 
-  function openHakimiIconModal(mode) {
-    if (isHakimiIconApplyBusy) return;
+  function openHajimiIconModal(mode) {
+    if (isHajimiIconApplyBusy) return;
     if (mode === 'custom' && (!pendingIconFilePath || !pendingIconPreview?.ok)) return;
-    if (mode === 'restore' && !currentHakimiIconState?.canRestoreDefault) return;
+    if (mode === 'restore' && !currentHajimiIconState?.canRestoreDefault) return;
     pendingIconModalMode = mode;
     if (modalIconTitle) {
       modalIconTitle.textContent =
@@ -14446,14 +14446,14 @@
       modalIconFeedback.hidden = true;
       modalIconFeedback.textContent = '';
     }
-    if (hakimiIconModal) hakimiIconModal.hidden = false;
+    if (hajimiIconModal) hajimiIconModal.hidden = false;
   }
 
-  async function confirmHakimiIconAction() {
-    if (isHakimiIconApplyBusy || !pendingIconModalMode) return;
+  async function confirmHajimiIconAction() {
+    if (isHajimiIconApplyBusy || !pendingIconModalMode) return;
     const mode = pendingIconModalMode;
     const api = typeof window !== 'undefined' ? window.contextMeterAPI : null;
-    const invokeFn = mode === 'restore' ? api?.restoreHakimiIcon : api?.applyHakimiIcon;
+    const invokeFn = mode === 'restore' ? api?.restoreHajimiIcon : api?.applyHajimiIcon;
     if (typeof invokeFn !== 'function') {
       if (modalIconFeedback) {
         modalIconFeedback.textContent = t('msg.noHostBridge');
@@ -14462,8 +14462,8 @@
       return;
     }
 
-    isHakimiIconApplyBusy = true;
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconApplyBusy = true;
+    renderHajimiIconState(currentHajimiIconState);
     if (btnModalIconConfirm) btnModalIconConfirm.disabled = true;
     if (btnModalIconCancel) btnModalIconCancel.disabled = true;
     if (modalIconFeedback) {
@@ -14484,8 +14484,8 @@
         }
         return;
       }
-      isHakimiIconApplyBusy = false;
-      renderHakimiIconState(currentHakimiIconState);
+      isHajimiIconApplyBusy = false;
+      renderHajimiIconState(currentHajimiIconState);
       if (btnModalIconConfirm) btnModalIconConfirm.disabled = false;
       if (btnModalIconCancel) btnModalIconCancel.disabled = false;
       if (modalIconFeedback) {
@@ -14493,8 +14493,8 @@
         modalIconFeedback.hidden = false;
       }
     } catch (err) {
-      isHakimiIconApplyBusy = false;
-      renderHakimiIconState(currentHakimiIconState);
+      isHajimiIconApplyBusy = false;
+      renderHajimiIconState(currentHajimiIconState);
       if (btnModalIconConfirm) btnModalIconConfirm.disabled = false;
       if (btnModalIconCancel) btnModalIconCancel.disabled = false;
       if (modalIconFeedback) {
@@ -14504,77 +14504,77 @@
     }
   }
 
-  async function refreshHakimiIconStatus(opts = {}) {
+  async function refreshHajimiIconStatus(opts = {}) {
     if (typeof getRemoteSshMeta === 'function' && getRemoteSshMeta()) {
-      renderHakimiIconState(null);
+      renderHajimiIconState(null);
       return null;
     }
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHakimiIconStatus !== 'function') {
-      renderHakimiIconState(null);
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHajimiIconStatus !== 'function') {
+      renderHajimiIconState(null);
       return null;
     }
     try {
-      const res = await window.contextMeterAPI.getHakimiIconStatus({
+      const res = await window.contextMeterAPI.getHajimiIconStatus({
         consumeLastResult: opts.consumeLastResult === true,
       });
-      currentHakimiIconState = res;
-      renderHakimiIconState(res);
+      currentHajimiIconState = res;
+      renderHajimiIconState(res);
       if (res?.lastResult) {
         if (res.lastResult.ok) {
-          showHakimiIconResult(
+          showHajimiIconResult(
             true,
             res.lastResult.iconMode === 'restore' ? t('icon.lastResult.okRestore') : t('icon.lastResult.okCustom')
           );
         } else if (res.lastResult.error) {
-          showHakimiIconResult(false, t('icon.lastResult.fail', { err: res.lastResult.error }));
+          showHajimiIconResult(false, t('icon.lastResult.fail', { err: res.lastResult.error }));
         }
       }
       return res;
     } catch (err) {
       const fallback = { ok: false, error: err?.message || t('msg.unknownErr') };
-      currentHakimiIconState = fallback;
-      renderHakimiIconState(fallback);
+      currentHajimiIconState = fallback;
+      renderHajimiIconState(fallback);
       return fallback;
     }
   }
 
-  btnHakimiIconPick?.addEventListener('click', () => {
-    void handlePickHakimiIconFile();
+  btnHajimiIconPick?.addEventListener('click', () => {
+    void handlePickHajimiIconFile();
   });
-  btnHakimiIconTilePick?.addEventListener('click', () => {
-    void handlePickHakimiIconFile();
+  btnHajimiIconTilePick?.addEventListener('click', () => {
+    void handlePickHajimiIconFile();
   });
-  btnHakimiIconApply?.addEventListener('click', () => openHakimiIconModal('custom'));
-  btnHakimiIconClear?.addEventListener('click', clearPendingHakimiIcon);
-  btnHakimiIconRestore?.addEventListener('click', () => openHakimiIconModal('restore'));
-  chkHakimiIconMask?.addEventListener('change', () => {
-    const nextRaw = !chkHakimiIconMask.checked;
+  btnHajimiIconApply?.addEventListener('click', () => openHajimiIconModal('custom'));
+  btnHajimiIconClear?.addEventListener('click', clearPendingHajimiIcon);
+  btnHajimiIconRestore?.addEventListener('click', () => openHajimiIconModal('restore'));
+  chkHajimiIconMask?.addEventListener('change', () => {
+    const nextRaw = !chkHajimiIconMask.checked;
     pendingIconRawMode = nextRaw;
     if (pendingIconFilePath) {
-      void requestHakimiIconPreview(pendingIconFilePath, nextRaw);
+      void requestHajimiIconPreview(pendingIconFilePath, nextRaw);
     }
   });
-  btnModalIconCancel?.addEventListener('click', closeHakimiIconModal);
+  btnModalIconCancel?.addEventListener('click', closeHajimiIconModal);
   btnModalIconConfirm?.addEventListener('click', () => {
-    void confirmHakimiIconAction();
+    void confirmHajimiIconAction();
   });
-  hakimiIconModal?.addEventListener('click', (e) => {
-    if (e.target === hakimiIconModal && !isHakimiIconApplyBusy) {
-      closeHakimiIconModal();
+  hajimiIconModal?.addEventListener('click', (e) => {
+    if (e.target === hajimiIconModal && !isHajimiIconApplyBusy) {
+      closeHajimiIconModal();
     }
   });
 
-  if (hakimiIconDropzone) {
-    const clearDragState = () => hakimiIconDropzone.classList?.remove('is-dragover');
-    hakimiIconDropzone.addEventListener('dragover', (e) => {
+  if (hajimiIconDropzone) {
+    const clearDragState = () => hajimiIconDropzone.classList?.remove('is-dragover');
+    hajimiIconDropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (!isHakimiIconApplyBusy) hakimiIconDropzone.classList?.add('is-dragover');
+      if (!isHajimiIconApplyBusy) hajimiIconDropzone.classList?.add('is-dragover');
     });
-    hakimiIconDropzone.addEventListener('dragleave', clearDragState);
-    hakimiIconDropzone.addEventListener('drop', (e) => {
+    hajimiIconDropzone.addEventListener('dragleave', clearDragState);
+    hajimiIconDropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       clearDragState();
-      if (isHakimiIconApplyBusy || isHakimiIconPreviewBusy) return;
+      if (isHajimiIconApplyBusy || isHajimiIconPreviewBusy) return;
       const file = e.dataTransfer?.files?.[0];
       if (!file) return;
       let droppedPath = '';
@@ -14587,10 +14587,10 @@
         droppedPath = file.path.trim();
       }
       if (!droppedPath) {
-        showHakimiIconResult(false, t('icon.dropUnsupported'));
+        showHajimiIconResult(false, t('icon.dropUnsupported'));
         return;
       }
-      void requestHakimiIconPreview(droppedPath, pendingIconRawMode);
+      void requestHajimiIconPreview(droppedPath, pendingIconRawMode);
     });
   }
 
@@ -14598,8 +14598,8 @@
   setTimeout(() => {
     void refreshModulesDisplay();
     void refreshCliUnlockDisplay();
-    void refreshHakimiUpgradeStatus();
-    void refreshHakimiIconStatus({ consumeLastResult: true });
+    void refreshHajimiUpgradeStatus();
+    void refreshHajimiIconStatus({ consumeLastResult: true });
   }, 500);
   setTimeout(() => {
     if (currentChineseEnabled) {
@@ -14797,12 +14797,12 @@
   };
   const escape = e => {
     if (e.key === 'Escape') {
-      if (hakimiIconModal && !hakimiIconModal.hidden && !isHakimiIconApplyBusy) {
-        closeHakimiIconModal();
+      if (hajimiIconModal && !hajimiIconModal.hidden && !isHajimiIconApplyBusy) {
+        closeHajimiIconModal();
         return;
       }
-      if (hakimiUpgradeModal && !hakimiUpgradeModal.hidden && !isHakimiUpgradeInstallBusy) {
-        closeHakimiUpgradeModal();
+      if (hajimiUpgradeModal && !hajimiUpgradeModal.hidden && !isHajimiUpgradeInstallBusy) {
+        closeHajimiUpgradeModal();
         return;
       }
       const pop = el('color-picker-popover');
@@ -16839,15 +16839,15 @@
     getKnownModelProductsForTest: () => getKnownModelProducts(),
     refreshCliUnlockForTest: () => refreshCliUnlockDisplay(),
     refreshModulesForTest: () => refreshModulesDisplay(),
-    refreshHakimiUpgradeForTest: () => refreshHakimiUpgradeStatus(),
-    setHakimiUpgradeStateForTest: (st) => {
-      currentHakimiUpgradeState = st;
-      renderHakimiUpgradeState(st);
+    refreshHajimiUpgradeForTest: () => refreshHajimiUpgradeStatus(),
+    setHajimiUpgradeStateForTest: (st) => {
+      currentHajimiUpgradeState = st;
+      renderHajimiUpgradeState(st);
     },
-    refreshHakimiIconForTest: (opts) => refreshHakimiIconStatus(opts),
-    setHakimiIconStateForTest: (st) => {
-      currentHakimiIconState = st;
-      renderHakimiIconState(st);
+    refreshHajimiIconForTest: (opts) => refreshHajimiIconStatus(opts),
+    setHajimiIconStateForTest: (st) => {
+      currentHajimiIconState = st;
+      renderHajimiIconState(st);
     },
     triggerSessionCompactForTest: (src) => triggerSessionCompact(src),
     syncMessageForkButtonsForTest: () => syncMessageForkButtons(),
@@ -16916,7 +16916,7 @@
       if (typeof disposeMessageFork === 'function') disposeMessageFork();
       if (typeof disposeCodeBlockRunner === 'function') disposeCodeBlockRunner();
       if (typeof disposeModelVisibility === 'function') disposeModelVisibility();
-      try { if (typeof unsubscribeHakimiUpgradeChanged === 'function') unsubscribeHakimiUpgradeChanged(); } catch {}
+      try { if (typeof unsubscribeHajimiUpgradeChanged === 'function') unsubscribeHajimiUpgradeChanged(); } catch {}
       host.remove();
     }
   };

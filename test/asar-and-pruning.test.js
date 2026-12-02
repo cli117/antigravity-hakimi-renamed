@@ -10,7 +10,7 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const asarEngine = require(path.join(ROOT, 'payload', 'dist', 'asar-engine.js'));
-const { packHakimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const { packHajimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 const { buildMacosIcon } = require(path.join(ROOT, 'scripts', 'build-macos-icon.js'));
 const { replaceAsarIcon } = require(path.join(ROOT, 'scripts', 'replace-asar-icon.js'));
 const meterCore = require(path.join(ROOT, 'payload', 'dist', 'meter-core.js'));
@@ -134,7 +134,7 @@ test('src/renderer/template.html has balanced <div> tags and no legacy brand tit
   const closes = (tpl.match(/<\/div>/g) || []).length;
   assert.equal(opens, closes, `Unbalanced <div> tags: opens=${opens}, closes=${closes}`);
   assert.equal(tpl.includes('data-brand-title='), false, 'Legacy data-brand-title controls should be removed');
-  assert.equal(tpl.includes('id="btn-brand-hakimi"'), false, 'Legacy #btn-brand-hakimi should be removed');
+  assert.equal(tpl.includes('id="btn-brand-hajimi"'), false, 'Legacy #btn-brand-hajimi should be removed');
 });
 
 test('assertNotOfficialAntigravityApp blocks official Antigravity.app, .orig, and symlinks while allowing 哈基米.app', () => {
@@ -168,17 +168,17 @@ test('assertNotOfficialAntigravityApp blocks official Antigravity.app, .orig, an
     }
   }
 
-  assert.equal(asarEngine.DEFAULT_HAKIMI_APP, '/Applications/hakimi.app');
+  assert.equal(asarEngine.DEFAULT_HAJIMI_APP, '/Applications/hajimi.app');
 
   for (const allowed of [
-    '/Applications/hakimi.app',
-    '/Applications/hakimi.app/Contents/Resources/app.asar',
-    '/Applications/hakimi.app/Contents/Resources/bin/language_server',
-    '/tmp/hakimi-stage/hakimi.app',
+    '/Applications/hajimi.app',
+    '/Applications/hajimi.app/Contents/Resources/app.asar',
+    '/Applications/hajimi.app/Contents/Resources/bin/language_server',
+    '/tmp/hajimi-stage/hajimi.app',
     '/Applications/哈基米.app',
     '/Applications/哈基米.app/Contents/Resources/app.asar',
     '/Applications/哈基米.app/Contents/Resources/bin/language_server',
-    '/tmp/hakimi-stage/哈基米.app',
+    '/tmp/hajimi-stage/哈基米.app',
   ]) {
     assert.equal(asarEngine.isOfficialAntigravityPath(allowed), false, `Expected allowed path: ${allowed}`);
     assert.doesNotThrow(() => asarEngine.assertNotOfficialAntigravityApp(allowed, 'modify'));
@@ -365,8 +365,8 @@ test('computeAsarHeaderSha256 matches official Info.plist ElectronAsarIntegrity 
   assert.equal(actual, expected);
 });
 
-test('asar-engine and packHakimiAsar preserve file-only unpacked/executable metadata on synthetic ASAR round-trip', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-asar-test-'));
+test('asar-engine and packHajimiAsar preserve file-only unpacked/executable metadata on synthetic ASAR round-trip', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-asar-test-'));
   try {
     const srcTree = path.join(tmp, 'src-tree');
     fs.mkdirSync(path.join(srcTree, 'dist', 'bin'), { recursive: true });
@@ -428,10 +428,10 @@ test('asar-engine and packHakimiAsar preserve file-only unpacked/executable meta
     );
     assert.ok((fs.statSync(path.join(extractCheck, 'dist', 'bin', 'helper.sh')).mode & 0o111) !== 0);
 
-    // Run full packHakimiAsar pipeline
-    const destAsar = path.join(tmp, 'FakeHakimi.app', 'Contents', 'Resources', 'app.asar');
+    // Run full packHajimiAsar pipeline
+    const destAsar = path.join(tmp, 'FakeHajimi.app', 'Contents', 'Resources', 'app.asar');
     const stateDir = path.join(tmp, 'state');
-    const res = packHakimiAsar({
+    const res = packHajimiAsar({
       srcAsar,
       destAsar,
       stateDir,
@@ -455,17 +455,17 @@ test('asar-engine and packHakimiAsar preserve file-only unpacked/executable meta
 });
 
 test('renamed script and package references have zero stale antigravity-unlock.sh mentions', () => {
-  assert.equal(fs.existsSync(path.join(ROOT, 'build-hakimi.sh')), true, 'build-hakimi.sh must exist');
+  assert.equal(fs.existsSync(path.join(ROOT, 'build-hajimi.sh')), true, 'build-hajimi.sh must exist');
   assert.equal(fs.existsSync(path.join(ROOT, 'antigravity-unlock.sh')), false, 'antigravity-unlock.sh must be removed');
 
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
-  assert.equal(pkg.name, 'antigravity-hakimi-renamed');
-  assert.equal(pkg.scripts['build:hakimi'], 'bash ./build-hakimi.sh');
+  assert.equal(pkg.name, 'antigravity-hajimi-renamed');
+  assert.equal(pkg.scripts['build:hajimi'], 'bash ./build-hajimi.sh');
 
   const filesToCheck = [
     path.join(ROOT, 'README.md'),
     path.join(ROOT, 'package.json'),
-    path.join(ROOT, 'build-hakimi.sh'),
+    path.join(ROOT, 'build-hajimi.sh'),
     ...collectJsFiles(path.join(ROOT, 'payload', 'dist')),
     ...collectJsFiles(path.join(ROOT, 'scripts')),
     ...fs.readdirSync(path.join(ROOT, 'src', 'renderer')).map((f) => path.join(ROOT, 'src', 'renderer', f)),
@@ -480,9 +480,9 @@ test('renamed script and package references have zero stale antigravity-unlock.s
     );
   }
 
-  const buildHakimiSrc = fs.readFileSync(path.join(ROOT, 'build-hakimi.sh'), 'utf8');
-  assert.equal(buildHakimiSrc.includes('--chinese-title'), false, 'build-hakimi.sh must not retain --chinese-title');
-  assert.equal(buildHakimiSrc.includes('CHINESE_TITLE'), false, 'build-hakimi.sh must not retain CHINESE_TITLE');
+  const buildHajimiSrc = fs.readFileSync(path.join(ROOT, 'build-hajimi.sh'), 'utf8');
+  assert.equal(buildHajimiSrc.includes('--chinese-title'), false, 'build-hajimi.sh must not retain --chinese-title');
+  assert.equal(buildHajimiSrc.includes('CHINESE_TITLE'), false, 'build-hajimi.sh must not retain CHINESE_TITLE');
 });
 
 function writeSyntheticTestImage({ outPath, width, height, format, cornerAlphaZero }) {
@@ -535,8 +535,8 @@ function run(argv) {
   }
 }
 
-test('buildMacosIcon converts JPEG/PNG/ICNS and packHakimiAsar optionally swaps app.asar icon.png', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-test-'));
+test('buildMacosIcon converts JPEG/PNG/ICNS and packHajimiAsar optionally swaps app.asar icon.png', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-test-'));
   try {
     // 1. Non-square opaque JPEG (300x200) -> auto squircle masked .icns + 512x512 PNG
     const srcJpg = path.join(tmp, 'opaque-photo.jpg');
@@ -604,15 +604,15 @@ test('buildMacosIcon converts JPEG/PNG/ICNS and packHakimiAsar optionally swaps 
     asarEngine.builtinAsar.createPackageWithOptions(srcTree, srcAsar, {});
 
     const destDefault = path.join(tmp, 'DefaultApp.app', 'Contents', 'Resources', 'app.asar');
-    packHakimiAsar({ srcAsar, destAsar: destDefault, skipConfig: true, stateDir: path.join(tmp, 'state1') });
+    packHajimiAsar({ srcAsar, destAsar: destDefault, skipConfig: true, stateDir: path.join(tmp, 'state1') });
     assert.equal(
       Buffer.compare(asarEngine.builtinAsar.extractFile(destDefault, 'icon.png'), defaultIconBuf),
       0,
-      'Default packHakimiAsar without iconPng must preserve original icon.png'
+      'Default packHajimiAsar without iconPng must preserve original icon.png'
     );
 
     const destCustom = path.join(tmp, 'CustomApp.app', 'Contents', 'Resources', 'app.asar');
-    packHakimiAsar({
+    packHajimiAsar({
       srcAsar,
       destAsar: destCustom,
       iconPng: outPng1,
@@ -788,26 +788,26 @@ test('meter-core analyzeSteps computes session groups and calculateIntervalToken
 });
 
 test('checkAppVersionSync detects version mismatch and renderer exposes quick actions and CLI unlock hooks', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-sync-doctor-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-sync-doctor-'));
   try {
     const offPlist = path.join(tmp, 'Official.plist');
-    const hakPlist = path.join(tmp, 'Hakimi.plist');
+    const hakPlist = path.join(tmp, 'Hajimi.plist');
     const makePlist = (ver) =>
       `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>${ver}</string></dict></plist>`;
 
     fs.writeFileSync(offPlist, makePlist('2.33.0'), 'utf8');
     fs.writeFileSync(hakPlist, makePlist('2.32.1'), 'utf8');
-    const mismatch = modulesConfig.checkAppVersionSync({ officialPlist: offPlist, hakimiPlist: hakPlist });
+    const mismatch = modulesConfig.checkAppVersionSync({ officialPlist: offPlist, hajimiPlist: hakPlist });
     assert.equal(mismatch.officialVersion, '2.33.0');
-    assert.equal(mismatch.hakimiVersion, '2.32.1');
+    assert.equal(mismatch.hajimiVersion, '2.32.1');
     assert.equal(mismatch.outdated, true);
 
     fs.writeFileSync(hakPlist, makePlist('2.33.0'), 'utf8');
-    const synced = modulesConfig.checkAppVersionSync({ officialPlist: offPlist, hakimiPlist: hakPlist });
+    const synced = modulesConfig.checkAppVersionSync({ officialPlist: offPlist, hajimiPlist: hakPlist });
     assert.equal(synced.outdated, false);
 
     const docReport = runDoctor({
-      appPath: path.join(tmp, 'MissingHakimi.app'),
+      appPath: path.join(tmp, 'MissingHajimi.app'),
       allowMissing: true,
       skipCodesign: true,
       skipProcess: true,
@@ -860,7 +860,7 @@ test('checkAppVersionSync detects version mismatch and renderer exposes quick ac
   assert.ok(renderedJs.includes('compactSession'), 'Missing compactSession in meter-renderer.js');
 });
 
-test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck processes, clean stale SingletonLock, and use open -n', async () => {
+test('build-hajimi.sh and set-hajimi-icon.sh escalate to SIGKILL on stuck processes, clean stale SingletonLock, and use open -n', async () => {
   const lifecycleLibPath = path.join(ROOT, 'scripts', 'lib', 'target-app-lifecycle.sh');
   execFileSync('bash', ['-n', lifecycleLibPath]);
   const lifecycleSrc = fs.readFileSync(lifecycleLibPath, 'utf8');
@@ -868,7 +868,7 @@ test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck proces
     assert.ok(lifecycleSrc.includes(token), `target-app-lifecycle.sh missing "${token}"`);
   }
 
-  for (const scriptName of ['build-hakimi.sh', 'set-hakimi-icon.sh']) {
+  for (const scriptName of ['build-hajimi.sh', 'set-hajimi-icon.sh']) {
     const scriptPath = path.join(ROOT, scriptName);
     execFileSync('bash', ['-n', scriptPath]);
     const content = fs.readFileSync(scriptPath, 'utf8');
@@ -877,20 +877,20 @@ test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck proces
     }
   }
 
-  const buildSrc = fs.readFileSync(path.join(ROOT, 'build-hakimi.sh'), 'utf8');
+  const buildSrc = fs.readFileSync(path.join(ROOT, 'build-hajimi.sh'), 'utf8');
   assert.ok(
     buildSrc.includes('src/renderer/*') && buildSrc.includes('scripts/build-renderer.js'),
-    'build-hakimi.sh must check all src/renderer/* files and scripts/build-renderer.js for renderer rebuilds'
+    'build-hajimi.sh must check all src/renderer/* files and scripts/build-renderer.js for renderer rebuilds'
   );
 
   // Verify default userDataDir resolution works without ReferenceError: os is not defined
   const defaultDataDir = modulesConfig.getDefaultUserDataDir();
-  assert.ok(path.isAbsolute(defaultDataDir) && defaultDataDir.endsWith('Hakimi'));
+  assert.ok(path.isAbsolute(defaultDataDir) && defaultDataDir.endsWith('Hajimi'));
 
   const meterMainSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-main.js'), 'utf8');
   assert.ok(meterMainSrc.includes('quitFallbackTimer'), 'meter-main.js must arm quitFallbackTimer on before-quit');
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-restart-fix-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-restart-fix-'));
   let stuckPid = 0;
   try {
     // 1. Verify cleanupStaleSingletonLock preserves live lock and cleans dead lock
@@ -918,7 +918,7 @@ test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck proces
 
     // 2. End-to-end test of stop_running_target_app against a SIGTERM-ignoring mock binary
     //    adopted by PID 1 (launchd) so killing it does not leave an unreaped zombie under execFileSync.
-    const mockApp = path.join(tmp, 'MockHakimi.app');
+    const mockApp = path.join(tmp, 'MockHajimi.app');
     const mockExec = path.join(mockApp, 'Contents', 'MacOS', 'Antigravity');
     fs.mkdirSync(path.dirname(mockExec), { recursive: true });
     fs.writeFileSync(mockExec, '#!/bin/sh\nexit 0\n', 'utf8');
@@ -960,10 +960,10 @@ test('build-hakimi.sh and set-hakimi-icon.sh escalate to SIGKILL on stuck proces
     execFileSync('bash', [helperScript, ROOT, mockApp], {
       env: {
         ...process.env,
-        HAKIMI_STOP_GRACE_TENTHS: '3',
-        HAKIMI_STOP_TERM_TENTHS: '2',
-        HAKIMI_STOP_KILL_TENTHS: '25',
-        HAKIMI_USER_DATA_DIR: stopUserData,
+        HAJIMI_STOP_GRACE_TENTHS: '3',
+        HAJIMI_STOP_TERM_TENTHS: '2',
+        HAJIMI_STOP_KILL_TENTHS: '25',
+        HAJIMI_USER_DATA_DIR: stopUserData,
       },
     });
 
@@ -1113,7 +1113,7 @@ test('v2.34.0+ dist/utils.js loadHubWindowUrl anchor and authBootstrap CSRF reso
   const localApi = require(path.join(ROOT, 'payload', 'dist', 'local-api'));
 
   // 1. Pack & round-trip verifyCleanStructure on v2.34.0 loadHubWindowUrl dist/utils.js layout
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-v234-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-v234-test-'));
   try {
     const srcTree = path.join(tmp, 'src-tree');
     fs.mkdirSync(path.join(srcTree, 'dist'), { recursive: true });
@@ -1152,8 +1152,8 @@ test('v2.34.0+ dist/utils.js loadHubWindowUrl anchor and authBootstrap CSRF reso
     const srcAsar = path.join(tmp, 'src.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcTree, srcAsar, {});
 
-    const destAsar = path.join(tmp, 'FakeHakimi.app', 'Contents', 'Resources', 'app.asar');
-    const res = packHakimiAsar({
+    const destAsar = path.join(tmp, 'FakeHajimi.app', 'Contents', 'Resources', 'app.asar');
+    const res = packHajimiAsar({
       srcAsar,
       destAsar,
       stateDir: path.join(tmp, 'state'),
@@ -1709,7 +1709,7 @@ test('meter-storage byte verification, collector bounded caches, SSH renderer ba
   assert.equal(m.has('k3'), true);
 
   // 2. safeWriteJsonSync byte-level pre_verify and post_verify
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-storage-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-storage-test-'));
   try {
     const outPath = path.join(tmp, 'ledger.json');
     const okRes = safeWriteJsonSync(outPath, { version: '1.0.0', calls: { c1: { totalTokens: 100 } } }, {
@@ -1732,7 +1732,7 @@ test('meter-storage byte verification, collector bounded caches, SSH renderer ba
     assert.equal(JSON.parse(fs.readFileSync(outPath, 'utf8')).calls.c1.totalTokens, 100);
 
     // 3. Doctor explicitly flags missing SSH hooks when official/target bundle contains dist/remote/bootstrapScript.js
-    const fakeHakimi = path.join(tmp, 'FakeHakimi.app');
+    const fakeHajimi = path.join(tmp, 'FakeHajimi.app');
     const srcTree = path.join(tmp, 'src-tree');
     fs.mkdirSync(path.join(srcTree, 'dist', 'remote'), { recursive: true });
     fs.writeFileSync(path.join(srcTree, 'package.json'), JSON.stringify({ name: 'antigravity', version: '2.34.0' }));
@@ -1770,48 +1770,48 @@ test('meter-storage byte verification, collector bounded caches, SSH renderer ba
     const srcAsar = path.join(tmp, 'src.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcTree, srcAsar, {});
 
-    // 3a. Uninjected SSH hooks -> doctor flags hakimi_ssh_hooks as WARN
-    const unpatchedHakimi = path.join(tmp, 'UnpatchedHakimi.app');
-    const unpatchedAsar = path.join(unpatchedHakimi, 'Contents', 'Resources', 'app.asar');
+    // 3a. Uninjected SSH hooks -> doctor flags hajimi_ssh_hooks as WARN
+    const unpatchedHajimi = path.join(tmp, 'UnpatchedHajimi.app');
+    const unpatchedAsar = path.join(unpatchedHajimi, 'Contents', 'Resources', 'app.asar');
     fs.mkdirSync(path.dirname(unpatchedAsar), { recursive: true });
     fs.copyFileSync(srcAsar, unpatchedAsar);
     const srcHash = asarEngine.computeAsarHeaderSha256(unpatchedAsar);
     fs.writeFileSync(
-      path.join(unpatchedHakimi, 'Contents', 'Info.plist'),
+      path.join(unpatchedHajimi, 'Contents', 'Info.plist'),
       `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>2.34.0</string><key>ElectronAsarIntegrity</key><dict><key>Resources/app.asar</key><dict><key>algorithm</key><string>SHA256</string><key>hash</key><string>${srcHash}</string></dict></dict></dict></plist>`,
       'utf8'
     );
     const docWarn = runDoctor({
-      appPath: unpatchedHakimi,
+      appPath: unpatchedHajimi,
       officialApp: path.join(tmp, 'MissingOfficial.app'),
       skipCodesign: true,
       skipProcess: true,
       homeDir: tmp,
       stateDir: tmp,
     });
-    const sshCheckWarn = docWarn.checks.find((c) => c.id === 'hakimi_ssh_hooks');
-    assert.ok(sshCheckWarn, 'doctor must report hakimi_ssh_hooks when SSH files exist');
+    const sshCheckWarn = docWarn.checks.find((c) => c.id === 'hajimi_ssh_hooks');
+    assert.ok(sshCheckWarn, 'doctor must report hajimi_ssh_hooks when SSH files exist');
     assert.equal(sshCheckWarn.level, 'WARN');
 
-    // 3b. Packed Hakimi ASAR -> doctor reports hakimi_ssh_hooks as OK
-    const destAsar = path.join(fakeHakimi, 'Contents', 'Resources', 'app.asar');
-    const packed = packHakimiAsar({ srcAsar, destAsar, skipConfig: true });
+    // 3b. Packed Hajimi ASAR -> doctor reports hajimi_ssh_hooks as OK
+    const destAsar = path.join(fakeHajimi, 'Contents', 'Resources', 'app.asar');
+    const packed = packHajimiAsar({ srcAsar, destAsar, skipConfig: true });
     assert.equal(packed.ok, true);
     fs.writeFileSync(
-      path.join(fakeHakimi, 'Contents', 'Info.plist'),
+      path.join(fakeHajimi, 'Contents', 'Info.plist'),
       `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>2.34.0</string><key>ElectronAsarIntegrity</key><dict><key>Resources/app.asar</key><dict><key>algorithm</key><string>SHA256</string><key>hash</key><string>${packed.sha256}</string></dict></dict></dict></plist>`,
       'utf8'
     );
     const docOk = runDoctor({
-      appPath: fakeHakimi,
+      appPath: fakeHajimi,
       officialApp: path.join(tmp, 'MissingOfficial.app'),
       skipCodesign: true,
       skipProcess: true,
       homeDir: tmp,
       stateDir: tmp,
     });
-    const sshCheckOk = docOk.checks.find((c) => c.id === 'hakimi_ssh_hooks');
-    assert.ok(sshCheckOk, 'doctor must include hakimi_ssh_hooks check');
+    const sshCheckOk = docOk.checks.find((c) => c.id === 'hajimi_ssh_hooks');
+    assert.ok(sshCheckOk, 'doctor must include hajimi_ssh_hooks check');
     assert.equal(sshCheckOk.level, 'OK');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -2044,7 +2044,7 @@ test('tech drawer, 20s full-trajectory scan, and attachment_scan.py are removed 
   const collector = require(path.join(ROOT, 'payload', 'dist', 'meter-collector.js'));
   const meterMainSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-main.js'), 'utf8');
   const modularSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'modular-installer.js'), 'utf8');
-  const packerSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'hakimi-asar-packer.js'), 'utf8');
+  const packerSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'hajimi-asar-packer.js'), 'utf8');
   const mainRendererSrc = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'main.js'), 'utf8');
 
   // 1. Static pruning verification
@@ -2059,7 +2059,7 @@ test('tech drawer, 20s full-trajectory scan, and attachment_scan.py are removed 
   assert.equal(mainRendererSrc.includes('GetCascadeTrajectorySteps'), false);
 
   // 2. Collector archive cache reads cleanly and detects archive updates
-  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-hist-cache-'));
+  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-hist-cache-'));
   try {
     const v1Path = path.join(tmpAg, 'token_usage_archive_v1.json');
     fs.writeFileSync(

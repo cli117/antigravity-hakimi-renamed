@@ -10,10 +10,10 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const asarEngine = require(path.join(ROOT, 'payload', 'dist', 'asar-engine.js'));
-const iconManager = require(path.join(ROOT, 'payload', 'dist', 'hakimi-icon-manager.js'));
-const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hakimi-upgrade-helper.js'));
+const iconManager = require(path.join(ROOT, 'payload', 'dist', 'hajimi-icon-manager.js'));
+const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hajimi-upgrade-helper.js'));
 const modularInstaller = require(path.join(ROOT, 'payload', 'dist', 'modular-installer.js'));
-const { packHakimiAsar, PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const { packHajimiAsar, PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 
 function writeSyntheticTestImage({ outPath, width, height, format, cornerAlphaZero }) {
   const jxa = `
@@ -69,9 +69,9 @@ function createSyntheticAppBundle(bundleDir, {
   icnsBuf = Buffer.from('default-icns-bytes'),
   assetsCarBuf = Buffer.from('official-assets-car'),
   iconName = 'AppIcon',
-  packWithHakimi = true,
-  execName = packWithHakimi ? asarEngine.DEFAULT_EXECUTABLE_NAME : 'Antigravity',
-  bundleId = packWithHakimi ? asarEngine.DEFAULT_BUNDLE_ID : 'com.google.antigravity',
+  packWithHajimi = true,
+  execName = packWithHajimi ? asarEngine.DEFAULT_EXECUTABLE_NAME : 'Antigravity',
+  bundleId = packWithHajimi ? asarEngine.DEFAULT_BUNDLE_ID : 'com.google.antigravity',
   stateDir = null,
 } = {}) {
   const macosDir = path.join(bundleDir, 'Contents', 'MacOS');
@@ -80,7 +80,7 @@ function createSyntheticAppBundle(bundleDir, {
   fs.mkdirSync(resDir, { recursive: true });
 
   const mainExec = path.join(macosDir, execName);
-  fs.writeFileSync(mainExec, '#!/bin/sh\necho hakimi\n', 'utf8');
+  fs.writeFileSync(mainExec, '#!/bin/sh\necho hajimi\n', 'utf8');
   fs.chmodSync(mainExec, 0o755);
 
   fs.writeFileSync(path.join(resDir, 'icon.icns'), icnsBuf);
@@ -88,7 +88,7 @@ function createSyntheticAppBundle(bundleDir, {
     fs.writeFileSync(path.join(resDir, 'Assets.car'), assetsCarBuf);
   }
 
-  const tmpSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-src-'));
+  const tmpSrc = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-src-'));
   try {
     fs.mkdirSync(path.join(tmpSrc, 'dist'), { recursive: true });
     fs.writeFileSync(path.join(tmpSrc, 'package.json'), JSON.stringify({ name: 'antigravity', version }));
@@ -123,8 +123,8 @@ function createSyntheticAppBundle(bundleDir, {
 
     const destAsar = path.join(resDir, 'app.asar');
     let sha256;
-    if (packWithHakimi) {
-      const packRes = packHakimiAsar({
+    if (packWithHajimi) {
+      const packRes = packHajimiAsar({
         srcAsar: rawAsar,
         destAsar,
         skipConfig: true,
@@ -169,22 +169,22 @@ function createSyntheticAppBundle(bundleDir, {
   }
 }
 
-test('PAYLOAD_FILES and preload bridge include hakimi-icon-manager and icon IPC methods', () => {
-  assert.ok(PAYLOAD_FILES.includes('hakimi-icon-manager.js'), 'hakimi-icon-manager.js must be packed in app.asar');
+test('PAYLOAD_FILES and preload bridge include hajimi-icon-manager and icon IPC methods', () => {
+  assert.ok(PAYLOAD_FILES.includes('hajimi-icon-manager.js'), 'hajimi-icon-manager.js must be packed in app.asar');
   const preloadCode = modularInstaller.generateMeterPreloadCode();
   for (const method of [
-    'getHakimiIconStatus',
-    'pickHakimiIconFile',
-    'previewHakimiIcon',
-    'applyHakimiIcon',
-    'restoreHakimiIcon',
+    'getHajimiIconStatus',
+    'pickHajimiIconFile',
+    'previewHajimiIcon',
+    'applyHajimiIcon',
+    'restoreHajimiIcon',
     'getFilePathForDrop',
   ]) {
     assert.ok(preloadCode.includes(method), `Preload must expose ${method}`);
   }
 });
 
-test('hakimi-icon-manager strictly blocks official Antigravity.app across all mutating paths', async () => {
+test('hajimi-icon-manager strictly blocks official Antigravity.app across all mutating paths', async () => {
   for (const forbidden of [
     '/Applications/Antigravity.app',
     '/Applications/Antigravity.app.orig',
@@ -192,7 +192,7 @@ test('hakimi-icon-manager strictly blocks official Antigravity.app across all mu
   ]) {
     assert.throws(() => iconManager.resolveCurrentBundlePath({ targetAppPath: forbidden }), /official Antigravity\.app/);
     assert.throws(
-      () => iconManager.stageIconSwapBundle({ mode: 'restore', targetAppPath: forbidden, stageDir: '/tmp/hakimi-s' }),
+      () => iconManager.stageIconSwapBundle({ mode: 'restore', targetAppPath: forbidden, stageDir: '/tmp/hajimi-s' }),
       /official Antigravity\.app/
     );
   }
@@ -206,7 +206,7 @@ test('hakimi-icon-manager strictly blocks official Antigravity.app across all mu
 
 test('renderIconPreview renders masked, raw, transparent-corner, and icns previews accurately on macOS', () => {
   if (process.platform !== 'darwin') return;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-preview-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-preview-test-'));
   try {
     const jpgPath = path.join(tmp, 'photo.jpg');
     writeSyntheticTestImage({ outPath: jpgPath, width: 320, height: 240, format: 'jpeg', cornerAlphaZero: false });
@@ -246,7 +246,7 @@ test('renderIconPreview renders masked, raw, transparent-corner, and icns previe
 
 test('stageIconSwapBundle applies custom icon, auto-snapshots default icon, and restores via official-app, icon-backup, and clean-base-zip', () => {
   if (process.platform !== 'darwin') return;
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-stage-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-stage-test-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const customImg = path.join(tmp, 'custom-cat.jpg');
@@ -273,7 +273,7 @@ test('stageIconSwapBundle applies custom icon, auto-snapshots default icon, and 
       icnsBuf: officialIcnsBuf,
       assetsCarBuf: officialAssetsBuf,
       iconName: 'AppIcon',
-      packWithHakimi: true,
+      packWithHajimi: true,
       stateDir,
     });
 
@@ -384,7 +384,7 @@ test('stageIconSwapBundle applies custom icon, auto-snapshots default icon, and 
       icnsBuf: officialIcnsBuf,
       assetsCarBuf: officialAssetsBuf,
       iconName: 'AppIcon',
-      packWithHakimi: false,
+      packWithHajimi: false,
     });
     const cleanBaseDir = path.join(stateDir, 'updater', 'clean-base');
     fs.mkdirSync(cleanBaseDir, { recursive: true });
@@ -424,13 +424,13 @@ test('stageIconSwapBundle applies custom icon, auto-snapshots default icon, and 
   }
 });
 
-test('applyCustomIcon hands off to detached hakimi-upgrade-helper with isolated icon result file and atomic swap', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-cold-swap-'));
+test('applyCustomIcon hands off to detached hajimi-upgrade-helper with isolated icon result file and atomic swap', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-cold-swap-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const appsDir = path.join(tmp, 'Apps');
     const targetApp = path.join(appsDir, '哈基米.app');
-    createSyntheticAppBundle(targetApp, { packWithHakimi: false });
+    createSyntheticAppBundle(targetApp, { packWithHajimi: false });
 
     let capturedJob = null;
     let quitCalled = false;
@@ -453,7 +453,7 @@ test('applyCustomIcon hands off to detached hakimi-upgrade-helper with isolated 
             icnsBuf: Buffer.from('new-custom-icns'),
             assetsCarBuf: null,
             iconName: null,
-            packWithHakimi: false,
+            packWithHajimi: false,
           });
           return {
             ok: true,
@@ -480,7 +480,7 @@ test('applyCustomIcon hands off to detached hakimi-upgrade-helper with isolated 
     assert.equal(capturedJob.iconMode, 'custom');
     assert.equal(capturedJob.resultPath, iconManager.getIconResultPath({ stateDir }));
 
-    // Execute the captured cold-swap job directly through hakimi-upgrade-helper
+    // Execute the captured cold-swap job directly through hajimi-upgrade-helper
     const relaunched = [];
     const execRes = upgradeHelper.executeColdUpgradeJob(capturedJob, {
       skipStop: true,
@@ -707,9 +707,9 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
           data: { modules: { meter: { enabled: true }, chinese: { enabled: true, language: 'zh-CN' } } },
           disk: { found: true, chinese: true, chineseReady: true, meterReady: true },
         }),
-        getHakimiUpgradeStatus: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
-        onHakimiUpgradeChanged: () => () => {},
-        getHakimiIconStatus: async () => ({
+        getHajimiUpgradeStatus: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
+        onHajimiUpgradeChanged: () => () => {},
+        getHajimiIconStatus: async () => ({
           ok: true,
           supported: true,
           isCustomIcon: true,
@@ -717,8 +717,8 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
           currentIconDataUrl: 'data:image/png;base64,CURICON',
           lastResult: { ok: true, iconMode: 'custom' },
         }),
-        pickHakimiIconFile: async () => ({ ok: true, canceled: false, filePath: '/Users/dev/Pictures/cat.jpg' }),
-        previewHakimiIcon: async (payload) => {
+        pickHajimiIconFile: async () => ({ ok: true, canceled: false, filePath: '/Users/dev/Pictures/cat.jpg' }),
+        previewHajimiIcon: async (payload) => {
           previewCalls.push(payload);
           return {
             ok: true,
@@ -732,11 +732,11 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
             dataUrl: payload.rawIcon ? 'data:image/png;base64,RAWPREVIEW' : 'data:image/png;base64,MASKPREVIEW',
           };
         },
-        applyHakimiIcon: async (payload) => {
+        applyHajimiIcon: async (payload) => {
           applyCalls.push(payload);
           return { ok: true, coldSwapping: true, mode: 'custom' };
         },
-        restoreHakimiIcon: async (payload) => {
+        restoreHajimiIcon: async (payload) => {
           restoreCalls.push(payload);
           return { ok: true, coldSwapping: true, mode: 'restore' };
         },
@@ -752,22 +752,22 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
 
   // 1. Local macOS window flow
   const local = mountScenario({ isRemote: false });
-  await local.sb.__AGContextMeter.refreshHakimiIconForTest({ consumeLastResult: true });
-  const iconCard = local.shadow.getElementById('hakimi-icon-card');
-  const curImg = local.shadow.getElementById('hakimi-icon-cur-img');
-  const restoreBtn = local.shadow.getElementById('btn-hakimi-icon-restore');
-  const applyBtn = local.shadow.getElementById('btn-hakimi-icon-apply');
-  const pickBtn = local.shadow.getElementById('btn-hakimi-icon-pick');
-  const maskChk = local.shadow.getElementById('chk-hakimi-icon-mask');
-  const nextImg = local.shadow.getElementById('hakimi-icon-next-img');
-  const iconModal = local.shadow.getElementById('hakimi-icon-modal');
+  await local.sb.__AGContextMeter.refreshHajimiIconForTest({ consumeLastResult: true });
+  const iconCard = local.shadow.getElementById('hajimi-icon-card');
+  const curImg = local.shadow.getElementById('hajimi-icon-cur-img');
+  const restoreBtn = local.shadow.getElementById('btn-hajimi-icon-restore');
+  const applyBtn = local.shadow.getElementById('btn-hajimi-icon-apply');
+  const pickBtn = local.shadow.getElementById('btn-hajimi-icon-pick');
+  const maskChk = local.shadow.getElementById('chk-hajimi-icon-mask');
+  const nextImg = local.shadow.getElementById('hajimi-icon-next-img');
+  const iconModal = local.shadow.getElementById('hajimi-icon-modal');
   const modalConfirm = local.shadow.getElementById('btn-modal-icon-confirm');
 
   assert.equal(iconCard.hidden, false, 'Icon card should be visible in local macOS window');
   assert.equal(curImg.getAttribute('src'), 'data:image/png;base64,CURICON');
   assert.equal(restoreBtn.hidden, false, 'Restore button should be visible when custom icon is active');
   assert.equal(applyBtn.hidden, true, 'Apply button should stay hidden before picking an image');
-  assert.ok(local.shadow.getElementById('hakimi-icon-result-text').textContent.includes('生效'));
+  assert.ok(local.shadow.getElementById('hajimi-icon-result-text').textContent.includes('生效'));
 
   // Pick image -> triggers live masked preview
   pickBtn.dispatch('click');
@@ -785,7 +785,7 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
   assert.equal(local.previewCalls[1].rawIcon, true);
   assert.equal(nextImg.getAttribute('src'), 'data:image/png;base64,RAWPREVIEW');
 
-  // Click Apply -> opens modal -> confirm invokes applyHakimiIcon with rawIcon: true
+  // Click Apply -> opens modal -> confirm invokes applyHajimiIcon with rawIcon: true
   applyBtn.dispatch('click');
   assert.equal(iconModal.hidden, false);
   modalConfirm.dispatch('click');
@@ -801,22 +801,22 @@ test('renderer Settings icon card supports live preview, mask toggle, modal appl
   const failScenario = mountScenario({
     isRemote: false,
     apiOverrides: {
-      restoreHakimiIcon: async () => ({ ok: false, error: 'codesign failed in sandbox' }),
+      restoreHajimiIcon: async () => ({ ok: false, error: 'codesign failed in sandbox' }),
     },
   });
-  await failScenario.sb.__AGContextMeter.refreshHakimiIconForTest();
-  failScenario.shadow.getElementById('btn-hakimi-icon-restore').dispatch('click');
-  assert.equal(failScenario.shadow.getElementById('hakimi-icon-modal').hidden, false);
+  await failScenario.sb.__AGContextMeter.refreshHajimiIconForTest();
+  failScenario.shadow.getElementById('btn-hajimi-icon-restore').dispatch('click');
+  assert.equal(failScenario.shadow.getElementById('hajimi-icon-modal').hidden, false);
   failScenario.shadow.getElementById('btn-modal-icon-confirm').dispatch('click');
   await new Promise((r) => setTimeout(r, 15));
-  assert.equal(failScenario.shadow.getElementById('hakimi-icon-modal').hidden, false);
+  assert.equal(failScenario.shadow.getElementById('hajimi-icon-modal').hidden, false);
   assert.equal(failScenario.shadow.getElementById('btn-modal-icon-confirm').disabled, false);
   assert.ok(failScenario.shadow.getElementById('modal-icon-feedback').textContent.includes('codesign failed in sandbox'));
   failScenario.sb.__AGContextMeter.dispose();
 
   // 2. Remote SSH window MUST hide icon card
   const remote = mountScenario({ isRemote: true });
-  await remote.sb.__AGContextMeter.refreshHakimiIconForTest();
-  assert.equal(remote.shadow.getElementById('hakimi-icon-card').hidden, true, 'SSH remote window must hide icon card');
+  await remote.sb.__AGContextMeter.refreshHajimiIconForTest();
+  assert.equal(remote.shadow.getElementById('hajimi-icon-card').hidden, true, 'SSH remote window must hide icon card');
   remote.sb.__AGContextMeter.dispose();
 });

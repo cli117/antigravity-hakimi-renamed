@@ -23,7 +23,7 @@ import sys
 PCLNTAB_MAGICS = (0xFFFFFFF1, 0xFFFFFFF0)
 FREE_TIE = bytes.fromhex("667265652d746965")
 FUNC_REGION = "authclient.ValidateAndOnboardAccount"
-DEFAULT_HOME_DIR_NAME = ".hakimi"
+DEFAULT_HOME_DIR_NAME = ".hajimi"
 ORIGINAL_HOME_DIR_NAME = ".gemini"
 HOME_DIR_NAME_RE = re.compile(r"^\.[A-Za-z0-9_-]{6}$")
 HOME_DIR_CORE_ANCHORS = (
@@ -733,8 +733,8 @@ def main():
     ap.add_argument("--binary", default=None, help="path to agy CLI binary (auto-detected if omitted)")
     ap.add_argument(
         "--home-dir",
-        default=os.environ.get("HAKIMI_HOME_DIR_NAME") or DEFAULT_HOME_DIR_NAME,
-        help="7-byte home dotdir name (default: .hakimi)",
+        default=os.environ.get("HAJIMI_HOME_DIR_NAME") or DEFAULT_HOME_DIR_NAME,
+        help="7-byte home dotdir name (default: .hajimi)",
     )
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--in-place", action="store_true")
@@ -742,7 +742,7 @@ def main():
     args = ap.parse_args()
     home_dir_name = (args.home_dir or DEFAULT_HOME_DIR_NAME).strip()
     if not HOME_DIR_NAME_RE.match(home_dir_name):
-        raise PatchError(f"invalid --home-dir '{home_dir_name}' (must be 7-byte dotdir like .hakimi or .gemini)")
+        raise PatchError(f"invalid --home-dir '{home_dir_name}' (must be 7-byte dotdir like .hajimi or .gemini)")
 
     src_arg = args.binary if args.binary else detect_default_agy_binary()
     src = os.path.abspath(os.path.expanduser(src_arg))
@@ -788,7 +788,7 @@ def main():
     if before != after:
         assert_not_official_antigravity(dst)
         orig_sign_id = extract_codesign_identifier(src_real, os.path.basename(src_real))
-        tmp_dst = f"{dst}.hakimi_tmp_{os.getpid()}"
+        tmp_dst = f"{dst}.hajimi_tmp_{os.getpid()}"
         try:
             with open(tmp_dst, "wb") as fh:
                 fh.write(data)

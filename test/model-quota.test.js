@@ -706,7 +706,7 @@ test('renderer mounts model quota above Settings in sidebar, survives language s
 });
 
 test('model quota display state (weekly-only / minimized single or dual ring) persists across random-port restarts via host uiPreferences', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-quota-persist-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-quota-persist-'));
   try {
     const quotaPayload = {
       rawPlanStatus: {
@@ -1055,7 +1055,7 @@ test('quota header displays effort with quick up/down/cycle controls and seconda
 });
 
 test('model and effort shortcuts persist across random-port restarts via host uiPreferences', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-shortcuts-persist-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-shortcuts-persist-'));
   try {
     const bootFresh = (bootSettings) => bootQuotaRendererFixture({
       bootSettings,

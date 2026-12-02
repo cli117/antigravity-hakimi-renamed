@@ -242,7 +242,7 @@ async function handleToggleModule(event, moduleName, enable, extraOpts = {}) {
       status: 'install_failed',
       data: cfg,
       disk,
-      error: '主程序钩子缺失，请重新运行 bash ./build-hakimi.sh 重建 哈基米.app',
+      error: '主程序钩子缺失，请重新运行 bash ./build-hajimi.sh 重建 哈基米.app',
       restartRequired: false
     };
   } catch (e) {
@@ -567,22 +567,22 @@ function registerIpcOnce() {
     return null;
   };
 
-  ipcMain.handle('context-meter:hakimi-upgrade-status', async (event) => {
+  ipcMain.handle('context-meter:hajimi-upgrade-status', async (event) => {
     const denied = rejectIfRemoteUpgradeSender(event);
     if (denied) return denied;
     try {
-      const { getDefaultUpdater } = require('./hakimi-updater');
+      const { getDefaultUpdater } = require('./hajimi-updater');
       return getDefaultUpdater().getStatus();
     } catch (e) {
       return { ok: false, error: e.message };
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-upgrade-sync', async (event, options) => {
+  ipcMain.handle('context-meter:hajimi-upgrade-sync', async (event, options) => {
     const denied = rejectIfRemoteUpgradeSender(event);
     if (denied) return denied;
     try {
-      const { getDefaultUpdater } = require('./hakimi-updater');
+      const { getDefaultUpdater } = require('./hajimi-updater');
       const opts = options && typeof options === 'object' ? options : {};
       return await getDefaultUpdater().checkAndStageUpgrade({
         manual: true,
@@ -593,11 +593,11 @@ function registerIpcOnce() {
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-upgrade-install', async (event) => {
+  ipcMain.handle('context-meter:hajimi-upgrade-install', async (event) => {
     const denied = rejectIfRemoteUpgradeSender(event);
     if (denied) return denied;
     try {
-      const { getDefaultUpdater } = require('./hakimi-updater');
+      const { getDefaultUpdater } = require('./hajimi-updater');
       return getDefaultUpdater().installStagedUpgrade();
     } catch (e) {
       return { ok: false, error: e.message };
@@ -613,55 +613,55 @@ function registerIpcOnce() {
     return null;
   };
 
-  ipcMain.handle('context-meter:hakimi-icon-status', async (event, options) => {
+  ipcMain.handle('context-meter:hajimi-icon-status', async (event, options) => {
     const denied = rejectIfRemoteIconSender(event);
     if (denied) return denied;
     try {
-      const { getIconStatus } = require('./hakimi-icon-manager');
+      const { getIconStatus } = require('./hajimi-icon-manager');
       return getIconStatus(options && typeof options === 'object' ? options : {});
     } catch (e) {
       return { ok: false, error: e.message };
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-icon-pick', async (event) => {
+  ipcMain.handle('context-meter:hajimi-icon-pick', async (event) => {
     const denied = rejectIfRemoteIconSender(event);
     if (denied) return denied;
     try {
-      const { pickIconFileDialog } = require('./hakimi-icon-manager');
+      const { pickIconFileDialog } = require('./hajimi-icon-manager');
       return await pickIconFileDialog(resolveTargetWindow(event.sender));
     } catch (e) {
       return { ok: false, error: e.message };
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-icon-preview', async (event, payload) => {
+  ipcMain.handle('context-meter:hajimi-icon-preview', async (event, payload) => {
     const denied = rejectIfRemoteIconSender(event);
     if (denied) return denied;
     try {
-      const { previewCustomIcon } = require('./hakimi-icon-manager');
+      const { previewCustomIcon } = require('./hajimi-icon-manager');
       return await previewCustomIcon(payload && typeof payload === 'object' ? payload : {});
     } catch (e) {
       return { ok: false, error: e.message };
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-icon-apply', async (event, payload) => {
+  ipcMain.handle('context-meter:hajimi-icon-apply', async (event, payload) => {
     const denied = rejectIfRemoteIconSender(event);
     if (denied) return denied;
     try {
-      const { applyCustomIcon } = require('./hakimi-icon-manager');
+      const { applyCustomIcon } = require('./hajimi-icon-manager');
       return await applyCustomIcon(payload && typeof payload === 'object' ? payload : {});
     } catch (e) {
       return { ok: false, error: e.message };
     }
   });
 
-  ipcMain.handle('context-meter:hakimi-icon-restore', async (event, payload) => {
+  ipcMain.handle('context-meter:hajimi-icon-restore', async (event, payload) => {
     const denied = rejectIfRemoteIconSender(event);
     if (denied) return denied;
     try {
-      const { restoreDefaultIcon } = require('./hakimi-icon-manager');
+      const { restoreDefaultIcon } = require('./hajimi-icon-manager');
       return await restoreDefaultIcon(payload && typeof payload === 'object' ? payload : {});
     } catch (e) {
       return { ok: false, error: e.message };
@@ -1051,8 +1051,8 @@ function isHostRunInBackgroundEnabled() {
       } catch {}
     }
     if (!storagePath) {
-      const overrideUserData = process.env && process.env.HAKIMI_USER_DATA_DIR
-        ? String(process.env.HAKIMI_USER_DATA_DIR).trim()
+      const overrideUserData = process.env && process.env.HAJIMI_USER_DATA_DIR
+        ? String(process.env.HAJIMI_USER_DATA_DIR).trim()
         : '';
       if (overrideUserData) {
         storagePath = path.join(path.resolve(overrideUserData), 'app_storage.json');
@@ -1061,7 +1061,7 @@ function isHostRunInBackgroundEnabled() {
         const appData = process.env.APPDATA || (process.platform === 'darwin'
           ? path.join(home, 'Library', 'Application Support')
           : path.join(home, '.config'));
-        storagePath = path.join(appData, 'Hakimi', 'app_storage.json');
+        storagePath = path.join(appData, 'Hajimi', 'app_storage.json');
       }
     }
     if (!fs.existsSync(storagePath)) return false;

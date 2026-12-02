@@ -288,7 +288,7 @@ function buildSyntheticLinuxCliArm64() {
 }
 
 test('meter-cli-unlock detects & patches Linux ELF64 x86-64 PIE agy CLI region unlock cleanly', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cli-x64-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cli-x64-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const stateDir = path.join(tmp, 'state');
@@ -321,14 +321,14 @@ test('meter-cli-unlock detects & patches Linux ELF64 x86-64 PIE agy CLI region u
     assert.equal(res.changed, true);
     assert.equal(res.format, 'ELF64');
     assert.equal(res.arch, 'x86-64');
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hajimi)']);
     assert.equal(res.analysis.status, 'patched');
     assert.equal(res.analysis.homeDirPatch.status, 'patched');
 
     const disk = fs.readFileSync(cliBin);
     assert.equal(disk[fx.inelBranchOff], 0x90);
     assert.equal(disk[fx.inelBranchOff + 1], 0xe9);
-    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hakimi');
+    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hajimi');
     assert.deepEqual(disk.subarray(fx.alwCmp, fx.alwCmp + 25), origAllowed);
     assert.deepEqual(disk.subarray(fx.canaryOff, fx.canaryOff + 11), origCanary);
     assert.equal(fs.existsSync(path.join(homeDir, '.gemini', 'config', 'config.json')), false);
@@ -366,7 +366,7 @@ test('meter-cli-unlock detects & patches Linux ELF64 x86-64 PIE agy CLI region u
 });
 
 test('meter-cli-unlock patches Linux ELF64 arm64 agy CLI region unlock cleanly', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cli-a64-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cli-a64-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const stateDir = path.join(tmp, 'state');
@@ -388,7 +388,7 @@ test('meter-cli-unlock patches Linux ELF64 arm64 agy CLI region unlock cleanly',
     });
     assert.equal(res.ok, true, res.error);
     assert.equal(res.changed, true);
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hajimi)']);
     assert.equal(res.analysis.format, 'ELF64');
     assert.equal(res.analysis.arch, 'arm64');
     assert.equal(res.analysis.status, 'patched');
@@ -397,7 +397,7 @@ test('meter-cli-unlock patches Linux ELF64 arm64 agy CLI region unlock cleanly',
     const disk = fs.readFileSync(cliBin);
     assert.equal(disk.readUInt32LE(fx.alwP + 4), origAllowedWord);
     assert.equal(((disk.readUInt32LE(fx.inelBranchOff) & 0xfc000000) >>> 0), 0x14000000);
-    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hakimi');
+    assert.equal(disk.subarray(fx.homeDirOff, fx.homeDirOff + 7).toString('ascii'), '.hajimi');
     assert.deepEqual(disk.subarray(fx.canaryOff, fx.canaryOff + 8), origCanary);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -411,7 +411,7 @@ test('unlock/agy-cli/agy-patch.py matches Node ELF64 CLI region unlock on both x
     return;
   }
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-agy-py-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-agy-py-'));
   try {
     const pyScript = path.join(ROOT, 'unlock', 'agy-cli', 'agy-patch.py');
     for (const [label, fx] of [
@@ -444,8 +444,8 @@ test('unlock/agy-cli/agy-patch.py matches Node ELF64 CLI region unlock on both x
   }
 });
 
-test('build-hakimi.sh --cli-only patches Linux ELF64 agy CLI without requiring macOS desktop bundle or codesign', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-sh-cli-'));
+test('build-hajimi.sh --cli-only patches Linux ELF64 agy CLI without requiring macOS desktop bundle or codesign', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-sh-cli-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const stateDir = path.join(tmp, 'state');
@@ -456,17 +456,17 @@ test('build-hakimi.sh --cli-only patches Linux ELF64 agy CLI without requiring m
 
     const res = spawnSync(
       'bash',
-      [path.join(ROOT, 'build-hakimi.sh'), '--cli-only', '--cli-bin', cliBin],
+      [path.join(ROOT, 'build-hajimi.sh'), '--cli-only', '--cli-bin', cliBin],
       {
         encoding: 'utf8',
         env: {
           ...process.env,
           HOME: homeDir,
-          HAKIMI_STATE_DIR: stateDir,
+          HAJIMI_STATE_DIR: stateDir,
         },
       }
     );
-    assert.equal(res.status, 0, `build-hakimi.sh --cli-only failed: ${res.stderr}\n${res.stdout}`);
+    assert.equal(res.status, 0, `build-hajimi.sh --cli-only failed: ${res.stderr}\n${res.stdout}`);
     const after = cli.analyzeAgyCli(cliBin, { homeDir, stateDir });
     assert.equal(after.status, 'patched');
     assert.equal(after.regionUnlock.status, 'patched');
@@ -475,15 +475,15 @@ test('build-hakimi.sh --cli-only patches Linux ELF64 agy CLI without requiring m
   }
 });
 
-test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore agy + hub language_server, and enforce guards', (t) => {
+test('linux/hajimi-linux.py and hajimi-linux.sh pass syntax check, patch/restore agy + hub language_server, and enforce guards', (t) => {
   const pyCheck = spawnSync('python3', ['--version'], { encoding: 'utf8' });
   if (pyCheck.status !== 0) {
     t.skip('python3 not available in test environment');
     return;
   }
 
-  const pyScript = path.join(ROOT, 'linux', 'hakimi-linux.py');
-  const shScript = path.join(ROOT, 'linux', 'hakimi-linux.sh');
+  const pyScript = path.join(ROOT, 'linux', 'hajimi-linux.py');
+  const shScript = path.join(ROOT, 'linux', 'hajimi-linux.sh');
 
   // 1. Syntax checks for both Python script and bash wrapper
   const astCheck = spawnSync(
@@ -491,10 +491,10 @@ test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore
     ['-c', 'import ast, sys; ast.parse(open(sys.argv[1], encoding="utf-8").read(), sys.argv[1])', pyScript],
     { encoding: 'utf8' }
   );
-  assert.equal(astCheck.status, 0, `hakimi-linux.py AST parse failed: ${astCheck.stderr}`);
+  assert.equal(astCheck.status, 0, `hajimi-linux.py AST parse failed: ${astCheck.stderr}`);
 
   const bashCheck = spawnSync('bash', ['-n', shScript], { encoding: 'utf8' });
-  assert.equal(bashCheck.status, 0, `hakimi-linux.sh bash -n failed: ${bashCheck.stderr}`);
+  assert.equal(bashCheck.status, 0, `hajimi-linux.sh bash -n failed: ${bashCheck.stderr}`);
 
   // Verify systemd ExecStart escaping handles %, quotes, backslashes, and rejects newlines
   const escCheck = spawnSync(
@@ -519,7 +519,7 @@ test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore
   );
   assert.equal(escCheck.status, 0, `escape_systemd_exec_arg check failed: ${escCheck.stderr}`);
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-linux-tool-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-linux-tool-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const stateDir = path.join(tmp, 'state');
@@ -545,7 +545,7 @@ test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore
     const env = {
       ...process.env,
       HOME: homeDir,
-      HAKIMI_LINUX_STATE_DIR: stateDir,
+      HAJIMI_LINUX_STATE_DIR: stateDir,
       AGY_CLI_BIN: '',
     };
     const runTool = (args, useShell = false) =>
@@ -605,7 +605,7 @@ test('linux/hakimi-linux.py and hakimi-linux.sh pass syntax check, patch/restore
     assert.equal(((diskA64.readUInt32LE(fxA64.inelBranchOff) & 0xfc000000) >>> 0), 0x14000000);
     assert.deepEqual(diskA64.subarray(fxA64.canaryOff, fxA64.canaryOff + 8), origA64Canary);
 
-    // Cross-check with Node engine (linux/hakimi-linux.py applies region unlock only)
+    // Cross-check with Node engine (linux/hajimi-linux.py applies region unlock only)
     assert.equal(cli.analyzeAgyCli(agyBin, { homeDir, stateDir, homeDirName: '.gemini' }).status, 'patched');
     assert.equal(cli.analyzeAgyCli(hubLsBin, { homeDir, stateDir, homeDirName: '.gemini' }).status, 'patched');
 

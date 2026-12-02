@@ -10,7 +10,7 @@ const modulesConfig = require('../payload/dist/modules-config');
 const regionUnlock = require('../payload/dist/meter-region-unlock');
 const enhance = require('../payload/dist/meter-enhance');
 const cliUnlock = require('../payload/dist/meter-cli-unlock');
-const hakimiCodesign = require('../payload/dist/hakimi-codesign');
+const hajimiCodesign = require('../payload/dist/hajimi-codesign');
 
 function readInfoPlistJson(plistPath) {
   if (!plistPath || !fs.existsSync(plistPath)) return null;
@@ -131,79 +131,79 @@ function runDoctor(options = {}) {
   }
 
   // 2. Target 哈基米.app inspection
-  const hakimiApp = path.resolve(options.appPath || asarEngine.getHakimiAppPath());
-  const hakimiPlist = path.join(hakimiApp, 'Contents', 'Info.plist');
-  const hakimiAsar = path.join(hakimiApp, 'Contents', 'Resources', 'app.asar');
-  const hakimiLs = path.join(hakimiApp, 'Contents', 'Resources', 'bin', 'language_server');
+  const hajimiApp = path.resolve(options.appPath || asarEngine.getHajimiAppPath());
+  const hajimiPlist = path.join(hajimiApp, 'Contents', 'Info.plist');
+  const hajimiAsar = path.join(hajimiApp, 'Contents', 'Resources', 'app.asar');
+  const hajimiLs = path.join(hajimiApp, 'Contents', 'Resources', 'bin', 'language_server');
   const expectedHomeDir = asarEngine.resolveHomeDirName({
     homeDirName: options.homeDirName,
-    appPath: fs.existsSync(hakimiApp) ? hakimiApp : null,
+    appPath: fs.existsSync(hajimiApp) ? hajimiApp : null,
   });
   let asarMods = null;
 
-  if (!fs.existsSync(hakimiApp)) {
+  if (!fs.existsSync(hajimiApp)) {
     push(
-      'hakimi_bundle',
+      'hajimi_bundle',
       options.allowMissing ? 'WARN' : 'FAIL',
-      'hakimi.app 安装状态',
-      `未找到目标副本: ${hakimiApp}（可运行 bash ./build-hakimi.sh 构建）`
+      'hajimi.app 安装状态',
+      `未找到目标副本: ${hajimiApp}（可运行 bash ./build-hajimi.sh 构建）`
     );
   } else {
-    const vs = modulesConfig.checkAppVersionSync({ officialPlist, hakimiPlist });
+    const vs = modulesConfig.checkAppVersionSync({ officialPlist, hajimiPlist });
     if (vs.outdated) {
       push(
-        'hakimi_version_sync',
+        'hajimi_version_sync',
         'WARN',
         '版本同步检查',
-        `官方 v${vs.officialVersion} 领先于 hakimi.app v${vs.hakimiVersion}，建议运行: bash ./build-hakimi.sh`,
+        `官方 v${vs.officialVersion} 领先于 hajimi.app v${vs.hajimiVersion}，建议运行: bash ./build-hajimi.sh`,
         vs
       );
-    } else if (vs.hakimiAhead) {
+    } else if (vs.hajimiAhead) {
       push(
-        'hakimi_version_sync',
+        'hajimi_version_sync',
         'OK',
         '版本同步检查',
-        `v${vs.hakimiVersion} (通过官方更新源领先于本机 /Applications/Antigravity.app v${vs.officialVersion})`,
+        `v${vs.hajimiVersion} (通过官方更新源领先于本机 /Applications/Antigravity.app v${vs.officialVersion})`,
         vs
       );
     } else {
       push(
-        'hakimi_version_sync',
+        'hajimi_version_sync',
         'OK',
         '版本同步检查',
-        `v${vs.hakimiVersion || '?'}${vs.officialVersion ? ` (与官方 v${vs.officialVersion} 同步)` : ''}`,
+        `v${vs.hajimiVersion || '?'}${vs.officialVersion ? ` (与官方 v${vs.officialVersion} 同步)` : ''}`,
         vs
       );
     }
 
-    const hakPlistObj = readInfoPlistJson(hakimiPlist);
-    const hakExpectedHash = getPlistAsarHash(hakPlistObj);
-    if (!fs.existsSync(hakimiAsar)) {
-      push('hakimi_integrity', 'FAIL', '哈基米 ASAR 完整性', `缺少 ${hakimiAsar}`);
+    const appPlist = readInfoPlistJson(hajimiPlist);
+    const expectedAsarHash = getPlistAsarHash(appPlist);
+    if (!fs.existsSync(hajimiAsar)) {
+      push('hajimi_integrity', 'FAIL', '哈基米 ASAR 完整性', `缺少 ${hajimiAsar}`);
     } else {
       try {
-        const hakActualHash = asarEngine.computeAsarHeaderSha256(hakimiAsar);
-        if (hakExpectedHash && hakActualHash === hakExpectedHash) {
-          push('hakimi_integrity', 'OK', '哈基米 ASAR 完整性', `ElectronAsarIntegrity 摘要匹配 (${hakActualHash.slice(0, 12)}…)`);
+        const actualAsarHash = asarEngine.computeAsarHeaderSha256(hajimiAsar);
+        if (expectedAsarHash && actualAsarHash === expectedAsarHash) {
+          push('hajimi_integrity', 'OK', '哈基米 ASAR 完整性', `ElectronAsarIntegrity 摘要匹配 (${actualAsarHash.slice(0, 12)}…)`);
         } else {
           push(
-            'hakimi_integrity',
+            'hajimi_integrity',
             'FAIL',
             '哈基米 ASAR 完整性',
-            `Info.plist hash=${hakExpectedHash || 'none'} 与实际 ${hakActualHash} 不一致`
+            `Info.plist hash=${expectedAsarHash || 'none'} 与实际 ${actualAsarHash} 不一致`
           );
         }
       } catch (e) {
-        push('hakimi_integrity', 'FAIL', '哈基米 ASAR 完整性', `读取异常: ${e.message}`);
+        push('hajimi_integrity', 'FAIL', '哈基米 ASAR 完整性', `读取异常: ${e.message}`);
       }
 
-      const mods = modulesConfig.inspectDiskModules(hakimiAsar);
+      const mods = modulesConfig.inspectDiskModules(hajimiAsar);
       asarMods = mods;
       if (mods.meterReady && mods.chineseReady) {
-        push('hakimi_asar_modules', 'OK', '注入模块就绪度', 'Context Meter 监控与简体中文汉化已就绪');
+        push('hajimi_asar_modules', 'OK', '注入模块就绪度', 'Context Meter 监控与简体中文汉化已就绪');
       } else {
         push(
-          'hakimi_asar_modules',
+          'hajimi_asar_modules',
           'FAIL',
           '注入模块就绪度',
           `模块状态异常 (meterReady=${mods.meterReady}, chineseReady=${mods.chineseReady}, chinese=${mods.chineseReason || mods.chineseStatus})`
@@ -211,7 +211,7 @@ function runDoctor(options = {}) {
       }
 
       try {
-        const entries = asarEngine.builtinAsar.listPackage(hakimiAsar);
+        const entries = asarEngine.builtinAsar.listPackage(hajimiAsar);
         const missingNew = [
           '/dist/binary-utils.js',
           '/dist/meter-region-unlock.js',
@@ -220,63 +220,63 @@ function runDoctor(options = {}) {
         ].filter((p) => !entries.includes(p));
         if (missingNew.length === 0) {
           push(
-            'hakimi_asar_payload',
+            'hajimi_asar_payload',
             'OK',
             '内置扩展载荷',
             '已包含公共二进制解析器、自适应地区解锁、CLI 解锁与 SSH 远端自动解锁模块'
           );
         } else {
           push(
-            'hakimi_asar_payload',
+            'hajimi_asar_payload',
             'WARN',
             '内置扩展载荷',
-            `当前已安装的 app.asar 尚未包含 ${missingNew.join(', ')}（构建于此次更新前），建议运行 bash ./build-hakimi.sh 更新`
+            `当前已安装的 app.asar 尚未包含 ${missingNew.join(', ')}（构建于此次更新前），建议运行 bash ./build-hajimi.sh 更新`
           );
         }
       } catch (e) {
-        push('hakimi_asar_payload', 'WARN', '内置扩展载荷', `列表读取异常: ${e.message}`);
+        push('hajimi_asar_payload', 'WARN', '内置扩展载荷', `列表读取异常: ${e.message}`);
       }
 
       if (mods.sshSupported) {
         if (mods.sshReady) {
-          push('hakimi_ssh_hooks', 'OK', 'Remote SSH 远端钩子', 'bootstrapScript 与 remoteManager 钩子已就绪');
+          push('hajimi_ssh_hooks', 'OK', 'Remote SSH 远端钩子', 'bootstrapScript 与 remoteManager 钩子已就绪');
         } else {
           push(
-            'hakimi_ssh_hooks',
+            'hajimi_ssh_hooks',
             'WARN',
             'Remote SSH 远端钩子',
-            '检测到客户端支持 Remote SSH，但当前副本未注入远端自动解锁钩子，建议运行 bash ./build-hakimi.sh 更新'
+            '检测到客户端支持 Remote SSH，但当前副本未注入远端自动解锁钩子，建议运行 bash ./build-hajimi.sh 更新'
           );
         }
       } else {
-        push('hakimi_ssh_hooks', 'OK', 'Remote SSH 远端钩子', '当前官方版本未含 Remote SSH 远端模块（跳过）');
+        push('hajimi_ssh_hooks', 'OK', 'Remote SSH 远端钩子', '当前官方版本未含 Remote SSH 远端模块（跳过）');
       }
 
       if (mods.updaterSupported) {
         if (mods.updaterReady) {
-          push('hakimi_updater', 'OK', '双源自更新接管', 'dist/updater.js 已安全接管（禁用 Squirrel.Mac 误覆盖）');
+          push('hajimi_updater', 'OK', '双源自更新接管', 'dist/updater.js 已安全接管（禁用 Squirrel.Mac 误覆盖）');
         } else {
           push(
-            'hakimi_updater',
+            'hajimi_updater',
             'WARN',
             '双源自更新接管',
-            '当前副本尚未接管 dist/updater.js，建议运行 bash ./build-hakimi.sh 更新'
+            '当前副本尚未接管 dist/updater.js，建议运行 bash ./build-hajimi.sh 更新'
           );
         }
       }
 
-      const bundleId = hakPlistObj?.CFBundleIdentifier || null;
-      const bundleName = hakPlistObj?.CFBundleName || null;
-      const displayName = hakPlistObj?.CFBundleDisplayName || null;
-      const execName = hakPlistObj?.CFBundleExecutable || null;
-      const macosDir = path.join(hakimiApp, 'Contents', 'MacOS');
+      const bundleId = appPlist?.CFBundleIdentifier || null;
+      const bundleName = appPlist?.CFBundleName || null;
+      const displayName = appPlist?.CFBundleDisplayName || null;
+      const execName = appPlist?.CFBundleExecutable || null;
+      const macosDir = path.join(hajimiApp, 'Contents', 'MacOS');
       const hasMacosDir = fs.existsSync(macosDir);
       const expectedExecPath = path.join(macosDir, asarEngine.DEFAULT_EXECUTABLE_NAME);
-      const urlSchemes = Array.isArray(hakPlistObj?.CFBundleURLTypes)
-        ? hakPlistObj.CFBundleURLTypes.flatMap((t) => (Array.isArray(t?.CFBundleURLSchemes) ? t.CFBundleURLSchemes : []))
+      const urlSchemes = Array.isArray(appPlist?.CFBundleURLTypes)
+        ? appPlist.CFBundleURLTypes.flatMap((t) => (Array.isArray(t?.CFBundleURLSchemes) ? t.CFBundleURLSchemes : []))
         : [];
 
-      const frameworksDir = path.join(hakimiApp, 'Contents', 'Frameworks');
+      const frameworksDir = path.join(hajimiApp, 'Contents', 'Frameworks');
       const helperApps = [];
       const helperProblems = [];
       if (fs.existsSync(frameworksDir)) {
@@ -319,7 +319,7 @@ function runDoctor(options = {}) {
       if (bundleId || execName || mods.userDataSupported || helperApps.length > 0) {
         const bundleIdOk = !bundleId || bundleId === asarEngine.DEFAULT_BUNDLE_ID;
         const bundleNameOk = !bundleName || bundleName === asarEngine.DEFAULT_APP_NAME;
-        const displayNameOk = !displayName || displayName === asarEngine.DEFAULT_APP_NAME;
+        const displayNameOk = !displayName || displayName === asarEngine.DEFAULT_BUNDLE_DISPLAY_NAME;
         const execNameOk = !execName || execName === asarEngine.DEFAULT_EXECUTABLE_NAME;
         const execFileOk = !hasMacosDir || fs.existsSync(expectedExecPath);
         const execOk = execNameOk && execFileOk;
@@ -334,10 +334,10 @@ function runDoctor(options = {}) {
           const helperSummary =
             helperApps.length > 0 ? `, helpers=${helperApps.length} (${asarEngine.DEFAULT_APP_NAME} Helper*)` : '';
           push(
-            'hakimi_coexistence',
+            'hajimi_coexistence',
             'OK',
             '多开隔离配置',
-            `App=${displayName || bundleName || asarEngine.DEFAULT_APP_NAME}, Exec=${execName || asarEngine.DEFAULT_EXECUTABLE_NAME}, Bundle ID=${bundleId || asarEngine.DEFAULT_BUNDLE_ID}, userData=${mods.userDataDirName || asarEngine.DEFAULT_USER_DATA_DIR_NAME}, scheme=${mods.protocolScheme || urlSchemes[0] || asarEngine.DEFAULT_URL_SCHEME}${helperSummary}`
+            `App=${bundleName || displayName || asarEngine.DEFAULT_APP_NAME}, Exec=${execName || asarEngine.DEFAULT_EXECUTABLE_NAME}, Bundle ID=${bundleId || asarEngine.DEFAULT_BUNDLE_ID}, userData=${mods.userDataDirName || asarEngine.DEFAULT_USER_DATA_DIR_NAME}, scheme=${mods.protocolScheme || urlSchemes[0] || asarEngine.DEFAULT_URL_SCHEME}${helperSummary}`
           );
         } else {
           const helperDetail = helperProblems.length > 0 ? `, helpers=[${helperProblems.join('; ')}]` : '';
@@ -345,10 +345,10 @@ function runDoctor(options = {}) {
             ? `, 缺少 Contents/MacOS/${asarEngine.DEFAULT_EXECUTABLE_NAME}`
             : '';
           push(
-            'hakimi_coexistence',
+            'hajimi_coexistence',
             'FAIL',
             '多开隔离配置',
-            `App=${displayName || 'none'}/${bundleName || 'none'} (期望 ${asarEngine.DEFAULT_APP_NAME}), Exec=${execName || 'none'} (期望 ${asarEngine.DEFAULT_EXECUTABLE_NAME})${execDetail}, Bundle ID=${bundleId || 'none'} (期望 ${asarEngine.DEFAULT_BUNDLE_ID}), schemes=[${urlSchemes.join(',')}], userData=${mods.userDataDirName || 'none'}(ready=${mods.userDataReady})${helperDetail}`
+            `BundleName=${bundleName || 'none'} (期望 ${asarEngine.DEFAULT_APP_NAME}), DisplayName=${displayName || 'none'} (期望 ${asarEngine.DEFAULT_BUNDLE_DISPLAY_NAME}), Exec=${execName || 'none'} (期望 ${asarEngine.DEFAULT_EXECUTABLE_NAME})${execDetail}, Bundle ID=${bundleId || 'none'} (期望 ${asarEngine.DEFAULT_BUNDLE_ID}), schemes=[${urlSchemes.join(',')}], userData=${mods.userDataDirName || 'none'}(ready=${mods.userDataReady})${helperDetail}`
           );
         }
       }
@@ -356,7 +356,7 @@ function runDoctor(options = {}) {
 
     if (!options.skipCodesign && process.platform === 'darwin') {
       try {
-        const frameworksDir = path.join(hakimiApp, 'Contents', 'Frameworks');
+        const frameworksDir = path.join(hajimiApp, 'Contents', 'Frameworks');
         if (fs.existsSync(frameworksDir)) {
           for (const entry of fs.readdirSync(frameworksDir, { withFileTypes: true })) {
             if (entry.isDirectory() && /helper.*\.app$/i.test(entry.name)) {
@@ -366,44 +366,44 @@ function runDoctor(options = {}) {
             }
           }
         }
-        execFileSync('codesign', ['--verify', '--strict', hakimiApp], { stdio: 'pipe' });
-        const sigInfo = hakimiCodesign.inspectAppSignature(hakimiApp);
+        execFileSync('codesign', ['--verify', '--strict', hajimiApp], { stdio: 'pipe' });
+        const sigInfo = hajimiCodesign.inspectAppSignature(hajimiApp);
         let signDetail = 'codesign --verify --strict 通过';
         if (sigInfo.isPersistentCert) {
           signDetail = `codesign --verify --strict 通过（固定证书: ${sigInfo.leafAuthority}，重 patch / 升级保留系统权限）`;
         } else if (sigInfo.isAdhoc) {
           signDetail = 'codesign --verify --strict 通过（ad-hoc 临时签名，重 patch 后系统隐私权限需重新授权）';
         }
-        push('hakimi_codesign', 'OK', 'macOS 代码签名', signDetail);
+        push('hajimi_codesign', 'OK', 'macOS 代码签名', signDetail);
       } catch (e) {
         const msg = (e.stderr ? e.stderr.toString('utf8').trim() : '') || e.message;
-        push('hakimi_codesign', 'FAIL', 'macOS 代码签名', `签名校验失败: ${msg}`);
+        push('hajimi_codesign', 'FAIL', 'macOS 代码签名', `签名校验失败: ${msg}`);
       }
     }
 
-    if (!fs.existsSync(hakimiLs)) {
-      push('hakimi_region_unlock', 'FAIL', 'language_server 二进制', `缺少 ${hakimiLs}`);
+    if (!fs.existsSync(hajimiLs)) {
+      push('hajimi_region_unlock', 'FAIL', 'language_server 二进制', `缺少 ${hajimiLs}`);
     } else {
       try {
-        const reg = regionUnlock.analyzeRegionUnlock(hakimiLs, { quiet: true });
+        const reg = regionUnlock.analyzeRegionUnlock(hajimiLs, { quiet: true });
         if (reg.status === 'patched') {
-          push('hakimi_region_unlock', 'OK', '账号地区解锁补丁', `已生效 (${reg.va || 'ValidateAndOnboardAccount'})`);
+          push('hajimi_region_unlock', 'OK', '账号地区解锁补丁', `已生效 (${reg.va || 'ValidateAndOnboardAccount'})`);
         } else {
-          push('hakimi_region_unlock', 'FAIL', '账号地区解锁补丁', `未处于已解锁状态: ${reg.status} (${reg.reason || ''})`);
+          push('hajimi_region_unlock', 'FAIL', '账号地区解锁补丁', `未处于已解锁状态: ${reg.status} (${reg.reason || ''})`);
         }
       } catch (e) {
-        push('hakimi_region_unlock', 'FAIL', '账号地区解锁补丁', `分析失败: ${e.message}`);
+        push('hajimi_region_unlock', 'FAIL', '账号地区解锁补丁', `分析失败: ${e.message}`);
       }
 
       try {
-        const lsHome = regionUnlock.analyzeHomeDirPatch(hakimiLs, { homeDirName: expectedHomeDir });
+        const lsHome = regionUnlock.analyzeHomeDirPatch(hajimiLs, { homeDirName: expectedHomeDir });
         const asarHomeOk =
           !asarMods ||
           !asarMods.homeDirSupported ||
           (asarMods.homeDirReady && asarMods.homeDirName === expectedHomeDir);
         if (lsHome.ok && lsHome.status === 'patched' && asarHomeOk) {
           push(
-            'hakimi_home_dir',
+            'hajimi_home_dir',
             'OK',
             '数据根目录配置',
             `~/${expectedHomeDir}（language_server ${lsHome.coreSiteCount + lsHome.sandboxSiteCount} 处位点 + app.asar 均已生效）`
@@ -417,14 +417,14 @@ function runDoctor(options = {}) {
             ? `ls=${lsHome.currentName}->${lsHome.targetName}(${lsHome.status})`
             : `ls=${lsHome.error || lsHome.status}`;
           push(
-            'hakimi_home_dir',
+            'hajimi_home_dir',
             'FAIL',
             '数据根目录配置',
             `期望 ~/${expectedHomeDir}，实际 ${lsDetail}, ${asarDetail}`
           );
         }
       } catch (e) {
-        push('hakimi_home_dir', 'WARN', '数据根目录配置', `检测异常: ${e.message}`);
+        push('hajimi_home_dir', 'WARN', '数据根目录配置', `检测异常: ${e.message}`);
       }
 
       if (!options.skipProcess) {
@@ -433,17 +433,17 @@ function runDoctor(options = {}) {
             encoding: 'utf8',
             env: { ...process.env, LANG: 'en_US.UTF-8', LC_CTYPE: 'UTF-8' },
           });
-          const procs = enhance.parseMacPsOutput(psOut, hakimiLs);
+          const procs = enhance.parseMacPsOutput(psOut, hajimiLs);
           push(
-            'hakimi_process',
+            'hajimi_process',
             'OK',
             '运行进程检测',
             procs.length > 0
               ? `检测到 ${procs.length} 个运行中的 language_server 进程 (PID: ${procs.map((p) => p.pid).join(', ')})`
-              : '当前未运行 hakimi.app language_server'
+              : '当前未运行 hajimi.app language_server'
           );
         } catch (e) {
-          push('hakimi_process', 'WARN', '运行进程检测', `ps 查询异常: ${e.message}`);
+          push('hajimi_process', 'WARN', '运行进程检测', `ps 查询异常: ${e.message}`);
         }
       }
     }
@@ -488,7 +488,7 @@ function runDoctor(options = {}) {
     ok: counts.fail === 0,
     checkedAt: new Date().toISOString(),
     officialApp,
-    hakimiApp,
+    hajimiApp,
     counts,
     checks,
   };
@@ -496,9 +496,9 @@ function runDoctor(options = {}) {
 
 function formatReport(report) {
   const lines = [
-    `antigravity-hakimi-renamed doctor (${report.checkedAt})`,
+    `antigravity-hajimi-renamed doctor (${report.checkedAt})`,
     `Official: ${report.officialApp}`,
-    `Hakimi:   ${report.hakimiApp}`,
+    `Hajimi:   ${report.hajimiApp}`,
     '',
   ];
   for (const c of report.checks) {

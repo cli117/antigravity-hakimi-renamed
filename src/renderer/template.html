@@ -246,25 +246,25 @@
         </div>
 
         <!-- 0. 自动更新（官方反重力 & 哈基米） -->
-        <div class="ctx-settings-card" id="hakimi-upgrade-card">
+        <div class="ctx-settings-card" id="hajimi-upgrade-card">
           <div class="ctx-settings-card-hdr">
             <div class="ctx-settings-card-title" data-i18n="upgrade.card.title">🚀 自动更新（反重力 &amp; 哈基米）</div>
-            <span id="hakimi-upgrade-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+            <span id="hajimi-upgrade-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
           </div>
-          <div id="hakimi-upgrade-desc" class="ctx-settings-card-desc" data-i18n="upgrade.card.desc">后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。</div>
-          <div id="hakimi-upgrade-meta" class="ctx-client-lang-note">—</div>
-          <div id="hakimi-upgrade-diag" class="hakimi-upgrade-diag" hidden>
-            <div id="hakimi-upgrade-diag-title" class="hakimi-upgrade-diag-title"></div>
-            <div id="hakimi-upgrade-diag-body" class="hakimi-upgrade-diag-body"></div>
+          <div id="hajimi-upgrade-desc" class="ctx-settings-card-desc" data-i18n="upgrade.card.desc">后台静默检测官方 Antigravity 与哈基米 main 更新并在独立沙盒完成补丁与验签，仅全部通过后提示重启替换；试构建失败时安全保留当前版本。</div>
+          <div id="hajimi-upgrade-meta" class="ctx-client-lang-note">—</div>
+          <div id="hajimi-upgrade-diag" class="hajimi-upgrade-diag" hidden>
+            <div id="hajimi-upgrade-diag-title" class="hajimi-upgrade-diag-title"></div>
+            <div id="hajimi-upgrade-diag-body" class="hajimi-upgrade-diag-body"></div>
           </div>
           <div class="ctx-settings-card-actions">
-            <button id="btn-hakimi-upgrade-install" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="upgrade.btn.install">立即重启并更新</button>
-            <button id="btn-hakimi-upgrade-sync" class="unlock-btn unlock-btn-primary" type="button" data-i18n="upgrade.btn.sync">立即检查更新</button>
-            <button id="btn-hakimi-upgrade-force-main" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.forceMain">强制同步远程 main</button>
-            <button id="btn-hakimi-upgrade-copy-diag" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.copyDiag">复制诊断</button>
+            <button id="btn-hajimi-upgrade-install" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="upgrade.btn.install">立即重启并更新</button>
+            <button id="btn-hajimi-upgrade-sync" class="unlock-btn unlock-btn-primary" type="button" data-i18n="upgrade.btn.sync">立即检查更新</button>
+            <button id="btn-hajimi-upgrade-force-main" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.forceMain">强制同步远程 main</button>
+            <button id="btn-hajimi-upgrade-copy-diag" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="upgrade.btn.copyDiag">复制诊断</button>
           </div>
-          <div id="hakimi-upgrade-result" class="unlock-result-box" style="display:none;">
-            <div id="hakimi-upgrade-result-text" class="unlock-result-text"></div>
+          <div id="hajimi-upgrade-result" class="unlock-result-box" style="display:none;">
+            <div id="hajimi-upgrade-result-text" class="unlock-result-text"></div>
           </div>
         </div>
 
@@ -326,46 +326,46 @@
         </div>
 
         <!-- 4. 应用图标自定义（哈基米） -->
-        <div class="ctx-settings-card" id="hakimi-icon-card" hidden>
+        <div class="ctx-settings-card" id="hajimi-icon-card" hidden>
           <div class="ctx-settings-card-hdr">
             <div class="ctx-settings-card-title" data-i18n="icon.card.title">🖼️ 应用图标（哈基米）</div>
-            <span id="hakimi-icon-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
+            <span id="hajimi-icon-badge" class="key-pill pill-muted" data-i18n="settings.common.reading">读取中…</span>
           </div>
-          <div id="hakimi-icon-desc" class="ctx-settings-card-desc" data-i18n="icon.card.desc">选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。</div>
-          <div id="hakimi-icon-dropzone" class="hakimi-icon-preview-row" role="region" aria-label="应用图标预览与拖放区" data-i18n-aria="icon.dropzoneAria">
-            <div class="hakimi-icon-tiles">
-              <div class="hakimi-icon-tile-group">
-                <button id="btn-hakimi-icon-tile-pick" class="hakimi-icon-tile" type="button" title="点击选择图片或拖入图片文件" data-i18n-title="icon.tilePickTitle">
-                  <img id="hakimi-icon-cur-img" class="hakimi-icon-img" alt="" hidden />
-                  <span id="hakimi-icon-cur-empty" class="hakimi-icon-empty">🖼️</span>
+          <div id="hajimi-icon-desc" class="ctx-settings-card-desc" data-i18n="icon.card.desc">选择或拖入本地图片（PNG / JPG / WebP / HEIC / ICNS）实时预览并替换 哈基米.app 图标；在沙盒完成签名校验后再原子冷替换重启，后续自动升级会自动沿用。</div>
+          <div id="hajimi-icon-dropzone" class="hajimi-icon-preview-row" role="region" aria-label="应用图标预览与拖放区" data-i18n-aria="icon.dropzoneAria">
+            <div class="hajimi-icon-tiles">
+              <div class="hajimi-icon-tile-group">
+                <button id="btn-hajimi-icon-tile-pick" class="hajimi-icon-tile" type="button" title="点击选择图片或拖入图片文件" data-i18n-title="icon.tilePickTitle">
+                  <img id="hajimi-icon-cur-img" class="hajimi-icon-img" alt="" hidden />
+                  <span id="hajimi-icon-cur-empty" class="hajimi-icon-empty">🖼️</span>
                 </button>
-                <span class="hakimi-icon-tile-cap" data-i18n="icon.cap.current">当前</span>
+                <span class="hajimi-icon-tile-cap" data-i18n="icon.cap.current">当前</span>
               </div>
-              <span id="hakimi-icon-arrow" class="hakimi-icon-arrow" hidden aria-hidden="true">→</span>
-              <div id="hakimi-icon-next-wrap" class="hakimi-icon-tile-group" hidden>
-                <div class="hakimi-icon-tile hakimi-icon-tile-next">
-                  <img id="hakimi-icon-next-img" class="hakimi-icon-img" alt="" hidden />
-                  <span id="hakimi-icon-next-empty" class="hakimi-icon-empty">…</span>
+              <span id="hajimi-icon-arrow" class="hajimi-icon-arrow" hidden aria-hidden="true">→</span>
+              <div id="hajimi-icon-next-wrap" class="hajimi-icon-tile-group" hidden>
+                <div class="hajimi-icon-tile hajimi-icon-tile-next">
+                  <img id="hajimi-icon-next-img" class="hajimi-icon-img" alt="" hidden />
+                  <span id="hajimi-icon-next-empty" class="hajimi-icon-empty">…</span>
                 </div>
-                <span class="hakimi-icon-tile-cap" data-i18n="icon.cap.preview">新图标</span>
+                <span class="hajimi-icon-tile-cap" data-i18n="icon.cap.preview">新图标</span>
               </div>
             </div>
-            <div class="hakimi-icon-meta-col">
-              <div id="hakimi-icon-meta" class="hakimi-icon-meta">—</div>
-              <label id="hakimi-icon-mask-wrap" class="hakimi-icon-mask-toggle" hidden>
-                <input id="chk-hakimi-icon-mask" type="checkbox" checked />
+            <div class="hajimi-icon-meta-col">
+              <div id="hajimi-icon-meta" class="hajimi-icon-meta">—</div>
+              <label id="hajimi-icon-mask-wrap" class="hajimi-icon-mask-toggle" hidden>
+                <input id="chk-hajimi-icon-mask" type="checkbox" checked />
                 <span data-i18n="icon.maskLabel">自动添加 macOS 圆角留白遮罩</span>
               </label>
             </div>
           </div>
           <div class="ctx-settings-card-actions">
-            <button id="btn-hakimi-icon-pick" class="unlock-btn unlock-btn-primary" type="button" data-i18n="icon.btn.pick">选择图片…</button>
-            <button id="btn-hakimi-icon-apply" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="icon.btn.apply">应用并重启生效</button>
-            <button id="btn-hakimi-icon-clear" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.clear">取消选择</button>
-            <button id="btn-hakimi-icon-restore" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.restore">恢复默认图标</button>
+            <button id="btn-hajimi-icon-pick" class="unlock-btn unlock-btn-primary" type="button" data-i18n="icon.btn.pick">选择图片…</button>
+            <button id="btn-hajimi-icon-apply" class="unlock-btn unlock-btn-upgrade" type="button" hidden data-i18n="icon.btn.apply">应用并重启生效</button>
+            <button id="btn-hajimi-icon-clear" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.clear">取消选择</button>
+            <button id="btn-hajimi-icon-restore" class="unlock-btn unlock-btn-secondary" type="button" hidden data-i18n="icon.btn.restore">恢复默认图标</button>
           </div>
-          <div id="hakimi-icon-result" class="unlock-result-box" style="display:none;">
-            <div id="hakimi-icon-result-text" class="unlock-result-text"></div>
+          <div id="hajimi-icon-result" class="unlock-result-box" style="display:none;">
+            <div id="hajimi-icon-result-text" class="unlock-result-text"></div>
           </div>
         </div>
 
@@ -471,7 +471,7 @@
     </div>
 
     <!-- 哈基米冷切更新确认模态弹窗 -->
-    <div id="hakimi-upgrade-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-upgrade-title">
+    <div id="hajimi-upgrade-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-upgrade-title">
       <div class="ag-modal-card">
         <div id="modal-upgrade-title" class="ag-modal-title" data-i18n="upgrade.modal.title">重启并应用更新</div>
         <div id="modal-upgrade-body" class="ag-modal-body"></div>
@@ -484,12 +484,12 @@
     </div>
 
     <!-- 哈基米应用图标替换/恢复确认模态弹窗 -->
-    <div id="hakimi-icon-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-icon-title">
+    <div id="hajimi-icon-modal" class="ag-modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-icon-title">
       <div class="ag-modal-card">
         <div id="modal-icon-title" class="ag-modal-title" data-i18n="icon.modal.applyTitle">替换应用图标并重启</div>
-        <div class="hakimi-icon-modal-row">
-          <div id="modal-icon-preview-box" class="hakimi-icon-tile hakimi-icon-tile-lg" hidden>
-            <img id="modal-icon-preview-img" class="hakimi-icon-img" alt="" />
+        <div class="hajimi-icon-modal-row">
+          <div id="modal-icon-preview-box" class="hajimi-icon-tile hajimi-icon-tile-lg" hidden>
+            <img id="modal-icon-preview-img" class="hajimi-icon-img" alt="" />
           </div>
           <div id="modal-icon-body" class="ag-modal-body"></div>
         </div>

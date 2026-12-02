@@ -21,10 +21,10 @@ const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 
 const OFFICIAL_BUNDLE_NAMES = new Set(['antigravity.app', 'antigravity.app.orig']);
-const UPGRADE_HELPER_FILE_NAME = 'hakimi-upgrade-helper.js';
-const UPGRADE_LOCK_FILE_NAME = 'hakimi-upgrade-cold.lock';
-const UPGRADE_RESULT_FILE_NAME = 'hakimi-upgrade-last-result.json';
-const UPGRADE_LOG_FILE_NAME = 'hakimi-upgrade-cold.log';
+const UPGRADE_HELPER_FILE_NAME = 'hajimi-upgrade-helper.js';
+const UPGRADE_LOCK_FILE_NAME = 'hajimi-upgrade-cold.lock';
+const UPGRADE_RESULT_FILE_NAME = 'hajimi-upgrade-last-result.json';
+const UPGRADE_LOG_FILE_NAME = 'hajimi-upgrade-cold.log';
 const LSREGISTER_BIN =
   '/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister';
 
@@ -37,29 +37,29 @@ const RELAUNCH_STRIP_ENV_KEYS = [
 ];
 
 function getDefaultStateDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
-  const override = env.AG_METER_STATE_DIR || env.HAKIMI_STATE_DIR || env.ANTIGRAVITY_METER_STATE_DIR;
+  const override = env.AG_METER_STATE_DIR || env.HAJIMI_STATE_DIR || env.ANTIGRAVITY_METER_STATE_DIR;
   if (override && String(override).trim()) {
     return path.resolve(String(override).trim());
   }
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeterRenamed');
+    return path.join(homeDir, 'Library', 'Application Support', 'HajimiContextMeter');
   }
   if (platform === 'win32') {
-    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeterRenamed');
+    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'HajimiContextMeter');
   }
-  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeterRenamed');
+  return path.join(homeDir, '.local', 'state', 'HajimiContextMeter');
 }
 
 function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
-  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  const override = env && env.HAJIMI_USER_DATA_DIR ? String(env.HAJIMI_USER_DATA_DIR).trim() : '';
   if (override) return path.resolve(override);
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'Hakimi');
+    return path.join(homeDir, 'Library', 'Application Support', 'Hajimi');
   }
   if (platform === 'win32') {
-    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hakimi');
+    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hajimi');
   }
-  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hakimi');
+  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hajimi');
 }
 
 function resolveWithExistingAncestor(targetPath) {
@@ -194,7 +194,7 @@ function listPsProcesses(execImpl = execFileSync) {
 }
 
 function collectMainExecNames(appBundlePath) {
-  const names = new Set(['Hakimi', 'Antigravity']);
+  const names = new Set(['Hajimi', 'Antigravity']);
   try {
     const plistPath = path.join(appBundlePath, 'Contents', 'Info.plist');
     if (fs.existsSync(plistPath)) {
@@ -475,11 +475,11 @@ function verifyStagedBundleReady(stagedAppPath) {
     }
     return;
   }
-  const fallbackExecs = ['Hakimi', 'Antigravity'].map((name) =>
+  const fallbackExecs = ['Hajimi', 'Antigravity'].map((name) =>
     path.join(stagedAppPath, 'Contents', 'MacOS', name)
   );
   if (!fallbackExecs.some((p) => fs.existsSync(p))) {
-    throw new Error('更新包结构不完整，缺少 Contents/MacOS/Hakimi');
+    throw new Error('更新包结构不完整，缺少 Contents/MacOS/Hajimi');
   }
 }
 
@@ -706,7 +706,7 @@ function executeColdUpgradeJob(job, options = {}) {
       jobKind,
       ...(job?.iconMode ? { iconMode: job.iconMode } : {}),
       targetAntigravityVersion: job?.targetAntigravityVersion || null,
-      targetHakimiCommit: job?.targetHakimiCommit || null,
+      targetHajimiCommit: job?.targetHajimiCommit || null,
       completedAt: new Date().toISOString(),
     };
     writeJsonFileAtomic(resultFilePath, record, 0o600);
@@ -731,7 +731,7 @@ function executeColdUpgradeJob(job, options = {}) {
 
   appendUpgradeLog(
     stateDir,
-    `start cold ${jobKind} target=${targetAppPath} ag=${job?.targetAntigravityVersion || '?'} commit=${job?.targetHakimiCommit || '?'}`
+    `start cold ${jobKind} target=${targetAppPath} ag=${job?.targetAntigravityVersion || '?'} commit=${job?.targetHajimiCommit || '?'}`
   );
 
   try {

@@ -1,5 +1,5 @@
 {
-  "name": "antigravity-hakimi-renamed",
+  "name": "antigravity-hajimi-renamed",
   "version": "1.0.0",
   "description": "macOS Apple Silicon (ARM64) standalone 哈基米.app patcher with region unlock, context & token viewer, and UI localization",
   "engines": {
@@ -9,14 +9,14 @@
     "build:renderer": "node scripts/build-renderer.js",
     "pretest": "node scripts/build-renderer.js",
     "test": "node --test test/*.test.js",
-    "build:hakimi": "bash ./build-hakimi.sh",
-    "set-icon": "bash ./set-hakimi-icon.sh",
+    "build:hajimi": "bash ./build-hajimi.sh",
+    "set-icon": "bash ./set-hajimi-icon.sh",
     "unlock:cli": "node scripts/cli-unlock.js --apply",
     "doctor": "node scripts/doctor.js"
   },
   "keywords": [
     "antigravity",
-    "hakimi",
+    "hajimi",
     "macos",
     "arm64",
     "context-viewer",

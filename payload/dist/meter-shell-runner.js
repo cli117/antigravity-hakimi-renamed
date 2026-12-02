@@ -5,7 +5,7 @@
  *
  * Responsibilities:
  * - Resolves the active conversation's workspace directory (`cwd`) from
- *   `GetAllCascadeTrajectories` so relative paths (`./build-hakimi.sh`, `npm test`)
+ *   `GetAllCascadeTrajectories` so relative paths (`./build-hajimi.sh`, `npm test`)
  *   and absolute paths work seamlessly without manually opening a terminal.
  * - Executes user-clicked shell code blocks inline with streaming stdout/stderr,
  *   process-group termination, output cap, and login-shell PATH preservation.
@@ -194,7 +194,7 @@ function detectHostRestartCommand(command) {
     .filter(Boolean);
 
   for (const line of lines) {
-    if (/(?:^|[\s/;|&])build-hakimi\.sh(?:\s|$)/.test(line)) {
+    if (/(?:^|[\s/;|&])build-hajimi\.sh(?:\s|$)/.test(line)) {
       const safeFlags = /--stage-only\b|--no-restart\b|--no-open\b|--cli-only\b|--help\b|-h\b/;
       if (!safeFlags.test(line)) {
         return {
@@ -203,7 +203,7 @@ function detectHostRestartCommand(command) {
         };
       }
     }
-    if (/(?:^|[\s/;|&])set-hakimi-icon\.sh(?:\s|$)/.test(line)) {
+    if (/(?:^|[\s/;|&])set-hajimi-icon\.sh(?:\s|$)/.test(line)) {
       if (/(?:^|\s)(?:--restart|-r)(?:\s|$)/.test(line)) {
         return {
           needsExternalTerminal: true,
@@ -270,7 +270,7 @@ function launchInExternalTerminal(command, cwd, options = {}) {
   const spawnImpl = options.spawn || spawn;
   const tmpDir = options.tmpDir || os.tmpdir();
   const token = crypto.randomBytes(6).toString('hex');
-  const scriptPath = path.join(tmpDir, `hakimi-run-${Date.now()}-${token}.command`);
+  const scriptPath = path.join(tmpDir, `hajimi-run-${Date.now()}-${token}.command`);
 
   const scriptContent = [
     '#!/bin/zsh',
@@ -279,9 +279,9 @@ function launchInExternalTerminal(command, cwd, options = {}) {
     `printf '\\033[90m[哈基米] cwd: %s\\033[0m\\n' ${shellQuotePosix(cwd)}`,
     'rm -f -- "$0" 2>/dev/null || true',
     String(command),
-    '_hakimi_rc=$?',
-    'printf "\\n\\033[90m[哈基米] 退出码: %d\\033[0m\\n" "$_hakimi_rc"',
-    'exit "$_hakimi_rc"',
+    '_hajimi_rc=$?',
+    'printf "\\n\\033[90m[哈基米] 退出码: %d\\033[0m\\n" "$_hajimi_rc"',
+    'exit "$_hajimi_rc"',
     '',
   ].join('\n');
 

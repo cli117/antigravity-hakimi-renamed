@@ -8,9 +8,9 @@ const PAYLOAD_DIST = path.join(ROOT, 'payload', 'dist');
 
 const {
   PAYLOAD_FILES,
-  packHakimiAsar: corePackHakimiAsar,
+  packHajimiAsar: corePackHajimiAsar,
   verifyHeaderMetadataPreserved,
-} = require(path.join(PAYLOAD_DIST, 'hakimi-asar-packer'));
+} = require(path.join(PAYLOAD_DIST, 'hajimi-asar-packer'));
 
 function parseArgs(argv) {
   const opts = {
@@ -49,7 +49,7 @@ function parseArgs(argv) {
       opts.skipConfig = true;
     } else if (arg === '-h' || arg === '--help') {
       console.log(
-        'Usage: node scripts/pack-hakimi-asar.js --src-asar <path> --dest-asar <path> [--state-dir <dir>] [--client-lang <zh-CN|en>] [--home-dir <name>] [--hash-out <file>] [--icon-png <file>] [--force-config] [--skip-config]'
+        'Usage: node scripts/pack-hajimi-asar.js --src-asar <path> --dest-asar <path> [--state-dir <dir>] [--client-lang <zh-CN|en>] [--home-dir <name>] [--hash-out <file>] [--icon-png <file>] [--force-config] [--skip-config]'
       );
       process.exit(0);
     } else {
@@ -62,8 +62,8 @@ function parseArgs(argv) {
   return opts;
 }
 
-function packHakimiAsar(rawOpts = {}) {
-  return corePackHakimiAsar({
+function packHajimiAsar(rawOpts = {}) {
+  return corePackHajimiAsar({
     payloadDistDir: PAYLOAD_DIST,
     ...rawOpts,
   });
@@ -71,12 +71,12 @@ function packHakimiAsar(rawOpts = {}) {
 
 if (require.main === module) {
   const opts = parseArgs(process.argv.slice(2));
-  const res = packHakimiAsar(opts);
+  const res = packHajimiAsar(opts);
   process.stdout.write(`${res.sha256}\n`);
 }
 
 module.exports = {
   PAYLOAD_FILES,
-  packHakimiAsar,
+  packHajimiAsar,
   verifyHeaderMetadataPreserved,
 };

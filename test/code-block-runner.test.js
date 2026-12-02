@@ -10,7 +10,7 @@ const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..');
 const { buildRenderer } = require(path.join(ROOT, 'scripts', 'build-renderer.js'));
-const { PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const { PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 const shellRunner = require(path.join(ROOT, 'payload', 'dist', 'meter-shell-runner.js'));
 const meterMain = require(path.join(ROOT, 'payload', 'dist', 'meter-main.js'));
 const modularInstaller = require(path.join(ROOT, 'payload', 'dist', 'modular-installer.js'));
@@ -247,7 +247,7 @@ test('PAYLOAD_FILES and preload bridge expose meter-shell-runner and code-block 
 });
 
 test('resolveConversationCwd resolves workspace URI (including spaces/UTF-8), falls back cleanly to hint and home', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cwd-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cwd-test-'));
   try {
     const wsDir = path.join(tmp, '项目 my repo');
     const gitDir = path.join(tmp, 'git-root');
@@ -325,20 +325,20 @@ test('resolveConversationCwd resolves workspace URI (including spaces/UTF-8), fa
 });
 
 test('detectHostRestartCommand routes host-restarting build/icon commands to external terminal while keeping safe flags inline', () => {
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hakimi.sh').needsExternalTerminal, true);
-  assert.equal(shellRunner.detectHostRestartCommand('./build-hakimi.sh --local').needsExternalTerminal, true);
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./set-hakimi-icon.sh ~/a.png --restart').needsExternalTerminal, true);
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./set-hakimi-icon.sh --restore -r').needsExternalTerminal, true);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hajimi.sh').needsExternalTerminal, true);
+  assert.equal(shellRunner.detectHostRestartCommand('./build-hajimi.sh --local').needsExternalTerminal, true);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./set-hajimi-icon.sh ~/a.png --restart').needsExternalTerminal, true);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./set-hajimi-icon.sh --restore -r').needsExternalTerminal, true);
 
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hakimi.sh --stage-only').needsExternalTerminal, false);
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hakimi.sh --no-restart').needsExternalTerminal, false);
-  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hakimi.sh --cli-only').needsExternalTerminal, false);
-  assert.equal(shellRunner.detectHostRestartCommand('# bash ./build-hakimi.sh\necho ok').needsExternalTerminal, false);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hajimi.sh --stage-only').needsExternalTerminal, false);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hajimi.sh --no-restart').needsExternalTerminal, false);
+  assert.equal(shellRunner.detectHostRestartCommand('bash ./build-hajimi.sh --cli-only').needsExternalTerminal, false);
+  assert.equal(shellRunner.detectHostRestartCommand('# bash ./build-hajimi.sh\necho ok').needsExternalTerminal, false);
   assert.equal(shellRunner.detectHostRestartCommand('npm test && npm run doctor').needsExternalTerminal, false);
 });
 
 test('startCodeBlockRun executes relative-path scripts in resolved cwd, streams stdout/stderr without ANSI, and stops cleanly', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-run-exec-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-run-exec-'));
   try {
     const scriptPath = path.join(tmp, 'hello.sh');
     fs.writeFileSync(
@@ -398,7 +398,7 @@ test('startCodeBlockRun executes relative-path scripts in resolved cwd, streams 
     // 3. Auto-routed external terminal mode writes 0700 .command script with cd to cwd and invokes `open -a Terminal`
     const spawnCalls = [];
     const termRes = shellRunner.startCodeBlockRun(
-      { command: 'bash ./build-hakimi.sh', mode: 'auto' },
+      { command: 'bash ./build-hajimi.sh', mode: 'auto' },
       {
         platform: 'darwin',
         cwd: tmp,
@@ -419,7 +419,7 @@ test('startCodeBlockRun executes relative-path scripts in resolved cwd, streams 
     const cmdFile = spawnCalls[0].args[2];
     const cmdBody = fs.readFileSync(cmdFile, 'utf8');
     assert.ok(cmdBody.includes(`cd '${tmp}'`));
-    assert.ok(cmdBody.includes('bash ./build-hakimi.sh'));
+    assert.ok(cmdBody.includes('bash ./build-hajimi.sh'));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -446,7 +446,7 @@ test('meter-main IPC handlers enforce local window guard, block Remote SSH windo
   assert.equal(sshDenied.ok, false);
   assert.equal(sshDenied.supported, false);
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ipc-run-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ipc-run-'));
   try {
     const emitted = [];
     const done = new Promise((resolve) => {
@@ -601,7 +601,7 @@ test('renderer mounts Run buttons only on Shell code blocks, executes immediatel
   // 1. Valid bash block (class language-bash + line number gutter that must be ignored)
   const bashBlock = addCodeCard({
     langClass: 'language-bash',
-    code: 'bash ./build-hakimi.sh --stage-only',
+    code: 'bash ./build-hajimi.sh --stage-only',
     lineNumbers: true,
   });
   // 2. Valid zsh block detected only via React Fiber
@@ -690,13 +690,13 @@ test('renderer mounts Run buttons only on Shell code blocks, executes immediatel
     getTokenHistory: async () => ({ ok: true, data: null }),
     getModulesStatus: async () => ({ ok: true }),
     getCliUnlockStatus: async () => ({ ok: true }),
-    resolveCodeBlockCwd: async () => ({ ok: true, cwd: '/Users/dev/antigravity-hakimi', cwdSource: 'workspace' }),
+    resolveCodeBlockCwd: async () => ({ ok: true, cwd: '/Users/dev/antigravity-hajimi', cwdSource: 'workspace' }),
     runCodeBlock: async (payload) => {
       runCalls.push(payload);
       if (payload.mode === 'terminal') {
-        return { ok: true, runId: 'term-1', mode: 'terminal', cwd: '/Users/dev/antigravity-hakimi', cwdSource: 'workspace' };
+        return { ok: true, runId: 'term-1', mode: 'terminal', cwd: '/Users/dev/antigravity-hajimi', cwdSource: 'workspace' };
       }
-      return { ok: true, runId: 'run-1', mode: 'inline', cwd: '/Users/dev/antigravity-hakimi', cwdSource: 'workspace' };
+      return { ok: true, runId: 'run-1', mode: 'inline', cwd: '/Users/dev/antigravity-hajimi', cwdSource: 'workspace' };
     },
     stopCodeBlockRun: async (id) => {
       stopCalls.push(id);
@@ -715,7 +715,7 @@ test('renderer mounts Run buttons only on Shell code blocks, executes immediatel
   assert.ok(api, 'meter runtime must initialize');
   const mountedCount = api.syncCodeBlockRunButtonsForTest();
   assert.equal(mountedCount, 5, 'Host div.code-block bash + bash/zsh/sh/bare <pre> blocks should get Run buttons');
-  const hostBashBtn = hostBashCard.actionGroup.querySelector('button[data-hakimi-code-run="true"]');
+  const hostBashBtn = hostBashCard.actionGroup.querySelector('button[data-hajimi-code-run="true"]');
   assert.ok(hostBashBtn, 'Host Antigravity div.code-block bash card must mount Run button in actionGroup');
   // Idempotent sync check: re-running sync must NOT rewrite btn.innerHTML (prevents 90ms MutationObserver click-drop loop)
   const initialFirstChild = hostBashBtn.firstChild;
@@ -726,35 +726,35 @@ test('renderer mounts Run buttons only on Shell code blocks, executes immediatel
     'Re-syncing unchanged Run button must not replace child nodes via innerHTML'
   );
   assert.equal(
-    hostJsonCard.outer.querySelector('button[data-hakimi-code-run="true"]'),
+    hostJsonCard.outer.querySelector('button[data-hajimi-code-run="true"]'),
     null,
     'Host Antigravity div.code-block json card must NOT mount Run button'
   );
   // Virtualized multiline host div.code-block must read complete codeSnippet from Fiber
   assert.equal(api.extractCodeBlockTextForTest(hostBashCard.codeBlockDiv), 'pwd\ngit status -s');
   assert.equal(
-    msgToolbar.querySelector('button[data-hakimi-code-run="true"]'),
+    msgToolbar.querySelector('button[data-hajimi-code-run="true"]'),
     null,
     'Must never hijack message-level cascade-system-message-toolbar Copy button'
   );
 
-  const bashRunBtn = bashBlock.card.querySelector('button[data-hakimi-code-run="true"]');
+  const bashRunBtn = bashBlock.card.querySelector('button[data-hajimi-code-run="true"]');
   assert.ok(bashRunBtn, 'bash block must have Run button');
   assert.equal(bashRunBtn.getAttribute('translate'), 'no');
-  assert.ok(fiberZshBlock.card.querySelector('button[data-hakimi-code-run="true"]'), 'fiber zsh block must have Run button');
-  assert.ok(headerShBlock.card.querySelector('button[data-hakimi-code-run="true"]'), 'header sh block must have Run button');
-  assert.equal(jsonBlock.card.querySelector('button[data-hakimi-code-run="true"]'), null, 'JSON block must not get Run button');
-  assert.equal(plainBlock.card.querySelector('button[data-hakimi-code-run="true"]'), null, 'Plain block must not get Run button');
-  assert.equal(termBlock.card.querySelector('button[data-hakimi-code-run="true"]'), null, 'Terminal card must not get Run button');
+  assert.ok(fiberZshBlock.card.querySelector('button[data-hajimi-code-run="true"]'), 'fiber zsh block must have Run button');
+  assert.ok(headerShBlock.card.querySelector('button[data-hajimi-code-run="true"]'), 'header sh block must have Run button');
+  assert.equal(jsonBlock.card.querySelector('button[data-hajimi-code-run="true"]'), null, 'JSON block must not get Run button');
+  assert.equal(plainBlock.card.querySelector('button[data-hajimi-code-run="true"]'), null, 'Plain block must not get Run button');
+  assert.equal(termBlock.card.querySelector('button[data-hajimi-code-run="true"]'), null, 'Terminal card must not get Run button');
 
   // Verify line number gutter was stripped from command text
-  assert.equal(api.extractCodeBlockTextForTest(bashBlock.pre), 'bash ./build-hakimi.sh --stage-only');
+  assert.equal(api.extractCodeBlockTextForTest(bashBlock.pre), 'bash ./build-hajimi.sh --stage-only');
 
   // Click Run -> executes IMMEDIATELY (no confirmation modal), sends command + cascadeId
   bashRunBtn.click();
   await new Promise((r) => setImmediate(r));
   assert.equal(runCalls.length, 1);
-  assert.equal(runCalls[0].command, 'bash ./build-hakimi.sh --stage-only');
+  assert.equal(runCalls[0].command, 'bash ./build-hajimi.sh --stage-only');
   assert.equal(runCalls[0].cascadeId, ACTIVE_ID);
   assert.equal(runCalls[0].mode, 'auto');
   assert.equal(bashRunBtn.getAttribute('data-running'), 'true');
@@ -764,24 +764,24 @@ test('renderer mounts Run buttons only on Shell code blocks, executes immediatel
   eventListener({ runId: 'run-1', type: 'chunk', stream: 'stdout', text: 'stage ok\n' });
   eventListener({ runId: 'run-1', type: 'exit', exitCode: 0, durationMs: 320 });
   assert.equal(bashRunBtn.getAttribute('data-running'), 'false');
-  const drawer = bashBlock.card.querySelector('[data-hakimi-code-output="true"]');
+  const drawer = bashBlock.card.querySelector('[data-hajimi-code-output="true"]');
   assert.ok(drawer, 'Output drawer must be mounted inside code block card');
   assert.equal(drawer.getAttribute('data-state'), 'ok');
   assert.ok(drawer.textContent.includes('stage ok'));
-  assert.ok(drawer.textContent.includes('~/antigravity-hakimi'));
+  assert.ok(drawer.textContent.includes('~/antigravity-hajimi'));
 
   // Shift+click -> launches in external terminal mode
-  const zshBtn = fiberZshBlock.card.querySelector('button[data-hakimi-code-run="true"]');
+  const zshBtn = fiberZshBlock.card.querySelector('button[data-hajimi-code-run="true"]');
   zshBtn.click({ shiftKey: true });
   await new Promise((r) => setImmediate(r));
   assert.equal(runCalls.length, 2);
   assert.equal(runCalls[1].mode, 'terminal');
-  const termDrawer = fiberZshBlock.card.querySelector('[data-hakimi-code-output="true"]');
+  const termDrawer = fiberZshBlock.card.querySelector('[data-hajimi-code-output="true"]');
   assert.equal(termDrawer?.getAttribute('data-state'), 'terminal');
 
   // Dispose cleans up all injected buttons, drawers, and styles
   api.dispose();
-  assert.equal(doc.querySelectorAll('button[data-hakimi-code-run="true"]').length, 0);
-  assert.equal(doc.querySelectorAll('[data-hakimi-code-output="true"]').length, 0);
+  assert.equal(doc.querySelectorAll('button[data-hajimi-code-run="true"]').length, 0);
+  assert.equal(doc.querySelectorAll('[data-hajimi-code-output="true"]').length, 0);
   assert.equal(doc.getElementById('ag-code-block-runner-style'), null);
 });

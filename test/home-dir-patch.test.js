@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawnSync } = require('child_process');
+const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const asarEngine = require(path.join(ROOT, 'payload', 'dist', 'asar-engine.js'));
@@ -13,12 +13,45 @@ const regionUnlock = require(path.join(ROOT, 'payload', 'dist', 'meter-region-un
 const cliUnlock = require(path.join(ROOT, 'payload', 'dist', 'meter-cli-unlock.js'));
 const modular = require(path.join(ROOT, 'payload', 'dist', 'modular-installer.js'));
 const modulesConfig = require(path.join(ROOT, 'payload', 'dist', 'modules-config.js'));
-const builder = require(path.join(ROOT, 'payload', 'dist', 'hakimi-builder.js'));
+const builder = require(path.join(ROOT, 'payload', 'dist', 'hajimi-builder.js'));
 const collector = require(path.join(ROOT, 'payload', 'dist', 'meter-collector.js'));
 const coldHelper = require(path.join(ROOT, 'payload', 'dist', 'meter-account-cold-helper.js'));
-const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hakimi-upgrade-helper.js'));
+const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hajimi-upgrade-helper.js'));
 const { runDoctor } = require(path.join(ROOT, 'scripts', 'doctor.js'));
-const { packHakimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const { packHajimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
+
+test('macOS bundle metadata localizes the staged application name and preserves upstream strings', { skip: process.platform !== 'darwin' }, (t) => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-app-name-'));
+  t.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
+  const app = path.join(tmp, 'temporary-build-name.app');
+  const contents = path.join(app, 'Contents');
+  const resources = path.join(contents, 'Resources');
+  const regional = path.join(resources, 'zh_CN.lproj', 'InfoPlist.strings');
+  fs.mkdirSync(path.dirname(regional), { recursive: true });
+  fs.writeFileSync(regional, '\uFEFF"NSCameraUsageDescription" = "保留原有权限说明";\n"CFBundleName" = "Antigravity";', 'utf16le');
+  const readPlist = (file) => JSON.parse(execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', file], { encoding: 'utf8' }));
+  const plist = path.join(contents, 'Info.plist');
+  fs.writeFileSync(plist, '<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleIconName</key><string>OriginalIcon</string></dict></plist>');
+  const asarHash = 'a'.repeat(64);
+  const args = [path.join(ROOT, 'payload/dist/hajimi-builder.js'), 'update-app-info', '--app', app, '--asar-hash', asarHash, '--custom-icon'];
+  execFileSync(process.execPath, args);
+  execFileSync(process.execPath, args);
+
+  const info = readPlist(plist);
+  assert.equal(info.CFBundleDisplayName, 'hajimi');
+  assert.equal(info.CFBundleName, 'Hajimi');
+  assert.equal(info.CFBundleExecutable, 'Hajimi');
+  assert.equal(info.LSHasLocalizedDisplayName, true);
+  assert.equal(info.CFBundleIconName, undefined);
+  assert.equal(info.ElectronAsarIntegrity['Resources/app.asar'].hash, asarHash);
+  assert.deepEqual(info.CFBundleURLTypes.map((entry) => entry.CFBundleURLSchemes), [['hajimi']]);
+  for (const [locale, expected] of [['en', 'Hajimi'], ['zh-Hans', '哈基米'], ['zh-Hant', '哈基米'], ['zh_CN', '哈基米']]) {
+    const strings = readPlist(path.join(resources, locale + '.lproj', 'InfoPlist.strings'));
+    assert.equal(strings.CFBundleDisplayName, expected);
+    assert.equal(strings.CFBundleName, expected);
+  }
+  assert.equal(readPlist(regional).NSCameraUsageDescription, '保留原有权限说明');
+});
 
 function encodeArm64AdrpAdd(rd, pcVA, targetVA) {
   const pcPage = Math.floor(pcVA / 4096) * 4096;
@@ -138,32 +171,32 @@ function buildSyntheticMachOHomeDirFixture() {
   return { buf, offsets };
 }
 
-test('homeDirName defaults to .hakimi, validates exact 7-byte dotdir, and inherits from build meta', () => {
-  assert.equal(asarEngine.DEFAULT_HOME_DIR_NAME, '.hakimi');
-  assert.equal(asarEngine.normalizeHomeDirName(undefined), '.hakimi');
-  assert.equal(asarEngine.normalizeHomeDirName(''), '.hakimi');
-  assert.equal(asarEngine.normalizeHomeDirName('.hakimi'), '.hakimi');
+test('homeDirName defaults to .hajimi, validates exact 7-byte dotdir, and inherits from build meta', () => {
+  assert.equal(asarEngine.DEFAULT_HOME_DIR_NAME, '.hajimi');
+  assert.equal(asarEngine.normalizeHomeDirName(undefined), '.hajimi');
+  assert.equal(asarEngine.normalizeHomeDirName(''), '.hajimi');
+  assert.equal(asarEngine.normalizeHomeDirName('.hajimi'), '.hajimi');
   assert.equal(asarEngine.normalizeHomeDirName('.gemini'), '.gemini');
   assert.equal(asarEngine.normalizeHomeDirName('.my_ag1'), '.my_ag1');
 
-  for (const bad of ['.codex', '.antigravity', 'hakimi1', '../evil', '.ha/imi', '.ha imi']) {
+  for (const bad of ['.codex', '.antigravity', 'hajimi1', '../evil', '.ha/imi', '.ha imi']) {
     assert.throws(() => asarEngine.normalizeHomeDirName(bad), /无效数据根目录名/);
   }
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-homedir-meta-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-homedir-meta-'));
   try {
-    const appDir = path.join(tmp, 'hakimi.app');
+    const appDir = path.join(tmp, 'hajimi.app');
     builder.writeBuildMeta(appDir, { antigravityVersion: '2.35.0', homeDirName: '.myhome' });
     const meta = builder.readInstalledBuildMeta(appDir);
     assert.equal(meta.homeDirName, '.myhome');
     assert.equal(asarEngine.resolveHomeDirName({ appPath: appDir, env: {} }), '.myhome');
     assert.equal(
-      asarEngine.resolveHomeDirName({ appPath: appDir, env: { HAKIMI_HOME_DIR_NAME: '.gemini' } }),
+      asarEngine.resolveHomeDirName({ appPath: appDir, env: { HAJIMI_HOME_DIR_NAME: '.gemini' } }),
       '.gemini'
     );
     assert.equal(
-      asarEngine.resolveHomeDirName({ appPath: appDir, homeDirName: '.hakimi', env: { HAKIMI_HOME_DIR_NAME: '.gemini' } }),
-      '.hakimi'
+      asarEngine.resolveHomeDirName({ appPath: appDir, homeDirName: '.hajimi', env: { HAJIMI_HOME_DIR_NAME: '.gemini' } }),
+      '.hajimi'
     );
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -171,17 +204,17 @@ test('homeDirName defaults to .hakimi, validates exact 7-byte dotdir, and inheri
 });
 
 test('applyHomeDirPatch patches core + sandbox sites, preserves decoys, supports round-trip & blocks official app', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-homedir-bin-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-homedir-bin-'));
   try {
     const { buf, offsets } = buildSyntheticMachOHomeDirFixture();
-    const binPath = path.join(tmp, 'hakimi.app', 'Contents', 'Resources', 'bin', 'language_server');
+    const binPath = path.join(tmp, 'hajimi.app', 'Contents', 'Resources', 'bin', 'language_server');
     fs.mkdirSync(path.dirname(binPath), { recursive: true });
     fs.writeFileSync(binPath, buf);
 
     const pre = regionUnlock.analyzeHomeDirPatch(binPath);
     assert.equal(pre.ok, true);
     assert.equal(pre.status, 'unpatched');
-    assert.equal(pre.targetName, '.hakimi');
+    assert.equal(pre.targetName, '.hajimi');
     assert.equal(pre.currentName, '.gemini');
     assert.equal(pre.coreSiteCount, 1);
     assert.equal(pre.sandboxSiteCount, 6);
@@ -193,15 +226,15 @@ test('applyHomeDirPatch patches core + sandbox sites, preserves decoys, supports
     assert.equal(applied.changedCount, 7);
 
     const after = fs.readFileSync(binPath);
-    assert.equal(after.subarray(offsets.core - 7, offsets.core + 14).toString('ascii'), '0.0.0.0.hakimi.%s.tmp');
-    assert.equal(after.subarray(offsets.slashSlash, offsets.slashSlash + 9).toString('ascii'), '/.hakimi/');
-    assert.equal(after.subarray(offsets.bslashBslash, offsets.bslashBslash + 9).toString('ascii'), '\\.hakimi\\');
-    assert.equal(after.subarray(offsets.slash, offsets.slash + 8).toString('ascii'), '/.hakimi');
-    assert.equal(after.subarray(offsets.bslash, offsets.bslash + 8).toString('ascii'), '\\.hakimi');
-    assert.equal(after.subarray(offsets.baseConfig, offsets.baseConfig + 16).toString('ascii'), '/.hakimi/config/');
+    assert.equal(after.subarray(offsets.core - 7, offsets.core + 14).toString('ascii'), '0.0.0.0.hajimi.%s.tmp');
+    assert.equal(after.subarray(offsets.slashSlash, offsets.slashSlash + 9).toString('ascii'), '/.hajimi/');
+    assert.equal(after.subarray(offsets.bslashBslash, offsets.bslashBslash + 9).toString('ascii'), '\\.hajimi\\');
+    assert.equal(after.subarray(offsets.slash, offsets.slash + 8).toString('ascii'), '/.hajimi');
+    assert.equal(after.subarray(offsets.bslash, offsets.bslash + 8).toString('ascii'), '\\.hajimi');
+    assert.equal(after.subarray(offsets.baseConfig, offsets.baseConfig + 16).toString('ascii'), '/.hajimi/config/');
     assert.equal(
       after.subarray(offsets.cliSettings, offsets.cliSettings + 38).toString('ascii'),
-      '/.hakimi/antigravity-cli/settings.json'
+      '/.hajimi/antigravity-cli/settings.json'
     );
     // Unrelated dotfiles in profiles.baseProfile MUST stay untouched
     assert.equal(after.subarray(offsets.decoyConfig, offsets.decoyConfig + 19).toString('ascii'), '/.config/autostart/');
@@ -236,8 +269,8 @@ test('applyHomeDirPatch patches core + sandbox sites, preserves decoys, supports
   }
 });
 
-test('packHakimiAsar patches dist/paths.js and dist/languageServer.js for .hakimi, custom homeDir, and .gemini opt-out', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-homedir-asar-'));
+test('packHajimiAsar patches dist/paths.js and dist/languageServer.js for .hajimi, custom homeDir, and .gemini opt-out', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-homedir-asar-'));
   try {
     const srcRoot = path.join(tmp, 'src');
     fs.mkdirSync(path.join(srcRoot, 'dist', 'remote'), { recursive: true });
@@ -285,35 +318,35 @@ test('packHakimiAsar patches dist/paths.js and dist/languageServer.js for .hakim
     const srcAsar = path.join(tmp, 'orig.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcRoot, srcAsar, { skipUnpackedWrite: true });
 
-    // 1. Default (.hakimi)
-    const destDefault = path.join(tmp, 'hakimi-default.asar');
-    const resDefault = packHakimiAsar({ srcAsar, destAsar: destDefault, skipConfig: true });
+    // 1. Default (.hajimi)
+    const destDefault = path.join(tmp, 'hajimi-default.asar');
+    const resDefault = packHajimiAsar({ srcAsar, destAsar: destDefault, skipConfig: true });
     assert.equal(resDefault.ok, true);
-    assert.equal(resDefault.homeDirName, '.hakimi');
+    assert.equal(resDefault.homeDirName, '.hajimi');
     assert.equal(resDefault.inspect.homeDirSupported, true);
     assert.equal(resDefault.inspect.homeDirReady, true);
-    assert.equal(resDefault.inspect.homeDirName, '.hakimi');
+    assert.equal(resDefault.inspect.homeDirName, '.hajimi');
 
     const pathsDefault = asarEngine.builtinAsar.extractFile(destDefault, 'dist/paths.js').toString('utf8');
     const lsDefault = asarEngine.builtinAsar.extractFile(destDefault, 'dist/languageServer.js').toString('utf8');
     const remoteDefault = asarEngine.builtinAsar.extractFile(destDefault, 'dist/remote/remoteLsArgs.js').toString('utf8');
     assert.equal(pathsDefault.includes('.gemini'), false);
-    assert.equal(pathsDefault.includes('".hakimi"'), true);
-    assert.equal(lsDefault.includes(`args.push('--gemini_dir', ".hakimi");`), true);
+    assert.equal(pathsDefault.includes('".hajimi"'), true);
+    assert.equal(lsDefault.includes(`args.push('--gemini_dir', ".hajimi");`), true);
     assert.equal(remoteDefault, origRemoteArgs, 'Remote SSH args must stay untouched');
     assert.equal(modular.cleanPathsHomeDirSource(pathsDefault).includes("'.gemini'"), true);
     assert.equal(modular.cleanLanguageServerHomeDirSource(lsDefault).includes('--gemini_dir'), false);
 
     // 2. Explicit custom 7-byte dir (.myhome)
-    const destCustom = path.join(tmp, 'hakimi-custom.asar');
-    const resCustom = packHakimiAsar({ srcAsar, destAsar: destCustom, homeDirName: '.myhome', skipConfig: true });
+    const destCustom = path.join(tmp, 'hajimi-custom.asar');
+    const resCustom = packHajimiAsar({ srcAsar, destAsar: destCustom, homeDirName: '.myhome', skipConfig: true });
     assert.equal(resCustom.homeDirName, '.myhome');
     assert.equal(resCustom.inspect.homeDirName, '.myhome');
     assert.equal(resCustom.inspect.homeDirReady, true);
 
     // 3. Explicit .gemini opt-out
-    const destGemini = path.join(tmp, 'hakimi-gemini.asar');
-    const resGemini = packHakimiAsar({ srcAsar, destAsar: destGemini, homeDirName: '.gemini', skipConfig: true });
+    const destGemini = path.join(tmp, 'hajimi-gemini.asar');
+    const resGemini = packHajimiAsar({ srcAsar, destAsar: destGemini, homeDirName: '.gemini', skipConfig: true });
     assert.equal(resGemini.homeDirName, '.gemini');
     assert.equal(resGemini.inspect.homeDirName, '.gemini');
     assert.equal(resGemini.inspect.homeDirReady, true);
@@ -324,45 +357,45 @@ test('packHakimiAsar patches dist/paths.js and dist/languageServer.js for .hakim
   }
 });
 
-test('runtime collector, cold-helper, and build-hakimi.sh validate & default to .hakimi', () => {
+test('runtime collector, cold-helper, and build-hajimi.sh validate & default to .hajimi', () => {
   const prevAgDir = process.env.AG_DIR;
-  const prevHomeDir = process.env.HAKIMI_HOME_DIR_NAME;
+  const prevHomeDir = process.env.HAJIMI_HOME_DIR_NAME;
   delete process.env.AG_DIR;
-  delete process.env.HAKIMI_HOME_DIR_NAME;
+  delete process.env.HAJIMI_HOME_DIR_NAME;
   try {
     assert.ok(
-      collector.getPricingLedgerPath().includes(`${path.sep}.hakimi${path.sep}antigravity${path.sep}`),
-      `expected .hakimi ledger path, got ${collector.getPricingLedgerPath()}`
+      collector.getPricingLedgerPath().includes(`${path.sep}.hajimi${path.sep}antigravity${path.sep}`),
+      `expected .hajimi ledger path, got ${collector.getPricingLedgerPath()}`
     );
     assert.ok(
-      collector.getCustomPlanPath().includes(`${path.sep}.hakimi${path.sep}antigravity${path.sep}`),
-      `expected .hakimi custom plan path, got ${collector.getCustomPlanPath()}`
+      collector.getCustomPlanPath().includes(`${path.sep}.hajimi${path.sep}antigravity${path.sep}`),
+      `expected .hajimi custom plan path, got ${collector.getCustomPlanPath()}`
     );
     assert.equal(
       coldHelper.getDefaultAgDir({}, '/tmp/fake-home'),
-      path.join('/tmp/fake-home', '.hakimi', 'antigravity')
+      path.join('/tmp/fake-home', '.hajimi', 'antigravity')
     );
     assert.equal(
-      coldHelper.getDefaultAgDir({ HAKIMI_HOME_DIR_NAME: '.gemini' }, '/tmp/fake-home'),
+      coldHelper.getDefaultAgDir({ HAJIMI_HOME_DIR_NAME: '.gemini' }, '/tmp/fake-home'),
       path.join('/tmp/fake-home', '.gemini', 'antigravity')
     );
   } finally {
     if (prevAgDir === undefined) delete process.env.AG_DIR;
     else process.env.AG_DIR = prevAgDir;
-    if (prevHomeDir === undefined) delete process.env.HAKIMI_HOME_DIR_NAME;
-    else process.env.HAKIMI_HOME_DIR_NAME = prevHomeDir;
+    if (prevHomeDir === undefined) delete process.env.HAJIMI_HOME_DIR_NAME;
+    else process.env.HAJIMI_HOME_DIR_NAME = prevHomeDir;
   }
 
-  // build-hakimi.sh rejects invalid --home-dir early with exit code 2
-  const badRes = spawnSync('bash', [path.join(ROOT, 'build-hakimi.sh'), '--home-dir', '.codex', '--stage-only'], {
+  // build-hajimi.sh rejects invalid --home-dir early with exit code 2
+  const badRes = spawnSync('bash', [path.join(ROOT, 'build-hajimi.sh'), '--home-dir', '.codex', '--stage-only'], {
     encoding: 'utf8',
   });
   assert.equal(badRes.status, 2);
   assert.match(badRes.stderr, /无效 --home-dir/);
 });
 
-test('CLI apply fails closed when local.init anchor is missing for .hakimi, while allowing explicit .gemini', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cli-failclosed-'));
+test('CLI apply fails closed when local.init anchor is missing for .hajimi, while allowing explicit .gemini', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cli-failclosed-'));
   try {
     // Minimal Mach-O fixture with ValidateAndOnboardAccount ONLY (missing local.init)
     const buf = Buffer.alloc(0x4000, 0);
@@ -412,7 +445,7 @@ test('CLI apply fails closed when local.init anchor is missing for .hakimi, whil
     const cliBin = path.join(tmp, 'agy');
     fs.writeFileSync(cliBin, buf, { mode: 0o755 });
 
-    // Default (.hakimi) fails closed without touching disk
+    // Default (.hajimi) fails closed without touching disk
     const failRes = cliUnlock.applyAgyCliUnlock({
       binaryPath: cliBin,
       homeDir: path.join(tmp, 'h'),
@@ -442,47 +475,47 @@ test('CLI apply fails closed when local.init anchor is missing for .hakimi, whil
 
 test('coexistence isolation: dist/main.js userData & protocol injection, Info.plist Bundle ID, helper defaults, and doctor check', () => {
   const vm = require('vm');
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-coexist-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-coexist-'));
   try {
     // 1. Default userDataDir across all runtime & standalone helpers
-    const fakeHome = '/tmp/hakimi-fake-home';
+    const fakeHome = '/tmp/hajimi-fake-home';
     assert.equal(
       asarEngine.getDefaultUserDataDir('darwin', {}, fakeHome),
-      path.join(fakeHome, 'Library', 'Application Support', 'Hakimi')
+      path.join(fakeHome, 'Library', 'Application Support', 'Hajimi')
     );
     assert.equal(
-      asarEngine.getDefaultUserDataDir('darwin', { HAKIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
+      asarEngine.getDefaultUserDataDir('darwin', { HAJIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
       path.resolve('/tmp/custom-ud')
     );
     assert.equal(
       upgradeHelper.getDefaultUserDataDir('darwin', {}, fakeHome),
-      path.join(fakeHome, 'Library', 'Application Support', 'Hakimi')
+      path.join(fakeHome, 'Library', 'Application Support', 'Hajimi')
     );
     assert.equal(
       coldHelper.getDefaultUserDataDir('darwin', {}, fakeHome),
-      path.join(fakeHome, 'Library', 'Application Support', 'Hakimi')
+      path.join(fakeHome, 'Library', 'Application Support', 'Hajimi')
     );
     assert.equal(
-      upgradeHelper.getDefaultUserDataDir('darwin', { HAKIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
+      upgradeHelper.getDefaultUserDataDir('darwin', { HAJIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
       path.resolve('/tmp/custom-ud')
     );
     assert.equal(
-      coldHelper.getDefaultUserDataDir('darwin', { HAKIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
+      coldHelper.getDefaultUserDataDir('darwin', { HAJIMI_USER_DATA_DIR: '/tmp/custom-ud' }, fakeHome),
       path.resolve('/tmp/custom-ud')
     );
 
-    const prevUd = process.env.HAKIMI_USER_DATA_DIR;
+    const prevUd = process.env.HAJIMI_USER_DATA_DIR;
     try {
-      delete process.env.HAKIMI_USER_DATA_DIR;
+      delete process.env.HAJIMI_USER_DATA_DIR;
       assert.ok(
-        modulesConfig.getDefaultUserDataDir().endsWith(`${path.sep}Hakimi`),
-        `expected Hakimi userDataDir, got ${modulesConfig.getDefaultUserDataDir()}`
+        modulesConfig.getDefaultUserDataDir().endsWith(`${path.sep}Hajimi`),
+        `expected Hajimi userDataDir, got ${modulesConfig.getDefaultUserDataDir()}`
       );
-      process.env.HAKIMI_USER_DATA_DIR = '/tmp/override-modcfg-ud';
+      process.env.HAJIMI_USER_DATA_DIR = '/tmp/override-modcfg-ud';
       assert.equal(modulesConfig.getDefaultUserDataDir(), path.resolve('/tmp/override-modcfg-ud'));
     } finally {
-      if (prevUd === undefined) delete process.env.HAKIMI_USER_DATA_DIR;
-      else process.env.HAKIMI_USER_DATA_DIR = prevUd;
+      if (prevUd === undefined) delete process.env.HAJIMI_USER_DATA_DIR;
+      else process.env.HAJIMI_USER_DATA_DIR = prevUd;
     }
 
     // 2. dist/main.js injection: setPath("userData") before requestSingleInstanceLock, protocol rewrite, idempotent & reversible
@@ -523,13 +556,13 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
       signInReturn_1: { protocolSchemeFor: () => 'antigravity' },
     });
     assert.deepEqual(events, [
-      ['setPath', 'userData', '/Users/tester/Library/Application Support/Hakimi'],
-      ['setAppLogsPath', '/Users/tester/Library/Application Support/Hakimi/logs'],
+      ['setPath', 'userData', '/Users/tester/Library/Application Support/Hajimi'],
+      ['setAppLogsPath', '/Users/tester/Library/Application Support/Hajimi/logs'],
       ['requestSingleInstanceLock'],
-      ['setAsDefaultProtocolClient', 'hakimi'],
+      ['setAsDefaultProtocolClient', 'hajimi'],
     ]);
 
-    // 3. packHakimiAsar + updateInfoPlistIntegrity + rebrandMainExecutable + doctor hakimi_coexistence check
+    // 3. packHajimiAsar + updateInfoPlistIntegrity + rebrandMainExecutable + doctor hajimi_coexistence check
     const srcRoot = path.join(tmp, 'src');
     fs.mkdirSync(path.join(srcRoot, 'dist'), { recursive: true });
     fs.writeFileSync(
@@ -562,14 +595,14 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
     const srcAsar = path.join(tmp, 'orig.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcRoot, srcAsar, { skipUnpackedWrite: true });
 
-    const appDir = path.join(tmp, 'hakimi.app');
+    const appDir = path.join(tmp, 'hajimi.app');
     const destAsar = path.join(appDir, 'Contents', 'Resources', 'app.asar');
-    const packRes = packHakimiAsar({ srcAsar, destAsar, skipConfig: true });
+    const packRes = packHajimiAsar({ srcAsar, destAsar, skipConfig: true });
     assert.equal(packRes.ok, true);
     assert.equal(packRes.inspect.userDataSupported, true);
     assert.equal(packRes.inspect.userDataReady, true);
-    assert.equal(packRes.inspect.userDataDirName, 'Hakimi');
-    assert.equal(packRes.inspect.protocolScheme, 'hakimi');
+    assert.equal(packRes.inspect.userDataDirName, 'Hajimi');
+    assert.equal(packRes.inspect.protocolScheme, 'hajimi');
     assert.equal(packRes.inspect.packageDescription, asarEngine.DEFAULT_APP_DESCRIPTION);
 
     const packedPkg = JSON.parse(asarEngine.builtinAsar.extractFile(destAsar, 'package.json').toString('utf8'));
@@ -599,11 +632,12 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
     fs.writeFileSync(xmlPlistPath, basePlist, 'utf8');
     builder.updateInfoPlistIntegrity(xmlPlistPath, packRes.sha256, false, { useXmlFallback: true });
     const xmlUpdated = fs.readFileSync(xmlPlistPath, 'utf8');
-    assert.ok(xmlUpdated.includes('<key>CFBundleIdentifier</key><string>com.hakimi.meow</string>'));
-    assert.ok(xmlUpdated.includes('<key>CFBundleName</key><string>Hakimi</string>'));
-    assert.ok(xmlUpdated.includes('<key>CFBundleDisplayName</key><string>Hakimi</string>'));
-    assert.ok(xmlUpdated.includes('<key>CFBundleExecutable</key><string>Hakimi</string>'));
-    assert.ok(xmlUpdated.includes('<string>hakimi</string>'));
+    assert.ok(xmlUpdated.includes('<key>CFBundleIdentifier</key><string>com.hajimi.meow</string>'));
+    assert.ok(xmlUpdated.includes('<key>CFBundleName</key><string>Hajimi</string>'));
+    assert.ok(xmlUpdated.includes('<key>CFBundleDisplayName</key><string>hajimi</string>'));
+    assert.ok(xmlUpdated.includes('<key>LSHasLocalizedDisplayName</key><true/>'));
+    assert.ok(xmlUpdated.includes('<key>CFBundleExecutable</key><string>Hajimi</string>'));
+    assert.ok(xmlUpdated.includes('<string>hajimi</string>'));
     assert.equal(xmlUpdated.includes('<string>antigravity</string>'), false);
 
     const plistPath = path.join(appDir, 'Contents', 'Info.plist');
@@ -614,7 +648,7 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
     const macosDir = path.join(appDir, 'Contents', 'MacOS');
     fs.mkdirSync(macosDir, { recursive: true });
     const origMainExec = path.join(macosDir, 'Antigravity');
-    fs.writeFileSync(origMainExec, '#!/bin/sh\necho hakimi\n', { mode: 0o755 });
+    fs.writeFileSync(origMainExec, '#!/bin/sh\necho hajimi\n', { mode: 0o755 });
     const origIno = fs.statSync(origMainExec).ino;
 
     // Create 4 synthetic official Helper .app bundles and rebrand them via rebrandHelperBundles
@@ -654,11 +688,11 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
       homeDir: tmp,
       stateDir: tmp,
     });
-    const coexistPreHelper = docPreHelper.checks.find((c) => c.id === 'hakimi_coexistence');
+    const coexistPreHelper = docPreHelper.checks.find((c) => c.id === 'hajimi_coexistence');
     assert.ok(coexistPreHelper);
     assert.equal(coexistPreHelper.level, 'FAIL');
     assert.match(coexistPreHelper.detail, /未重命名 Antigravity Helper/);
-    assert.match(coexistPreHelper.detail, /缺少 Contents\/MacOS\/Hakimi/);
+    assert.match(coexistPreHelper.detail, /缺少 Contents\/MacOS\/Hajimi/);
 
     const entOutDir = path.join(tmp, 'helper-ent');
     const rebrandRes = builder.rebrandHelperBundles(appDir, {
@@ -673,15 +707,15 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
     assert.equal(rebrandRes.helpers.length, 4);
     assert.deepEqual(
       rebrandRes.helpers.map((h) => h.name),
-      ['Hakimi Helper (GPU)', 'Hakimi Helper (Plugin)', 'Hakimi Helper (Renderer)', 'Hakimi Helper']
+      ['Hajimi Helper (GPU)', 'Hajimi Helper (Plugin)', 'Hajimi Helper (Renderer)', 'Hajimi Helper']
     );
     assert.deepEqual(
       rebrandRes.helpers.map((h) => h.bundleId),
       [
-        'com.hakimi.meow.helper.GPU',
-        'com.hakimi.meow.helper.Plugin',
-        'com.hakimi.meow.helper.Renderer',
-        'com.hakimi.meow.helper',
+        'com.hajimi.meow.helper.GPU',
+        'com.hajimi.meow.helper.Plugin',
+        'com.hajimi.meow.helper.Renderer',
+        'com.hajimi.meow.helper',
       ]
     );
     for (const h of rebrandRes.helpers) {
@@ -707,29 +741,29 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
     assert.equal(rebrandAgain.ok, true);
     assert.equal(rebrandAgain.helpers.length, 4);
 
-    // Rebrand main executable: Antigravity -> Hakimi (fresh inode, legacy binary removed)
+    // Rebrand main executable: Antigravity -> Hajimi (fresh inode, legacy binary removed)
     const mainExecRes = builder.rebrandMainExecutable(appDir);
     assert.equal(mainExecRes.ok, true);
-    assert.equal(mainExecRes.execName, 'Hakimi');
+    assert.equal(mainExecRes.execName, 'Hajimi');
     assert.equal(mainExecRes.previousExecName, 'Antigravity');
-    assert.equal(fs.existsSync(path.join(macosDir, 'Hakimi')), true);
+    assert.equal(fs.existsSync(path.join(macosDir, 'Hajimi')), true);
     assert.equal(fs.existsSync(origMainExec), false);
-    const newIno = fs.statSync(path.join(macosDir, 'Hakimi')).ino;
+    const newIno = fs.statSync(path.join(macosDir, 'Hajimi')).ino;
     assert.notEqual(newIno, origIno, 'rebrandMainExecutable must refresh Mach-O inode');
-    assert.equal(asarEngine.resolveMainExecutablePath(appDir), path.join(macosDir, 'Hakimi'));
+    assert.equal(asarEngine.resolveMainExecutablePath(appDir), path.join(macosDir, 'Hajimi'));
 
     // Idempotent re-run on already rebranded main executable must also succeed & refresh inode
     const mainExecAgain = builder.rebrandMainExecutable(appDir, { useXmlFallback: true });
     assert.equal(mainExecAgain.ok, true);
-    assert.equal(mainExecAgain.execName, 'Hakimi');
-    assert.equal(mainExecAgain.previousExecName, 'Hakimi');
-    assert.notEqual(fs.statSync(path.join(macosDir, 'Hakimi')).ino, newIno);
+    assert.equal(mainExecAgain.execName, 'Hajimi');
+    assert.equal(mainExecAgain.previousExecName, 'Hajimi');
+    assert.notEqual(fs.statSync(path.join(macosDir, 'Hajimi')).ino, newIno);
 
-    // Detached upgrade/cold-switch helpers must match BOTH new Hakimi and legacy Antigravity main processes
+    // Detached upgrade/cold-switch helpers must match BOTH new Hajimi and legacy Antigravity main processes
     const fakePs = [
-      `  501 ${path.join(appDir, 'Contents', 'MacOS', 'Hakimi')} --flag`,
+      `  501 ${path.join(appDir, 'Contents', 'MacOS', 'Hajimi')} --flag`,
       `  502 ${path.join(appDir, 'Contents', 'MacOS', 'Antigravity')} --legacy`,
-      `  503 ${path.join(appDir, 'Contents', 'Frameworks', 'Hakimi Helper (Renderer).app', 'Contents', 'MacOS', 'Hakimi Helper (Renderer)')}`,
+      `  503 ${path.join(appDir, 'Contents', 'Frameworks', 'Hajimi Helper (Renderer).app', 'Contents', 'MacOS', 'Hajimi Helper (Renderer)')}`,
     ].join('\n');
     assert.deepEqual(
       upgradeHelper.findRunningTargetPids(appDir, 'main', { execFileSync: () => fakePs, excludePids: [] }),
@@ -759,13 +793,13 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
       homeDir: tmp,
       stateDir: tmp,
     });
-    const coexistOk = docOk.checks.find((c) => c.id === 'hakimi_coexistence');
-    assert.ok(coexistOk, 'doctor must include hakimi_coexistence check');
+    const coexistOk = docOk.checks.find((c) => c.id === 'hajimi_coexistence');
+    assert.ok(coexistOk, 'doctor must include hajimi_coexistence check');
     assert.equal(coexistOk.level, 'OK', coexistOk.detail);
-    assert.match(coexistOk.detail, /App=Hakimi/);
-    assert.match(coexistOk.detail, /Exec=Hakimi/);
-    assert.match(coexistOk.detail, /Bundle ID=com\.hakimi\.meow/);
-    assert.match(coexistOk.detail, /helpers=4 \(Hakimi Helper\*\)/);
+    assert.match(coexistOk.detail, /App=Hajimi/);
+    assert.match(coexistOk.detail, /Exec=Hajimi/);
+    assert.match(coexistOk.detail, /Bundle ID=com\.hajimi\.meow/);
+    assert.match(coexistOk.detail, /helpers=4 \(Hajimi Helper\*\)/);
 
     // Un-isolated official Bundle ID in plist -> doctor must report FAIL
     fs.writeFileSync(plistPath, basePlist, 'utf8');
@@ -777,7 +811,7 @@ test('coexistence isolation: dist/main.js userData & protocol injection, Info.pl
       homeDir: tmp,
       stateDir: tmp,
     });
-    const coexistFail = docFail.checks.find((c) => c.id === 'hakimi_coexistence');
+    const coexistFail = docFail.checks.find((c) => c.id === 'hajimi_coexistence');
     assert.ok(coexistFail);
     assert.equal(coexistFail.level, 'FAIL');
   } finally {

@@ -75,8 +75,8 @@
     try { render(); } catch {}
     try { renderSpeedComparisonTab(); } catch {}
     try { renderCliUnlockState(currentCliUnlockStatus); } catch {}
-    try { renderHakimiUpgradeState(currentHakimiUpgradeState); } catch {}
-    try { renderHakimiIconState(currentHakimiIconState); } catch {}
+    try { renderHajimiUpgradeState(currentHajimiUpgradeState); } catch {}
+    try { renderHajimiIconState(currentHajimiIconState); } catch {}
     try { if (typeof syncMessageForkButtons === 'function') syncMessageForkButtons(); } catch {}
     try { if (typeof syncCodeBlockRunButtons === 'function') syncCodeBlockRunButtons(); } catch {}
     try { if (typeof syncModelVisibilityPanels === 'function') syncModelVisibilityPanels(); } catch {}
@@ -91,8 +91,8 @@
       }
       if (isContextSettingsView) {
         void refreshCliUnlockDisplay();
-        void refreshHakimiUpgradeStatus();
-        void refreshHakimiIconStatus();
+        void refreshHajimiUpgradeStatus();
+        void refreshHajimiIconStatus();
         if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
       }
     } catch {}
@@ -194,10 +194,10 @@
     const banner = el('version-sync-banner');
     const textEl = el('version-sync-text');
     if (!banner || !textEl) return;
-    if (vs && vs.outdated && !vs.hakimiAhead && vs.officialVersion && vs.hakimiVersion) {
+    if (vs && vs.outdated && !vs.hajimiAhead && vs.officialVersion && vs.hajimiVersion) {
       textEl.textContent = t('versionSync.mismatch', {
         officialVer: vs.officialVersion,
-        hakimiVer: vs.hakimiVersion
+        hajimiVer: vs.hajimiVersion
       });
       banner.hidden = false;
     } else {
@@ -481,62 +481,62 @@
   // 模块 2.5: 哈基米双源自更新（官方反重力 + GitHub main）
   // -------------------------------------------------------------
   const btnTopbarUpgrade = el('btn-topbar-upgrade');
-  const hakimiUpgradeCard = el('hakimi-upgrade-card');
-  const hakimiUpgradeBadge = el('hakimi-upgrade-badge');
-  const hakimiUpgradeMeta = el('hakimi-upgrade-meta');
-  const hakimiUpgradeDiag = el('hakimi-upgrade-diag');
-  const hakimiUpgradeDiagTitle = el('hakimi-upgrade-diag-title');
-  const hakimiUpgradeDiagBody = el('hakimi-upgrade-diag-body');
-  const btnHakimiUpgradeInstall = el('btn-hakimi-upgrade-install');
-  const btnHakimiUpgradeSync = el('btn-hakimi-upgrade-sync');
-  const btnHakimiUpgradeForceMain = el('btn-hakimi-upgrade-force-main');
-  const btnHakimiUpgradeCopyDiag = el('btn-hakimi-upgrade-copy-diag');
-  const hakimiUpgradeResultBox = el('hakimi-upgrade-result');
-  const hakimiUpgradeResultText = el('hakimi-upgrade-result-text');
-  const hakimiUpgradeModal = el('hakimi-upgrade-modal');
+  const hajimiUpgradeCard = el('hajimi-upgrade-card');
+  const hajimiUpgradeBadge = el('hajimi-upgrade-badge');
+  const hajimiUpgradeMeta = el('hajimi-upgrade-meta');
+  const hajimiUpgradeDiag = el('hajimi-upgrade-diag');
+  const hajimiUpgradeDiagTitle = el('hajimi-upgrade-diag-title');
+  const hajimiUpgradeDiagBody = el('hajimi-upgrade-diag-body');
+  const btnHajimiUpgradeInstall = el('btn-hajimi-upgrade-install');
+  const btnHajimiUpgradeSync = el('btn-hajimi-upgrade-sync');
+  const btnHajimiUpgradeForceMain = el('btn-hajimi-upgrade-force-main');
+  const btnHajimiUpgradeCopyDiag = el('btn-hajimi-upgrade-copy-diag');
+  const hajimiUpgradeResultBox = el('hajimi-upgrade-result');
+  const hajimiUpgradeResultText = el('hajimi-upgrade-result-text');
+  const hajimiUpgradeModal = el('hajimi-upgrade-modal');
   const modalUpgradeBody = el('modal-upgrade-body');
   const modalUpgradeFeedback = el('modal-upgrade-feedback');
   const btnModalUpgradeCancel = el('btn-modal-upgrade-cancel');
   const btnModalUpgradeConfirm = el('btn-modal-upgrade-confirm');
 
-  let currentHakimiUpgradeState = null;
-  let isHakimiUpgradeSyncBusy = false;
-  let isHakimiUpgradeInstallBusy = false;
-  let unsubscribeHakimiUpgradeChanged = null;
+  let currentHajimiUpgradeState = null;
+  let isHajimiUpgradeSyncBusy = false;
+  let isHajimiUpgradeInstallBusy = false;
+  let unsubscribeHajimiUpgradeChanged = null;
 
-  function formatHakimiUpgradeSummary(st = currentHakimiUpgradeState) {
+  function formatHajimiUpgradeSummary(st = currentHajimiUpgradeState) {
     const staged = st?.staged;
     if (!staged) return t('upgrade.topbarTipFallback');
     const agFrom = st?.installed?.antigravityVersion || '?';
     const agTo = staged.targetAntigravityVersion || agFrom;
-    const cFrom = st?.installed?.hakimiCommitShort || 'local';
-    const cTo = staged.targetHakimiCommitShort || (staged.targetHakimiCommit ? staged.targetHakimiCommit.slice(0, 7) : 'latest');
-    if (staged.antigravityChanged && staged.hakimiChanged) {
+    const cFrom = st?.installed?.hajimiCommitShort || 'local';
+    const cTo = staged.targetHajimiCommitShort || (staged.targetHajimiCommit ? staged.targetHajimiCommit.slice(0, 7) : 'latest');
+    if (staged.antigravityChanged && staged.hajimiChanged) {
       return t('upgrade.readySummary.both', { agFrom, agTo, cFrom, cTo });
     }
     if (staged.antigravityChanged) {
       return t('upgrade.readySummary.agOnly', { agFrom, agTo });
     }
-    return t('upgrade.readySummary.hakimiOnly', { cFrom, cTo, agTo });
+    return t('upgrade.readySummary.hajimiOnly', { cFrom, cTo, agTo });
   }
 
-  function showHakimiUpgradeResult(ok, msg) {
-    if (!hakimiUpgradeResultBox || !hakimiUpgradeResultText) return;
+  function showHajimiUpgradeResult(ok, msg) {
+    if (!hajimiUpgradeResultBox || !hajimiUpgradeResultText) return;
     if (!msg) {
-      hakimiUpgradeResultBox.style.display = 'none';
+      hajimiUpgradeResultBox.style.display = 'none';
       return;
     }
-    hakimiUpgradeResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
-    hakimiUpgradeResultBox.style.display = 'block';
-    hakimiUpgradeResultText.textContent = msg;
+    hajimiUpgradeResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
+    hajimiUpgradeResultBox.style.display = 'block';
+    hajimiUpgradeResultText.textContent = msg;
   }
 
-  function renderHakimiUpgradeState(st = currentHakimiUpgradeState) {
+  function renderHajimiUpgradeState(st = currentHajimiUpgradeState) {
     const isRemote = Boolean(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta());
     const prevTopbarHidden = btnTopbarUpgrade ? btnTopbarUpgrade.hidden : true;
 
     if (isRemote) {
-      if (hakimiUpgradeCard) hakimiUpgradeCard.hidden = true;
+      if (hajimiUpgradeCard) hajimiUpgradeCard.hidden = true;
       if (btnTopbarUpgrade) btnTopbarUpgrade.hidden = true;
       if (btnTopbarUpgrade && prevTopbarHidden !== btnTopbarUpgrade.hidden) {
         updateResponsiveLayout();
@@ -544,7 +544,7 @@
       return;
     }
 
-    if (hakimiUpgradeCard) hakimiUpgradeCard.hidden = false;
+    if (hajimiUpgradeCard) hajimiUpgradeCard.hidden = false;
 
     const status = st?.status || 'idle';
     const isReady = Boolean(st && st.ok && st.supported !== false && status === 'ready' && st.staged);
@@ -557,47 +557,47 @@
       }
     }
 
-    if (hakimiUpgradeBadge) {
+    if (hajimiUpgradeBadge) {
       if (!st || !st.ok) {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.error');
-        hakimiUpgradeBadge.className = 'key-pill pill-danger';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.error');
+        hajimiUpgradeBadge.className = 'key-pill pill-danger';
       } else if (status === 'unsupported') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.unsupported');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.unsupported');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       } else if (status === 'ready') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.ready');
-        hakimiUpgradeBadge.className = 'key-pill pill-ok';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.ready');
+        hajimiUpgradeBadge.className = 'key-pill pill-ok';
       } else if (status === 'checking') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.checking');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.checking');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'staging') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.staging');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.staging');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'incompatible') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.incompatible');
-        hakimiUpgradeBadge.className = 'key-pill pill-warn';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.incompatible');
+        hajimiUpgradeBadge.className = 'key-pill pill-warn';
       } else if (status === 'local_dev') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.localDev');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.localDev');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       } else if (status === 'error') {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.error');
-        hakimiUpgradeBadge.className = 'key-pill pill-danger';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.error');
+        hajimiUpgradeBadge.className = 'key-pill pill-danger';
       } else {
-        hakimiUpgradeBadge.textContent = t('upgrade.badge.idle');
-        hakimiUpgradeBadge.className = 'key-pill pill-muted';
+        hajimiUpgradeBadge.textContent = t('upgrade.badge.idle');
+        hajimiUpgradeBadge.className = 'key-pill pill-muted';
       }
     }
 
-    if (hakimiUpgradeMeta) {
+    if (hajimiUpgradeMeta) {
       if (!st || !st.ok) {
-        hakimiUpgradeMeta.textContent = st?.error || '—';
+        hajimiUpgradeMeta.textContent = st?.error || '—';
       } else {
         const lines = [];
         const agVer = st.installed?.antigravityVersion || '?';
-        const commitShort = st.installed?.hakimiCommitShort || 'local';
+        const commitShort = st.installed?.hajimiCommitShort || 'local';
         lines.push(t('upgrade.meta.installed', { ag: agVer, commit: commitShort }));
         if (isReady) {
-          lines.push(`✔ ${formatHakimiUpgradeSummary(st)}`);
+          lines.push(`✔ ${formatHajimiUpgradeSummary(st)}`);
         }
         const extras = [];
         if (st.cleanBaseCache?.version) {
@@ -614,140 +614,140 @@
         if (status === 'error' && st.lastError) {
           lines.push(st.lastError);
         }
-        hakimiUpgradeMeta.textContent = lines.join('\n');
+        hajimiUpgradeMeta.textContent = lines.join('\n');
       }
     }
 
     const inc = st?.incompatible || null;
-    if (hakimiUpgradeDiag && hakimiUpgradeDiagTitle && hakimiUpgradeDiagBody) {
+    if (hajimiUpgradeDiag && hajimiUpgradeDiagTitle && hajimiUpgradeDiagBody) {
       if (inc && inc.antigravityVersion) {
-        hakimiUpgradeDiagTitle.textContent = t('upgrade.diag.title', { ver: inc.antigravityVersion });
-        hakimiUpgradeDiagBody.textContent = t('upgrade.diag.body', {
+        hajimiUpgradeDiagTitle.textContent = t('upgrade.diag.title', { ver: inc.antigravityVersion });
+        hajimiUpgradeDiagBody.textContent = t('upgrade.diag.body', {
           stage: inc.failedStage || 'unknown',
           err: inc.error || t('msg.unknownErr'),
-          commit: inc.testedHakimiCommitShort || String(inc.testedHakimiCommit || 'local').slice(0, 7),
+          commit: inc.testedHajimiCommitShort || String(inc.testedHajimiCommit || 'local').slice(0, 7),
         });
-        hakimiUpgradeDiag.hidden = false;
+        hajimiUpgradeDiag.hidden = false;
       } else {
-        hakimiUpgradeDiag.hidden = true;
+        hajimiUpgradeDiag.hidden = true;
       }
     }
 
-    const busy = isHakimiUpgradeSyncBusy || Boolean(st?.busy);
+    const busy = isHajimiUpgradeSyncBusy || Boolean(st?.busy);
     const unsupported = st?.supported === false;
-    if (btnHakimiUpgradeInstall) {
-      btnHakimiUpgradeInstall.hidden = !isReady;
-      btnHakimiUpgradeInstall.disabled = isHakimiUpgradeInstallBusy || !isReady;
+    if (btnHajimiUpgradeInstall) {
+      btnHajimiUpgradeInstall.hidden = !isReady;
+      btnHajimiUpgradeInstall.disabled = isHajimiUpgradeInstallBusy || !isReady;
     }
-    if (btnHakimiUpgradeSync) {
-      btnHakimiUpgradeSync.disabled = busy || unsupported || isHakimiUpgradeInstallBusy;
-      btnHakimiUpgradeSync.textContent = busy ? t('upgrade.btn.syncBusy') : t('upgrade.btn.sync');
+    if (btnHajimiUpgradeSync) {
+      btnHajimiUpgradeSync.disabled = busy || unsupported || isHajimiUpgradeInstallBusy;
+      btnHajimiUpgradeSync.textContent = busy ? t('upgrade.btn.syncBusy') : t('upgrade.btn.sync');
     }
-    if (btnHakimiUpgradeForceMain) {
-      btnHakimiUpgradeForceMain.hidden = status !== 'local_dev';
-      btnHakimiUpgradeForceMain.disabled = busy || unsupported || isHakimiUpgradeInstallBusy;
+    if (btnHajimiUpgradeForceMain) {
+      btnHajimiUpgradeForceMain.hidden = status !== 'local_dev';
+      btnHajimiUpgradeForceMain.disabled = busy || unsupported || isHajimiUpgradeInstallBusy;
     }
-    if (btnHakimiUpgradeCopyDiag) {
-      btnHakimiUpgradeCopyDiag.hidden = !inc;
+    if (btnHajimiUpgradeCopyDiag) {
+      btnHajimiUpgradeCopyDiag.hidden = !inc;
     }
   }
 
-  function closeHakimiUpgradeModal() {
-    if (hakimiUpgradeModal) hakimiUpgradeModal.hidden = true;
+  function closeHajimiUpgradeModal() {
+    if (hajimiUpgradeModal) hajimiUpgradeModal.hidden = true;
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.hidden = true;
       modalUpgradeFeedback.textContent = '';
     }
   }
 
-  function openHakimiUpgradeModal() {
-    if (!currentHakimiUpgradeState?.staged || currentHakimiUpgradeState?.status !== 'ready') return;
+  function openHajimiUpgradeModal() {
+    if (!currentHajimiUpgradeState?.staged || currentHajimiUpgradeState?.status !== 'ready') return;
     if (el('panel')?.hidden) showPanel('context');
     if (modalUpgradeBody) {
       modalUpgradeBody.textContent = t('upgrade.modal.body', {
-        summary: formatHakimiUpgradeSummary(currentHakimiUpgradeState),
+        summary: formatHajimiUpgradeSummary(currentHajimiUpgradeState),
       });
     }
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.hidden = true;
       modalUpgradeFeedback.textContent = '';
     }
-    if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = isHakimiUpgradeInstallBusy;
-    if (hakimiUpgradeModal) hakimiUpgradeModal.hidden = false;
+    if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = isHajimiUpgradeInstallBusy;
+    if (hajimiUpgradeModal) hajimiUpgradeModal.hidden = false;
   }
 
-  async function refreshHakimiUpgradeStatus() {
+  async function refreshHajimiUpgradeStatus() {
     if (typeof getRemoteSshMeta === 'function' && getRemoteSshMeta()) {
-      renderHakimiUpgradeState(null);
+      renderHajimiUpgradeState(null);
       return null;
     }
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHakimiUpgradeStatus !== 'function') {
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHajimiUpgradeStatus !== 'function') {
       return null;
     }
     try {
-      const res = await window.contextMeterAPI.getHakimiUpgradeStatus();
-      currentHakimiUpgradeState = res;
-      renderHakimiUpgradeState(res);
+      const res = await window.contextMeterAPI.getHajimiUpgradeStatus();
+      currentHajimiUpgradeState = res;
+      renderHajimiUpgradeState(res);
       return res;
     } catch (err) {
       const fallback = { ok: false, error: err?.message || t('msg.unknownErr') };
-      currentHakimiUpgradeState = fallback;
-      renderHakimiUpgradeState(fallback);
+      currentHajimiUpgradeState = fallback;
+      renderHajimiUpgradeState(fallback);
       return fallback;
     }
   }
 
-  async function triggerHakimiUpgradeSync(opts = {}) {
-    if (isHakimiUpgradeSyncBusy) return null;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.syncHakimiUpgrade !== 'function') {
-      showHakimiUpgradeResult(false, t('msg.noHostBridge'));
+  async function triggerHajimiUpgradeSync(opts = {}) {
+    if (isHajimiUpgradeSyncBusy) return null;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.syncHajimiUpgrade !== 'function') {
+      showHajimiUpgradeResult(false, t('msg.noHostBridge'));
       return null;
     }
-    isHakimiUpgradeSyncBusy = true;
-    showHakimiUpgradeResult(true, '');
-    renderHakimiUpgradeState(currentHakimiUpgradeState);
+    isHajimiUpgradeSyncBusy = true;
+    showHajimiUpgradeResult(true, '');
+    renderHajimiUpgradeState(currentHajimiUpgradeState);
     try {
-      const res = await window.contextMeterAPI.syncHakimiUpgrade(opts);
-      currentHakimiUpgradeState = res;
-      renderHakimiUpgradeState(res);
+      const res = await window.contextMeterAPI.syncHajimiUpgrade(opts);
+      currentHajimiUpgradeState = res;
+      renderHajimiUpgradeState(res);
       if (!res || !res.ok) {
-        showHakimiUpgradeResult(false, res?.error || t('msg.unknownErr'));
+        showHajimiUpgradeResult(false, res?.error || t('msg.unknownErr'));
       } else if (res.status === 'ready') {
-        showHakimiUpgradeResult(true, t('upgrade.sync.readyNow'));
+        showHajimiUpgradeResult(true, t('upgrade.sync.readyNow'));
       } else if (res.status === 'idle' || res.status === 'local_dev') {
-        showHakimiUpgradeResult(true, t('upgrade.sync.upToDate'));
+        showHajimiUpgradeResult(true, t('upgrade.sync.upToDate'));
       } else if (res.status === 'error' && res.lastError) {
-        showHakimiUpgradeResult(false, res.lastError);
+        showHajimiUpgradeResult(false, res.lastError);
       }
       return res;
     } catch (err) {
-      showHakimiUpgradeResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiUpgradeResult(false, err?.message || t('msg.unknownErr'));
       return null;
     } finally {
-      isHakimiUpgradeSyncBusy = false;
-      renderHakimiUpgradeState(currentHakimiUpgradeState);
+      isHajimiUpgradeSyncBusy = false;
+      renderHajimiUpgradeState(currentHajimiUpgradeState);
     }
   }
 
-  async function confirmInstallHakimiUpgrade() {
-    if (isHakimiUpgradeInstallBusy) return;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.installHakimiUpgrade !== 'function') {
+  async function confirmInstallHajimiUpgrade() {
+    if (isHajimiUpgradeInstallBusy) return;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.installHajimiUpgrade !== 'function') {
       if (modalUpgradeFeedback) {
         modalUpgradeFeedback.textContent = t('msg.noHostBridge');
         modalUpgradeFeedback.hidden = false;
       }
       return;
     }
-    isHakimiUpgradeInstallBusy = true;
+    isHajimiUpgradeInstallBusy = true;
     if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = true;
     if (modalUpgradeFeedback) {
       modalUpgradeFeedback.textContent = t('upgrade.modal.starting');
       modalUpgradeFeedback.hidden = false;
     }
     try {
-      const res = await window.contextMeterAPI.installHakimiUpgrade();
+      const res = await window.contextMeterAPI.installHajimiUpgrade();
       if (!res || !res.ok) {
-        isHakimiUpgradeInstallBusy = false;
+        isHajimiUpgradeInstallBusy = false;
         if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = false;
         if (modalUpgradeFeedback) {
           modalUpgradeFeedback.textContent = t('upgrade.modal.failed', { err: res?.error || t('msg.unknownErr') });
@@ -755,7 +755,7 @@
         }
       }
     } catch (err) {
-      isHakimiUpgradeInstallBusy = false;
+      isHajimiUpgradeInstallBusy = false;
       if (btnModalUpgradeConfirm) btnModalUpgradeConfirm.disabled = false;
       if (modalUpgradeFeedback) {
         modalUpgradeFeedback.textContent = t('upgrade.modal.failed', { err: err?.message || t('msg.unknownErr') });
@@ -766,7 +766,7 @@
 
   btnTopbarUpgrade?.addEventListener('click', () => {
     hideTopbarActionTooltip(true);
-    openHakimiUpgradeModal();
+    openHajimiUpgradeModal();
   });
   btnTopbarUpgrade?.addEventListener('mouseenter', () => {
     if (!isAnyPanelOpen()) showTopbarActionTooltip('upgrade', btnTopbarUpgrade);
@@ -780,51 +780,51 @@
   btnTopbarUpgrade?.addEventListener('blur', () => {
     hideTopbarActionTooltip(false);
   });
-  btnHakimiUpgradeInstall?.addEventListener('click', openHakimiUpgradeModal);
-  btnHakimiUpgradeSync?.addEventListener('click', () => {
-    void triggerHakimiUpgradeSync({ forceMainSync: false });
+  btnHajimiUpgradeInstall?.addEventListener('click', openHajimiUpgradeModal);
+  btnHajimiUpgradeSync?.addEventListener('click', () => {
+    void triggerHajimiUpgradeSync({ forceMainSync: false });
   });
-  btnHakimiUpgradeForceMain?.addEventListener('click', () => {
-    void triggerHakimiUpgradeSync({ forceMainSync: true });
+  btnHajimiUpgradeForceMain?.addEventListener('click', () => {
+    void triggerHajimiUpgradeSync({ forceMainSync: true });
   });
-  btnHakimiUpgradeCopyDiag?.addEventListener('click', () => {
-    const inc = currentHakimiUpgradeState?.incompatible;
+  btnHajimiUpgradeCopyDiag?.addEventListener('click', () => {
+    const inc = currentHajimiUpgradeState?.incompatible;
     if (!inc) return;
     const text = [
       `Antigravity target: v${inc.antigravityVersion || '?'}`,
-      `Installed: Antigravity v${currentHakimiUpgradeState?.installed?.antigravityVersion || '?'} / Hakimi ${currentHakimiUpgradeState?.installed?.hakimiCommit || 'unknown'}`,
-      `Tested Hakimi commit: ${inc.testedHakimiCommit || 'unknown'}`,
+      `Installed: Antigravity v${currentHajimiUpgradeState?.installed?.antigravityVersion || '?'} / Hajimi ${currentHajimiUpgradeState?.installed?.hajimiCommit || 'unknown'}`,
+      `Tested Hajimi commit: ${inc.testedHajimiCommit || 'unknown'}`,
       `Failed stage: ${inc.failedStage || 'unknown'}`,
       `Error: ${inc.error || 'unknown'}`,
       `Tested at: ${inc.testedAt || ''}`,
     ].join('\n');
     try {
       navigator?.clipboard?.writeText?.(text);
-      showHakimiUpgradeResult(true, t('upgrade.diag.copied'));
+      showHajimiUpgradeResult(true, t('upgrade.diag.copied'));
     } catch {
-      showHakimiUpgradeResult(false, text);
+      showHajimiUpgradeResult(false, text);
     }
   });
-  btnModalUpgradeCancel?.addEventListener('click', closeHakimiUpgradeModal);
+  btnModalUpgradeCancel?.addEventListener('click', closeHajimiUpgradeModal);
   btnModalUpgradeConfirm?.addEventListener('click', () => {
-    void confirmInstallHakimiUpgrade();
+    void confirmInstallHajimiUpgrade();
   });
-  hakimiUpgradeModal?.addEventListener('click', (e) => {
-    if (e.target === hakimiUpgradeModal && !isHakimiUpgradeInstallBusy) {
-      closeHakimiUpgradeModal();
+  hajimiUpgradeModal?.addEventListener('click', (e) => {
+    if (e.target === hajimiUpgradeModal && !isHajimiUpgradeInstallBusy) {
+      closeHajimiUpgradeModal();
     }
   });
 
   if (
     typeof window !== 'undefined' &&
-    typeof window.contextMeterAPI?.onHakimiUpgradeChanged === 'function' &&
+    typeof window.contextMeterAPI?.onHajimiUpgradeChanged === 'function' &&
     !(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta())
   ) {
     try {
-      unsubscribeHakimiUpgradeChanged = window.contextMeterAPI.onHakimiUpgradeChanged((snap) => {
+      unsubscribeHajimiUpgradeChanged = window.contextMeterAPI.onHajimiUpgradeChanged((snap) => {
         if (state.disposed) return;
-        currentHakimiUpgradeState = snap;
-        renderHakimiUpgradeState(snap);
+        currentHajimiUpgradeState = snap;
+        renderHajimiUpgradeState(snap);
       });
     } catch {}
   }
@@ -832,26 +832,26 @@
   // -------------------------------------------------------------
   // 模块 2.6: 哈基米应用内换图标（实时预览 + 沙盒验签 + 原子冷替换）
   // -------------------------------------------------------------
-  const hakimiIconCard = el('hakimi-icon-card');
-  const hakimiIconBadge = el('hakimi-icon-badge');
-  const hakimiIconDropzone = el('hakimi-icon-dropzone');
-  const btnHakimiIconTilePick = el('btn-hakimi-icon-tile-pick');
-  const hakimiIconCurImg = el('hakimi-icon-cur-img');
-  const hakimiIconCurEmpty = el('hakimi-icon-cur-empty');
-  const hakimiIconArrow = el('hakimi-icon-arrow');
-  const hakimiIconNextWrap = el('hakimi-icon-next-wrap');
-  const hakimiIconNextImg = el('hakimi-icon-next-img');
-  const hakimiIconNextEmpty = el('hakimi-icon-next-empty');
-  const hakimiIconMeta = el('hakimi-icon-meta');
-  const hakimiIconMaskWrap = el('hakimi-icon-mask-wrap');
-  const chkHakimiIconMask = el('chk-hakimi-icon-mask');
-  const btnHakimiIconPick = el('btn-hakimi-icon-pick');
-  const btnHakimiIconApply = el('btn-hakimi-icon-apply');
-  const btnHakimiIconClear = el('btn-hakimi-icon-clear');
-  const btnHakimiIconRestore = el('btn-hakimi-icon-restore');
-  const hakimiIconResultBox = el('hakimi-icon-result');
-  const hakimiIconResultText = el('hakimi-icon-result-text');
-  const hakimiIconModal = el('hakimi-icon-modal');
+  const hajimiIconCard = el('hajimi-icon-card');
+  const hajimiIconBadge = el('hajimi-icon-badge');
+  const hajimiIconDropzone = el('hajimi-icon-dropzone');
+  const btnHajimiIconTilePick = el('btn-hajimi-icon-tile-pick');
+  const hajimiIconCurImg = el('hajimi-icon-cur-img');
+  const hajimiIconCurEmpty = el('hajimi-icon-cur-empty');
+  const hajimiIconArrow = el('hajimi-icon-arrow');
+  const hajimiIconNextWrap = el('hajimi-icon-next-wrap');
+  const hajimiIconNextImg = el('hajimi-icon-next-img');
+  const hajimiIconNextEmpty = el('hajimi-icon-next-empty');
+  const hajimiIconMeta = el('hajimi-icon-meta');
+  const hajimiIconMaskWrap = el('hajimi-icon-mask-wrap');
+  const chkHajimiIconMask = el('chk-hajimi-icon-mask');
+  const btnHajimiIconPick = el('btn-hajimi-icon-pick');
+  const btnHajimiIconApply = el('btn-hajimi-icon-apply');
+  const btnHajimiIconClear = el('btn-hajimi-icon-clear');
+  const btnHajimiIconRestore = el('btn-hajimi-icon-restore');
+  const hajimiIconResultBox = el('hajimi-icon-result');
+  const hajimiIconResultText = el('hajimi-icon-result-text');
+  const hajimiIconModal = el('hajimi-icon-modal');
   const modalIconTitle = el('modal-icon-title');
   const modalIconPreviewBox = el('modal-icon-preview-box');
   const modalIconPreviewImg = el('modal-icon-preview-img');
@@ -860,230 +860,230 @@
   const btnModalIconCancel = el('btn-modal-icon-cancel');
   const btnModalIconConfirm = el('btn-modal-icon-confirm');
 
-  let currentHakimiIconState = null;
+  let currentHajimiIconState = null;
   let pendingIconFilePath = null;
   let pendingIconPreview = null;
   let pendingIconRawMode = false;
   let pendingIconModalMode = null; // 'custom' | 'restore'
-  let isHakimiIconPreviewBusy = false;
-  let isHakimiIconApplyBusy = false;
+  let isHajimiIconPreviewBusy = false;
+  let isHajimiIconApplyBusy = false;
   let iconPreviewSeq = 0;
 
-  function showHakimiIconResult(ok, msg) {
-    if (!hakimiIconResultBox || !hakimiIconResultText) return;
+  function showHajimiIconResult(ok, msg) {
+    if (!hajimiIconResultBox || !hajimiIconResultText) return;
     if (!msg) {
-      hakimiIconResultBox.style.display = 'none';
+      hajimiIconResultBox.style.display = 'none';
       return;
     }
-    hakimiIconResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
-    hakimiIconResultBox.style.display = 'block';
-    hakimiIconResultText.textContent = msg;
+    hajimiIconResultBox.className = `unlock-result-box ${ok ? 'result-success' : 'result-error'}`;
+    hajimiIconResultBox.style.display = 'block';
+    hajimiIconResultText.textContent = msg;
   }
 
-  function renderHakimiIconState(st = currentHakimiIconState) {
+  function renderHajimiIconState(st = currentHajimiIconState) {
     const isRemote = Boolean(typeof getRemoteSshMeta === 'function' && getRemoteSshMeta());
     const hasBridge = Boolean(
-      typeof window !== 'undefined' && typeof window.contextMeterAPI?.getHakimiIconStatus === 'function'
+      typeof window !== 'undefined' && typeof window.contextMeterAPI?.getHajimiIconStatus === 'function'
     );
     if (isRemote || !hasBridge) {
-      if (hakimiIconCard) hakimiIconCard.hidden = true;
+      if (hajimiIconCard) hajimiIconCard.hidden = true;
       return;
     }
 
     if (st && st.supported === false) {
-      if (hakimiIconCard) hakimiIconCard.hidden = true;
+      if (hajimiIconCard) hajimiIconCard.hidden = true;
       return;
     }
 
-    if (hakimiIconCard) hakimiIconCard.hidden = false;
+    if (hajimiIconCard) hajimiIconCard.hidden = false;
 
-    const busy = isHakimiIconPreviewBusy || isHakimiIconApplyBusy || Boolean(st?.busy);
+    const busy = isHajimiIconPreviewBusy || isHajimiIconApplyBusy || Boolean(st?.busy);
     const hasPendingFile = Boolean(pendingIconFilePath);
     const hasValidPreview = Boolean(pendingIconPreview && pendingIconPreview.ok && pendingIconPreview.dataUrl);
 
-    if (hakimiIconBadge) {
+    if (hajimiIconBadge) {
       if (busy) {
-        hakimiIconBadge.textContent = t('icon.badge.busy');
-        hakimiIconBadge.className = 'key-pill pill-warn';
+        hajimiIconBadge.textContent = t('icon.badge.busy');
+        hajimiIconBadge.className = 'key-pill pill-warn';
       } else if (!st) {
-        hakimiIconBadge.textContent = t('settings.common.reading');
-        hakimiIconBadge.className = 'key-pill pill-muted';
+        hajimiIconBadge.textContent = t('settings.common.reading');
+        hajimiIconBadge.className = 'key-pill pill-muted';
       } else if (!st.ok) {
-        hakimiIconBadge.textContent = t('icon.badge.error');
-        hakimiIconBadge.className = 'key-pill pill-danger';
+        hajimiIconBadge.textContent = t('icon.badge.error');
+        hajimiIconBadge.className = 'key-pill pill-danger';
       } else if (st.isCustomIcon === true) {
-        hakimiIconBadge.textContent = t('icon.badge.custom');
-        hakimiIconBadge.className = 'key-pill pill-ok';
+        hajimiIconBadge.textContent = t('icon.badge.custom');
+        hajimiIconBadge.className = 'key-pill pill-ok';
       } else {
-        hakimiIconBadge.textContent = t('icon.badge.default');
-        hakimiIconBadge.className = 'key-pill pill-muted';
+        hajimiIconBadge.textContent = t('icon.badge.default');
+        hajimiIconBadge.className = 'key-pill pill-muted';
       }
     }
 
-    if (hakimiIconCurImg && hakimiIconCurEmpty) {
+    if (hajimiIconCurImg && hajimiIconCurEmpty) {
       if (st?.currentIconDataUrl) {
-        if (hakimiIconCurImg.getAttribute('src') !== st.currentIconDataUrl) {
-          hakimiIconCurImg.setAttribute('src', st.currentIconDataUrl);
+        if (hajimiIconCurImg.getAttribute('src') !== st.currentIconDataUrl) {
+          hajimiIconCurImg.setAttribute('src', st.currentIconDataUrl);
         }
-        hakimiIconCurImg.hidden = false;
-        hakimiIconCurEmpty.hidden = true;
+        hajimiIconCurImg.hidden = false;
+        hajimiIconCurEmpty.hidden = true;
       } else {
-        hakimiIconCurImg.hidden = true;
-        hakimiIconCurEmpty.hidden = false;
+        hajimiIconCurImg.hidden = true;
+        hajimiIconCurEmpty.hidden = false;
       }
     }
 
-    if (hakimiIconArrow) hakimiIconArrow.hidden = !hasPendingFile;
-    if (hakimiIconNextWrap) hakimiIconNextWrap.hidden = !hasPendingFile;
-    if (hakimiIconNextImg && hakimiIconNextEmpty) {
+    if (hajimiIconArrow) hajimiIconArrow.hidden = !hasPendingFile;
+    if (hajimiIconNextWrap) hajimiIconNextWrap.hidden = !hasPendingFile;
+    if (hajimiIconNextImg && hajimiIconNextEmpty) {
       if (hasValidPreview) {
-        if (hakimiIconNextImg.getAttribute('src') !== pendingIconPreview.dataUrl) {
-          hakimiIconNextImg.setAttribute('src', pendingIconPreview.dataUrl);
+        if (hajimiIconNextImg.getAttribute('src') !== pendingIconPreview.dataUrl) {
+          hajimiIconNextImg.setAttribute('src', pendingIconPreview.dataUrl);
         }
-        hakimiIconNextImg.hidden = false;
-        hakimiIconNextEmpty.hidden = true;
+        hajimiIconNextImg.hidden = false;
+        hajimiIconNextEmpty.hidden = true;
       } else {
-        hakimiIconNextImg.hidden = true;
-        hakimiIconNextEmpty.hidden = false;
+        hajimiIconNextImg.hidden = true;
+        hajimiIconNextEmpty.hidden = false;
       }
     }
 
-    if (hakimiIconMaskWrap && chkHakimiIconMask) {
+    if (hajimiIconMaskWrap && chkHajimiIconMask) {
       const showMaskToggle = hasPendingFile && pendingIconPreview?.mode !== 'icns';
-      hakimiIconMaskWrap.hidden = !showMaskToggle;
-      chkHakimiIconMask.checked = !pendingIconRawMode;
-      chkHakimiIconMask.disabled = busy;
+      hajimiIconMaskWrap.hidden = !showMaskToggle;
+      chkHajimiIconMask.checked = !pendingIconRawMode;
+      chkHajimiIconMask.disabled = busy;
     }
 
-    if (hakimiIconMeta) {
-      if (isHakimiIconPreviewBusy && pendingIconFilePath) {
+    if (hajimiIconMeta) {
+      if (isHajimiIconPreviewBusy && pendingIconFilePath) {
         const baseName = pendingIconFilePath.split(/[\\/]/).pop() || pendingIconFilePath;
-        hakimiIconMeta.textContent = t('icon.meta.previewBusy', { name: baseName });
+        hajimiIconMeta.textContent = t('icon.meta.previewBusy', { name: baseName });
       } else if (hasValidPreview) {
         const p = pendingIconPreview;
         const name = p.fileName || (pendingIconFilePath || '').split(/[\\/]/).pop() || '';
         if (p.mode === 'icns') {
-          hakimiIconMeta.textContent = t('icon.meta.previewIcns', { name });
+          hajimiIconMeta.textContent = t('icon.meta.previewIcns', { name });
         } else if (p.masked) {
-          hakimiIconMeta.textContent = t('icon.meta.previewMasked', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewMasked', { name, w: p.w || '?', h: p.h || '?' });
         } else if (p.hasTransparentCorners && !pendingIconRawMode) {
-          hakimiIconMeta.textContent = t('icon.meta.previewTransparent', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewTransparent', { name, w: p.w || '?', h: p.h || '?' });
         } else {
-          hakimiIconMeta.textContent = t('icon.meta.previewRaw', { name, w: p.w || '?', h: p.h || '?' });
+          hajimiIconMeta.textContent = t('icon.meta.previewRaw', { name, w: p.w || '?', h: p.h || '?' });
         }
       } else if (!st || !st.ok) {
-        hakimiIconMeta.textContent = st?.error || '—';
+        hajimiIconMeta.textContent = st?.error || '—';
       } else if (st.isCustomIcon === true) {
-        hakimiIconMeta.textContent = t('icon.meta.custom');
+        hajimiIconMeta.textContent = t('icon.meta.custom');
       } else {
-        hakimiIconMeta.textContent = t('icon.meta.default');
+        hajimiIconMeta.textContent = t('icon.meta.default');
       }
     }
 
-    if (btnHakimiIconPick) {
-      btnHakimiIconPick.disabled = busy;
-      btnHakimiIconPick.textContent = hasPendingFile ? t('icon.btn.pickAnother') : t('icon.btn.pick');
-      btnHakimiIconPick.className = hasPendingFile
+    if (btnHajimiIconPick) {
+      btnHajimiIconPick.disabled = busy;
+      btnHajimiIconPick.textContent = hasPendingFile ? t('icon.btn.pickAnother') : t('icon.btn.pick');
+      btnHajimiIconPick.className = hasPendingFile
         ? 'unlock-btn unlock-btn-secondary'
         : 'unlock-btn unlock-btn-primary';
     }
-    if (btnHakimiIconTilePick) {
-      btnHakimiIconTilePick.disabled = busy;
+    if (btnHajimiIconTilePick) {
+      btnHajimiIconTilePick.disabled = busy;
     }
-    if (btnHakimiIconApply) {
-      btnHakimiIconApply.hidden = !hasValidPreview;
-      btnHakimiIconApply.disabled = busy || !hasValidPreview;
+    if (btnHajimiIconApply) {
+      btnHajimiIconApply.hidden = !hasValidPreview;
+      btnHajimiIconApply.disabled = busy || !hasValidPreview;
     }
-    if (btnHakimiIconClear) {
-      btnHakimiIconClear.hidden = !hasPendingFile;
-      btnHakimiIconClear.disabled = busy;
+    if (btnHajimiIconClear) {
+      btnHajimiIconClear.hidden = !hasPendingFile;
+      btnHajimiIconClear.disabled = busy;
     }
-    if (btnHakimiIconRestore) {
+    if (btnHajimiIconRestore) {
       const canShowRestore = Boolean(st?.ok && st.canRestoreDefault && st.isCustomIcon !== false);
-      btnHakimiIconRestore.hidden = !canShowRestore;
-      btnHakimiIconRestore.disabled = busy || !canShowRestore;
+      btnHajimiIconRestore.hidden = !canShowRestore;
+      btnHajimiIconRestore.disabled = busy || !canShowRestore;
     }
   }
 
-  async function requestHakimiIconPreview(filePath, rawMode = pendingIconRawMode) {
-    if (!filePath || typeof window === 'undefined' || typeof window.contextMeterAPI?.previewHakimiIcon !== 'function') {
+  async function requestHajimiIconPreview(filePath, rawMode = pendingIconRawMode) {
+    if (!filePath || typeof window === 'undefined' || typeof window.contextMeterAPI?.previewHajimiIcon !== 'function') {
       return null;
     }
     const seq = ++iconPreviewSeq;
     pendingIconFilePath = filePath;
     pendingIconRawMode = Boolean(rawMode);
-    isHakimiIconPreviewBusy = true;
-    showHakimiIconResult(true, '');
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconPreviewBusy = true;
+    showHajimiIconResult(true, '');
+    renderHajimiIconState(currentHajimiIconState);
     try {
-      const res = await window.contextMeterAPI.previewHakimiIcon({
+      const res = await window.contextMeterAPI.previewHajimiIcon({
         inputPath: filePath,
         rawIcon: pendingIconRawMode,
       });
       if (seq !== iconPreviewSeq) return null;
       if (res && res.ok && res.dataUrl) {
         pendingIconPreview = res;
-        showHakimiIconResult(true, '');
+        showHajimiIconResult(true, '');
       } else {
         pendingIconPreview = null;
-        showHakimiIconResult(false, res?.error || t('msg.unknownErr'));
+        showHajimiIconResult(false, res?.error || t('msg.unknownErr'));
       }
       return res;
     } catch (err) {
       if (seq !== iconPreviewSeq) return null;
       pendingIconPreview = null;
-      showHakimiIconResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiIconResult(false, err?.message || t('msg.unknownErr'));
       return null;
     } finally {
       if (seq === iconPreviewSeq) {
-        isHakimiIconPreviewBusy = false;
-        renderHakimiIconState(currentHakimiIconState);
+        isHajimiIconPreviewBusy = false;
+        renderHajimiIconState(currentHajimiIconState);
       }
     }
   }
 
-  async function handlePickHakimiIconFile() {
-    if (isHakimiIconPreviewBusy || isHakimiIconApplyBusy) return;
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.pickHakimiIconFile !== 'function') {
-      showHakimiIconResult(false, t('msg.noHostBridge'));
+  async function handlePickHajimiIconFile() {
+    if (isHajimiIconPreviewBusy || isHajimiIconApplyBusy) return;
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.pickHajimiIconFile !== 'function') {
+      showHajimiIconResult(false, t('msg.noHostBridge'));
       return;
     }
     try {
-      const pick = await window.contextMeterAPI.pickHakimiIconFile();
+      const pick = await window.contextMeterAPI.pickHajimiIconFile();
       if (!pick || pick.canceled || !pick.filePath) return;
       if (pick.ok === false) {
-        showHakimiIconResult(false, pick.error || t('msg.unknownErr'));
+        showHajimiIconResult(false, pick.error || t('msg.unknownErr'));
         return;
       }
-      await requestHakimiIconPreview(pick.filePath, pendingIconRawMode);
+      await requestHajimiIconPreview(pick.filePath, pendingIconRawMode);
     } catch (err) {
-      showHakimiIconResult(false, err?.message || t('msg.unknownErr'));
+      showHajimiIconResult(false, err?.message || t('msg.unknownErr'));
     }
   }
 
-  function clearPendingHakimiIcon() {
+  function clearPendingHajimiIcon() {
     iconPreviewSeq++;
     pendingIconFilePath = null;
     pendingIconPreview = null;
-    isHakimiIconPreviewBusy = false;
-    showHakimiIconResult(true, '');
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconPreviewBusy = false;
+    showHajimiIconResult(true, '');
+    renderHajimiIconState(currentHajimiIconState);
   }
 
-  function closeHakimiIconModal() {
-    if (isHakimiIconApplyBusy) return;
+  function closeHajimiIconModal() {
+    if (isHajimiIconApplyBusy) return;
     pendingIconModalMode = null;
-    if (hakimiIconModal) hakimiIconModal.hidden = true;
+    if (hajimiIconModal) hajimiIconModal.hidden = true;
     if (modalIconFeedback) {
       modalIconFeedback.hidden = true;
       modalIconFeedback.textContent = '';
     }
   }
 
-  function openHakimiIconModal(mode) {
-    if (isHakimiIconApplyBusy) return;
+  function openHajimiIconModal(mode) {
+    if (isHajimiIconApplyBusy) return;
     if (mode === 'custom' && (!pendingIconFilePath || !pendingIconPreview?.ok)) return;
-    if (mode === 'restore' && !currentHakimiIconState?.canRestoreDefault) return;
+    if (mode === 'restore' && !currentHajimiIconState?.canRestoreDefault) return;
     pendingIconModalMode = mode;
     if (modalIconTitle) {
       modalIconTitle.textContent =
@@ -1115,14 +1115,14 @@
       modalIconFeedback.hidden = true;
       modalIconFeedback.textContent = '';
     }
-    if (hakimiIconModal) hakimiIconModal.hidden = false;
+    if (hajimiIconModal) hajimiIconModal.hidden = false;
   }
 
-  async function confirmHakimiIconAction() {
-    if (isHakimiIconApplyBusy || !pendingIconModalMode) return;
+  async function confirmHajimiIconAction() {
+    if (isHajimiIconApplyBusy || !pendingIconModalMode) return;
     const mode = pendingIconModalMode;
     const api = typeof window !== 'undefined' ? window.contextMeterAPI : null;
-    const invokeFn = mode === 'restore' ? api?.restoreHakimiIcon : api?.applyHakimiIcon;
+    const invokeFn = mode === 'restore' ? api?.restoreHajimiIcon : api?.applyHajimiIcon;
     if (typeof invokeFn !== 'function') {
       if (modalIconFeedback) {
         modalIconFeedback.textContent = t('msg.noHostBridge');
@@ -1131,8 +1131,8 @@
       return;
     }
 
-    isHakimiIconApplyBusy = true;
-    renderHakimiIconState(currentHakimiIconState);
+    isHajimiIconApplyBusy = true;
+    renderHajimiIconState(currentHajimiIconState);
     if (btnModalIconConfirm) btnModalIconConfirm.disabled = true;
     if (btnModalIconCancel) btnModalIconCancel.disabled = true;
     if (modalIconFeedback) {
@@ -1153,8 +1153,8 @@
         }
         return;
       }
-      isHakimiIconApplyBusy = false;
-      renderHakimiIconState(currentHakimiIconState);
+      isHajimiIconApplyBusy = false;
+      renderHajimiIconState(currentHajimiIconState);
       if (btnModalIconConfirm) btnModalIconConfirm.disabled = false;
       if (btnModalIconCancel) btnModalIconCancel.disabled = false;
       if (modalIconFeedback) {
@@ -1162,8 +1162,8 @@
         modalIconFeedback.hidden = false;
       }
     } catch (err) {
-      isHakimiIconApplyBusy = false;
-      renderHakimiIconState(currentHakimiIconState);
+      isHajimiIconApplyBusy = false;
+      renderHajimiIconState(currentHajimiIconState);
       if (btnModalIconConfirm) btnModalIconConfirm.disabled = false;
       if (btnModalIconCancel) btnModalIconCancel.disabled = false;
       if (modalIconFeedback) {
@@ -1173,77 +1173,77 @@
     }
   }
 
-  async function refreshHakimiIconStatus(opts = {}) {
+  async function refreshHajimiIconStatus(opts = {}) {
     if (typeof getRemoteSshMeta === 'function' && getRemoteSshMeta()) {
-      renderHakimiIconState(null);
+      renderHajimiIconState(null);
       return null;
     }
-    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHakimiIconStatus !== 'function') {
-      renderHakimiIconState(null);
+    if (typeof window === 'undefined' || typeof window.contextMeterAPI?.getHajimiIconStatus !== 'function') {
+      renderHajimiIconState(null);
       return null;
     }
     try {
-      const res = await window.contextMeterAPI.getHakimiIconStatus({
+      const res = await window.contextMeterAPI.getHajimiIconStatus({
         consumeLastResult: opts.consumeLastResult === true,
       });
-      currentHakimiIconState = res;
-      renderHakimiIconState(res);
+      currentHajimiIconState = res;
+      renderHajimiIconState(res);
       if (res?.lastResult) {
         if (res.lastResult.ok) {
-          showHakimiIconResult(
+          showHajimiIconResult(
             true,
             res.lastResult.iconMode === 'restore' ? t('icon.lastResult.okRestore') : t('icon.lastResult.okCustom')
           );
         } else if (res.lastResult.error) {
-          showHakimiIconResult(false, t('icon.lastResult.fail', { err: res.lastResult.error }));
+          showHajimiIconResult(false, t('icon.lastResult.fail', { err: res.lastResult.error }));
         }
       }
       return res;
     } catch (err) {
       const fallback = { ok: false, error: err?.message || t('msg.unknownErr') };
-      currentHakimiIconState = fallback;
-      renderHakimiIconState(fallback);
+      currentHajimiIconState = fallback;
+      renderHajimiIconState(fallback);
       return fallback;
     }
   }
 
-  btnHakimiIconPick?.addEventListener('click', () => {
-    void handlePickHakimiIconFile();
+  btnHajimiIconPick?.addEventListener('click', () => {
+    void handlePickHajimiIconFile();
   });
-  btnHakimiIconTilePick?.addEventListener('click', () => {
-    void handlePickHakimiIconFile();
+  btnHajimiIconTilePick?.addEventListener('click', () => {
+    void handlePickHajimiIconFile();
   });
-  btnHakimiIconApply?.addEventListener('click', () => openHakimiIconModal('custom'));
-  btnHakimiIconClear?.addEventListener('click', clearPendingHakimiIcon);
-  btnHakimiIconRestore?.addEventListener('click', () => openHakimiIconModal('restore'));
-  chkHakimiIconMask?.addEventListener('change', () => {
-    const nextRaw = !chkHakimiIconMask.checked;
+  btnHajimiIconApply?.addEventListener('click', () => openHajimiIconModal('custom'));
+  btnHajimiIconClear?.addEventListener('click', clearPendingHajimiIcon);
+  btnHajimiIconRestore?.addEventListener('click', () => openHajimiIconModal('restore'));
+  chkHajimiIconMask?.addEventListener('change', () => {
+    const nextRaw = !chkHajimiIconMask.checked;
     pendingIconRawMode = nextRaw;
     if (pendingIconFilePath) {
-      void requestHakimiIconPreview(pendingIconFilePath, nextRaw);
+      void requestHajimiIconPreview(pendingIconFilePath, nextRaw);
     }
   });
-  btnModalIconCancel?.addEventListener('click', closeHakimiIconModal);
+  btnModalIconCancel?.addEventListener('click', closeHajimiIconModal);
   btnModalIconConfirm?.addEventListener('click', () => {
-    void confirmHakimiIconAction();
+    void confirmHajimiIconAction();
   });
-  hakimiIconModal?.addEventListener('click', (e) => {
-    if (e.target === hakimiIconModal && !isHakimiIconApplyBusy) {
-      closeHakimiIconModal();
+  hajimiIconModal?.addEventListener('click', (e) => {
+    if (e.target === hajimiIconModal && !isHajimiIconApplyBusy) {
+      closeHajimiIconModal();
     }
   });
 
-  if (hakimiIconDropzone) {
-    const clearDragState = () => hakimiIconDropzone.classList?.remove('is-dragover');
-    hakimiIconDropzone.addEventListener('dragover', (e) => {
+  if (hajimiIconDropzone) {
+    const clearDragState = () => hajimiIconDropzone.classList?.remove('is-dragover');
+    hajimiIconDropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      if (!isHakimiIconApplyBusy) hakimiIconDropzone.classList?.add('is-dragover');
+      if (!isHajimiIconApplyBusy) hajimiIconDropzone.classList?.add('is-dragover');
     });
-    hakimiIconDropzone.addEventListener('dragleave', clearDragState);
-    hakimiIconDropzone.addEventListener('drop', (e) => {
+    hajimiIconDropzone.addEventListener('dragleave', clearDragState);
+    hajimiIconDropzone.addEventListener('drop', (e) => {
       e.preventDefault();
       clearDragState();
-      if (isHakimiIconApplyBusy || isHakimiIconPreviewBusy) return;
+      if (isHajimiIconApplyBusy || isHajimiIconPreviewBusy) return;
       const file = e.dataTransfer?.files?.[0];
       if (!file) return;
       let droppedPath = '';
@@ -1256,10 +1256,10 @@
         droppedPath = file.path.trim();
       }
       if (!droppedPath) {
-        showHakimiIconResult(false, t('icon.dropUnsupported'));
+        showHajimiIconResult(false, t('icon.dropUnsupported'));
         return;
       }
-      void requestHakimiIconPreview(droppedPath, pendingIconRawMode);
+      void requestHajimiIconPreview(droppedPath, pendingIconRawMode);
     });
   }
 
@@ -1267,8 +1267,8 @@
   setTimeout(() => {
     void refreshModulesDisplay();
     void refreshCliUnlockDisplay();
-    void refreshHakimiUpgradeStatus();
-    void refreshHakimiIconStatus({ consumeLastResult: true });
+    void refreshHajimiUpgradeStatus();
+    void refreshHajimiIconStatus({ consumeLastResult: true });
   }, 500);
   setTimeout(() => {
     if (currentChineseEnabled) {
@@ -1466,12 +1466,12 @@
   };
   const escape = e => {
     if (e.key === 'Escape') {
-      if (hakimiIconModal && !hakimiIconModal.hidden && !isHakimiIconApplyBusy) {
-        closeHakimiIconModal();
+      if (hajimiIconModal && !hajimiIconModal.hidden && !isHajimiIconApplyBusy) {
+        closeHajimiIconModal();
         return;
       }
-      if (hakimiUpgradeModal && !hakimiUpgradeModal.hidden && !isHakimiUpgradeInstallBusy) {
-        closeHakimiUpgradeModal();
+      if (hajimiUpgradeModal && !hajimiUpgradeModal.hidden && !isHajimiUpgradeInstallBusy) {
+        closeHajimiUpgradeModal();
         return;
       }
       const pop = el('color-picker-popover');

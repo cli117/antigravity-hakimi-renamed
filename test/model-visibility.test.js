@@ -700,35 +700,35 @@ test('model selector panel supports Show/Hide edit mode, active lock, empty-grou
   doc.body.appendChild(ui.panel);
 
   // Opening panel automatically mounts gear button via MutationObserver before paint
-  const gearBtn = ui.header.querySelector('[data-hakimi-vis-el="gear"]');
-  const badge = ui.header.querySelector('[data-hakimi-vis-el="badge"]');
-  const showAllBtn = ui.header.querySelector('[data-hakimi-vis-el="show-all"]');
-  const hiddenCountBtn = ui.header.querySelector('[data-hakimi-vis-el="hidden-count"]');
+  const gearBtn = ui.header.querySelector('[data-hajimi-vis-el="gear"]');
+  const badge = ui.header.querySelector('[data-hajimi-vis-el="badge"]');
+  const showAllBtn = ui.header.querySelector('[data-hajimi-vis-el="show-all"]');
+  const hiddenCountBtn = ui.header.querySelector('[data-hajimi-vis-el="hidden-count"]');
   assert.ok(gearBtn, 'gear button should be injected into model-selector-header');
   assert.equal(gearBtn.getAttribute('translate'), 'no');
   assert.equal(badge.hidden, true);
   assert.equal(showAllBtn.hidden, true);
   assert.equal(hiddenCountBtn.hidden, true);
-  assert.equal(ui.lockedItem.hasAttribute('data-hakimi-model-row'), false, 'plan-locked item must never be altered');
-  assert.equal(ui.viewUsage.hasAttribute('data-hakimi-model-row'), false, 'View Usage must never be altered');
+  assert.equal(ui.lockedItem.hasAttribute('data-hajimi-model-row'), false, 'plan-locked item must never be altered');
+  assert.equal(ui.viewUsage.hasAttribute('data-hajimi-model-row'), false, 'View Usage must never be altered');
 
   // 1. Click gear -> enters Show/Hide edit mode
   gearBtn.click();
-  assert.equal(ui.panel.getAttribute('data-hakimi-edit-mode'), 'true');
+  assert.equal(ui.panel.getAttribute('data-hajimi-edit-mode'), 'true');
   assert.equal(badge.hidden, false);
   assert.equal(showAllBtn.hidden, true, 'Show all stays hidden until >= 1 model is hidden');
 
   // Active model (Gemini 4 Argon) shows Active tag instead of a toggle switch
-  assert.equal(ui.rows.rowArgon.getAttribute('data-hakimi-model-active'), 'true');
-  assert.ok(ui.rows.rowArgon.querySelector('[data-hakimi-vis-active="true"]'));
-  assert.equal(ui.rows.rowArgon.querySelector('[data-hakimi-vis-toggle="true"]'), null);
+  assert.equal(ui.rows.rowArgon.getAttribute('data-hajimi-model-active'), 'true');
+  assert.ok(ui.rows.rowArgon.querySelector('[data-hajimi-vis-active="true"]'));
+  assert.equal(ui.rows.rowArgon.querySelector('[data-hajimi-vis-toggle="true"]'), null);
 
   // Non-active rows get toggle switches and mark native trailing icons hidden
-  assert.equal(ui.rows.rowNeon.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
-  assert.equal(ui.rows.rowOrch.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
-  assert.equal(ui.rows.rowClaude.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
-  assert.equal(ui.rows.rowGpt.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
-  assert.ok(ui.rows.rowNeon.querySelector('[data-hakimi-native-trailing="true"]'));
+  assert.equal(ui.rows.rowNeon.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
+  assert.equal(ui.rows.rowOrch.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
+  assert.equal(ui.rows.rowClaude.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
+  assert.equal(ui.rows.rowGpt.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
+  assert.ok(ui.rows.rowNeon.querySelector('[data-hajimi-native-trailing="true"]'));
 
   // Hovering in edit mode is stopped in capture phase so native submenu triggers never receive it
   ui.rows.rowNeon.dispatchEvent({ type: 'pointerenter', bubbles: false });
@@ -737,15 +737,15 @@ test('model selector panel supports Show/Hide edit mode, active lock, empty-grou
   assert.equal(ui.nativeHovers.length, 0, 'hover events on rows must be suppressed in edit mode');
 
   // 2. Toggle off Neon, Orchestrator, Claude, GPT-OSS, and Custom model (leaving Argon & Carbon visible)
-  ui.rows.rowNeon.querySelector('[data-hakimi-vis-toggle="true"]').click();
-  ui.rows.rowOrch.querySelector('[data-hakimi-vis-toggle="true"]').click();
+  ui.rows.rowNeon.querySelector('[data-hajimi-vis-toggle="true"]').click();
+  ui.rows.rowOrch.querySelector('[data-hajimi-vis-toggle="true"]').click();
   ui.rows.rowClaude.click(); // clicking row body in edit mode also toggles without selecting
-  ui.rows.rowGpt.querySelector('[data-hakimi-vis-toggle="true"]').click();
-  ui.rows.rowCustom.querySelector('[data-hakimi-vis-toggle="true"]').click();
+  ui.rows.rowGpt.querySelector('[data-hajimi-vis-toggle="true"]').click();
+  ui.rows.rowCustom.querySelector('[data-hajimi-vis-toggle="true"]').click();
   assert.equal(ui.nativeClicks.length, 0, 'clicking rows in edit mode must never trigger native model selection');
-  assert.equal(ui.rows.rowNeon.getAttribute('data-hakimi-row-dimmed'), 'true');
-  assert.equal(ui.rows.rowNeon.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'false');
-  assert.equal(ui.customWrap.getAttribute('data-hakimi-custom-wrap'), 'true');
+  assert.equal(ui.rows.rowNeon.getAttribute('data-hajimi-row-dimmed'), 'true');
+  assert.equal(ui.rows.rowNeon.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'false');
+  assert.equal(ui.customWrap.getAttribute('data-hajimi-custom-wrap'), 'true');
   assert.equal(showAllBtn.hidden, false, 'Show all appears once at least 1 model is hidden');
 
   // Clicking the Active row in edit mode must not hide it and must not trigger native selection
@@ -755,18 +755,18 @@ test('model selector panel supports Show/Hide edit mode, active lock, empty-grou
 
   // 3. Exit edit mode via Escape -> hides 5 rows, hides empty group2/customGroup + duplicate separator, shows "5 hidden"
   ui.panel.dispatchEvent({ type: 'keydown', key: 'Escape', code: 'Escape', bubbles: true });
-  assert.equal(ui.panel.hasAttribute('data-hakimi-edit-mode'), false);
-  assert.equal(ui.rows.rowNeon.getAttribute('data-hakimi-model-hidden'), 'true');
-  assert.equal(ui.rows.rowOrch.getAttribute('data-hakimi-model-hidden'), 'true');
-  assert.equal(ui.rows.rowClaude.getAttribute('data-hakimi-model-hidden'), 'true');
-  assert.equal(ui.rows.rowGpt.getAttribute('data-hakimi-model-hidden'), 'true');
-  assert.equal(ui.customWrap.getAttribute('data-hakimi-model-hidden'), 'true', 'custom item hides its wrapper including edit button');
-  assert.equal(ui.customGroup.getAttribute('data-hakimi-group-hidden'), 'true');
-  assert.equal(ui.rows.rowArgon.hasAttribute('data-hakimi-model-hidden'), false);
-  assert.equal(ui.rows.rowCarbon.hasAttribute('data-hakimi-model-hidden'), false);
-  assert.equal(ui.group2.getAttribute('data-hakimi-group-hidden'), 'true', 'all-hidden group container must collapse');
-  assert.equal(ui.sep.hasAttribute('data-hakimi-sep-hidden'), false, 'first separator before locked group remains');
-  assert.equal(ui.sep2.getAttribute('data-hakimi-sep-hidden'), 'true', 'consecutive duplicate separator must collapse');
+  assert.equal(ui.panel.hasAttribute('data-hajimi-edit-mode'), false);
+  assert.equal(ui.rows.rowNeon.getAttribute('data-hajimi-model-hidden'), 'true');
+  assert.equal(ui.rows.rowOrch.getAttribute('data-hajimi-model-hidden'), 'true');
+  assert.equal(ui.rows.rowClaude.getAttribute('data-hajimi-model-hidden'), 'true');
+  assert.equal(ui.rows.rowGpt.getAttribute('data-hajimi-model-hidden'), 'true');
+  assert.equal(ui.customWrap.getAttribute('data-hajimi-model-hidden'), 'true', 'custom item hides its wrapper including edit button');
+  assert.equal(ui.customGroup.getAttribute('data-hajimi-group-hidden'), 'true');
+  assert.equal(ui.rows.rowArgon.hasAttribute('data-hajimi-model-hidden'), false);
+  assert.equal(ui.rows.rowCarbon.hasAttribute('data-hajimi-model-hidden'), false);
+  assert.equal(ui.group2.getAttribute('data-hajimi-group-hidden'), 'true', 'all-hidden group container must collapse');
+  assert.equal(ui.sep.hasAttribute('data-hajimi-sep-hidden'), false, 'first separator before locked group remains');
+  assert.equal(ui.sep2.getAttribute('data-hajimi-sep-hidden'), 'true', 'consecutive duplicate separator must collapse');
   assert.equal(hiddenCountBtn.hidden, false);
   assert.match(hiddenCountBtn.textContent, /5/);
 
@@ -776,12 +776,12 @@ test('model selector panel supports Show/Hide edit mode, active lock, empty-grou
 
   // 4. Clicking "4 hidden" chip re-enters edit mode; clicking "Show all" restores everything
   hiddenCountBtn.click();
-  assert.equal(ui.panel.getAttribute('data-hakimi-edit-mode'), 'true');
-  assert.equal(ui.group2.hasAttribute('data-hakimi-group-hidden'), false);
+  assert.equal(ui.panel.getAttribute('data-hajimi-edit-mode'), 'true');
+  assert.equal(ui.group2.hasAttribute('data-hajimi-group-hidden'), false);
   showAllBtn.click();
   assert.deepEqual([...api.getHiddenModelsForTest()], []);
   assert.equal(showAllBtn.hidden, true);
-  assert.equal(ui.rows.rowNeon.querySelector('[data-hakimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
+  assert.equal(ui.rows.rowNeon.querySelector('[data-hajimi-vis-toggle="true"]').getAttribute('aria-checked'), 'true');
 
   // 5. Removing (closing) the panel resets edit mode automatically
   ui.panel.remove();
@@ -790,14 +790,14 @@ test('model selector panel supports Show/Hide edit mode, active lock, empty-grou
   // 6. Best of N panel is untouched
   const bon = buildNativeModelSelectorPanel(doc, { bestOfN: true });
   doc.body.appendChild(bon.panel);
-  assert.equal(bon.header.querySelector('[data-hakimi-vis-el="gear"]'), null, 'Best of N panel must not mount visibility editor');
+  assert.equal(bon.header.querySelector('[data-hajimi-vis-el="gear"]'), null, 'Best of N panel must not mount visibility editor');
   bon.panel.remove();
 
   // 7. Dispose removes injected styles and DOM controls cleanly
   doc.body.appendChild(ui.panel);
   api.dispose();
   assert.equal(doc.getElementById('ag-model-visibility-style'), null);
-  assert.equal(ui.header.querySelector('[data-hakimi-vis-el="gear"]'), null);
+  assert.equal(ui.header.querySelector('[data-hajimi-vis-el="gear"]'), null);
 });
 
 test('modelNext / modelPrev shortcut cycling skips hidden models while direct presets remain usable', () => {
@@ -848,10 +848,10 @@ test('modelNext / modelPrev shortcut cycling skips hidden models while direct pr
   // While active on hidden Claude Opus 5.5, opening dropdown MUST keep it visible and mark it Active
   const ui = buildNativeModelSelectorPanel(doc, { selectedBase: 'Claude Opus 5.5' });
   doc.body.appendChild(ui.panel);
-  assert.equal(ui.rows.rowClaude.hasAttribute('data-hakimi-model-hidden'), false, 'active model must stay visible even if in hidden list');
+  assert.equal(ui.rows.rowClaude.hasAttribute('data-hajimi-model-hidden'), false, 'active model must stay visible even if in hidden list');
   api.setModelVisibilityEditModeForTest(true);
-  assert.equal(ui.rows.rowClaude.getAttribute('data-hakimi-model-active'), 'true');
-  assert.ok(ui.rows.rowClaude.querySelector('[data-hakimi-vis-active="true"]'));
+  assert.equal(ui.rows.rowClaude.getAttribute('data-hajimi-model-active'), 'true');
+  assert.ok(ui.rows.rowClaude.querySelector('[data-hajimi-vis-active="true"]'));
   ui.panel.remove();
 
   // From hidden Claude Opus 5.5, modelNext steps forward to GPT-OSS; from Claude, modelPrev steps back to Argon
@@ -876,7 +876,7 @@ test('modelNext / modelPrev shortcut cycling skips hidden models while direct pr
 });
 
 test('hiddenModels persists globally across random-port restarts and account changes via uiPreferences', async () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-model-vis-persist-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-model-vis-persist-'));
   try {
     const bootFresh = (bootSettings, email) => bootVisibilityRendererFixture({
       bootSettings,
@@ -904,9 +904,9 @@ test('hiddenModels persists globally across random-port restarts and account cha
     // Opening dropdown hides Carbon & Orchestrator immediately
     const ui2 = buildNativeModelSelectorPanel(s2.doc, { selectedBase: 'Gemini 4 Argon' });
     s2.doc.body.appendChild(ui2.panel);
-    assert.equal(ui2.rows.rowCarbon.getAttribute('data-hakimi-model-hidden'), 'true');
-    assert.equal(ui2.rows.rowOrch.getAttribute('data-hakimi-model-hidden'), 'true');
-    assert.equal(ui2.rows.rowNeon.hasAttribute('data-hakimi-model-hidden'), false);
+    assert.equal(ui2.rows.rowCarbon.getAttribute('data-hajimi-model-hidden'), 'true');
+    assert.equal(ui2.rows.rowOrch.getAttribute('data-hajimi-model-hidden'), 'true');
+    assert.equal(ui2.rows.rowNeon.hasAttribute('data-hajimi-model-hidden'), false);
 
     // modelNext from Argon skips Orchestrator and lands on Claude Opus 5.5
     const stepRes = s2.api.executeModelSwitchActionForTest('modelNext');
@@ -916,10 +916,10 @@ test('hiddenModels persists globally across random-port restarts and account cha
     // Language switch updates visible header badge text immediately (after initial boot restore settles)
     await s2.api.restoreSettingsForTest();
     await s2.api.setPanelLanguage('en', { persist: false });
-    assert.equal(ui2.header.querySelector('[data-hakimi-vis-el="hidden-count"]').textContent, '2 hidden');
+    assert.equal(ui2.header.querySelector('[data-hajimi-vis-el="hidden-count"]').textContent, '2 hidden');
     s2.api.setModelVisibilityEditModeForTest(true);
-    assert.equal(ui2.header.querySelector('[data-hakimi-vis-el="badge"]').textContent, 'Show / Hide');
-    assert.equal(ui2.header.querySelector('[data-hakimi-vis-el="show-all"]').textContent, 'Show all');
+    assert.equal(ui2.header.querySelector('[data-hajimi-vis-el="badge"]').textContent, 'Show / Hide');
+    assert.equal(ui2.header.querySelector('[data-hajimi-vis-el="show-all"]').textContent, 'Show all');
 
     s2.api.dispose();
   } finally {

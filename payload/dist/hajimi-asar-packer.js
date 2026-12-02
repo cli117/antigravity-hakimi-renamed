@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * Self-contained Hakimi ASAR packer shared by:
- * - `scripts/pack-hakimi-asar.js` (CLI & repo builds)
- * - `payload/dist/hakimi-builder.js` (in-app self-update stage builds)
+ * Self-contained Hajimi ASAR packer shared by:
+ * - `scripts/pack-hajimi-asar.js` (CLI & repo builds)
+ * - `payload/dist/hajimi-builder.js` (in-app self-update stage builds)
  */
 
 const fs = require('fs');
@@ -57,12 +57,12 @@ const {
 const PAYLOAD_FILES = [
   'asar-engine.js',
   'binary-utils.js',
-  'hakimi-asar-packer.js',
-  'hakimi-builder.js',
-  'hakimi-codesign.js',
-  'hakimi-icon-manager.js',
-  'hakimi-upgrade-helper.js',
-  'hakimi-updater.js',
+  'hajimi-asar-packer.js',
+  'hajimi-builder.js',
+  'hajimi-codesign.js',
+  'hajimi-icon-manager.js',
+  'hajimi-upgrade-helper.js',
+  'hajimi-updater.js',
   'local-api.js',
   'meter-account-cold-helper.js',
   'meter-account-switcher.js',
@@ -165,7 +165,7 @@ function verifyHeaderMetadataPreserved(
   }
 }
 
-function packHakimiAsar(rawOpts = {}) {
+function packHajimiAsar(rawOpts = {}) {
   const srcAsar = path.resolve(String(rawOpts.srcAsar || ''));
   const destAsar = path.resolve(String(rawOpts.destAsar || ''));
   const payloadDistDir = rawOpts.payloadDistDir
@@ -188,7 +188,7 @@ function packHakimiAsar(rawOpts = {}) {
     process.env.AG_METER_STATE_DIR = path.resolve(rawOpts.stateDir);
   }
 
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-asar-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-asar-'));
   try {
     builtinAsar.extractAll(srcAsar, workDir);
 
@@ -290,7 +290,7 @@ function packHakimiAsar(rawOpts = {}) {
       fs.writeFileSync(remoteManagerPath, injectedManager, 'utf8');
     }
 
-    // 2.6 Module-boundary wrapper for dist/updater.js (disables Squirrel.Mac & hands over to hakimi-updater)
+    // 2.6 Module-boundary wrapper for dist/updater.js (disables Squirrel.Mac & hands over to hajimi-updater)
     const updaterPath = path.join(workDir, 'dist', 'updater.js');
     if (fs.existsSync(updaterPath)) {
       const rawUpdater = fs.readFileSync(updaterPath, 'utf8');
@@ -346,7 +346,7 @@ function packHakimiAsar(rawOpts = {}) {
       fs.writeFileSync(mainJsPath, injectedMainJs, 'utf8');
     }
 
-    // 2.9 Cosmetic description metadata in app.asar/package.json (preserve name/productName so ~/.hakimi/antigravity stays stable)
+    // 2.9 Cosmetic description metadata in app.asar/package.json (preserve name/productName so ~/.hajimi/antigravity stays stable)
     const asarPkgPath = path.join(workDir, 'package.json');
     if (fs.existsSync(asarPkgPath)) {
       const parsedPkg = JSON.parse(fs.readFileSync(asarPkgPath, 'utf8'));
@@ -457,6 +457,6 @@ function packHakimiAsar(rawOpts = {}) {
 
 module.exports = {
   PAYLOAD_FILES,
-  packHakimiAsar,
+  packHajimiAsar,
   verifyHeaderMetadataPreserved,
 };

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Shared target .app process lifecycle helpers for build-hakimi.sh and set-hakimi-icon.sh.
+# Shared target .app process lifecycle helpers for build-hajimi.sh and set-hajimi-icon.sh.
 # Strictly matches processes under the specified target bundle (never touches official Antigravity.app).
 
 find_running_target_pids() {
@@ -13,7 +13,7 @@ find_running_target_pids() {
   const targetApp = path.resolve(process.argv[1]);
   const realApp = fs.realpathSync(targetApp);
   const appPrefix = realApp.replace(/\/+$/, "") + "/";
-  const execNames = new Set(["Hakimi", "Antigravity"]);
+  const execNames = new Set(["Hajimi", "Antigravity"]);
   try {
     const plistXml = fs.readFileSync(path.join(realApp, "Contents", "Info.plist"), "utf8");
     const m = plistXml.match(/<key>\s*CFBundleExecutable\s*<\/key>\s*<string>\s*([^<]+?)\s*<\/string>/);
@@ -58,9 +58,9 @@ find_running_target_pids() {
 
 stop_running_target_app() {
   local target_app="$1"
-  local grace_tenths="${HAKIMI_STOP_GRACE_TENTHS:-35}"
-  local term_tenths="${HAKIMI_STOP_TERM_TENTHS:-15}"
-  local kill_tenths="${HAKIMI_STOP_KILL_TENTHS:-25}"
+  local grace_tenths="${HAJIMI_STOP_GRACE_TENTHS:-35}"
+  local term_tenths="${HAJIMI_STOP_TERM_TENTHS:-15}"
+  local kill_tenths="${HAJIMI_STOP_KILL_TENTHS:-25}"
 
   trap '' HUP
 
@@ -111,6 +111,6 @@ stop_running_target_app() {
   node -e '
   const path = require("path");
   const { cleanupStaleSingletonLock } = require(path.join(process.argv[1], "payload", "dist", "modules-config.js"));
-  cleanupStaleSingletonLock(process.env.HAKIMI_USER_DATA_DIR || undefined);
+  cleanupStaleSingletonLock(process.env.HAJIMI_USER_DATA_DIR || undefined);
   ' "$SCRIPT_DIR" 2>/dev/null || true
 }

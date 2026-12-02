@@ -3,7 +3,7 @@
   // 挂载在 [data-testid="cascade-system-message-toolbar"] 紧邻「复制」按钮之后；
   // 单击当前工作区派生，Shift+点击新建 Git Worktree，右键弹出双项菜单。
   // =========================================================================
-  const MSG_FORK_BTN_ATTR = 'data-hakimi-msg-fork';
+  const MSG_FORK_BTN_ATTR = 'data-hajimi-msg-fork';
   const MSG_FORK_STYLE_ID = 'ag-message-fork-style';
   const MSG_FORK_TIP_ID = 'ag-message-fork-tooltip';
   const MSG_FORK_MENU_ID = 'ag-message-fork-menu';

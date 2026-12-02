@@ -562,8 +562,8 @@
     } else if (kind === 'upgrade') {
       tip.setAttribute('data-tone', 'success');
       titleEl.textContent = t('upgrade.topbarTipTitle');
-      descEl.textContent = typeof formatHakimiUpgradeSummary === 'function'
-        ? formatHakimiUpgradeSummary(currentHakimiUpgradeState)
+      descEl.textContent = typeof formatHajimiUpgradeSummary === 'function'
+        ? formatHajimiUpgradeSummary(currentHajimiUpgradeState)
         : t('upgrade.topbarTipFallback');
       descEl.hidden = false;
     } else if (kind === 'cache') {

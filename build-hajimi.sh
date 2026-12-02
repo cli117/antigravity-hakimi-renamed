@@ -1,11 +1,11 @@
 #!/bin/bash
-# hakimi.app 独立构建脚本（专注 macOS Apple Silicon ARM64；Linux 下自动直跑 agy CLI 解锁）
+# hajimi.app 独立构建脚本（专注 macOS Apple Silicon ARM64；Linux 下自动直跑 agy CLI 解锁）
 #
 # 功能说明：
-#   1. 默认直接从官方更新源拉取/复用单槽位缓存最新 Antigravity（校验 SHA-512 与 Google 签名）构建 /Applications/hakimi.app，
+#   1. 默认直接从官方更新源拉取/复用单槽位缓存最新 Antigravity（校验 SHA-512 与 Google 签名）构建 /Applications/hajimi.app，
 #      无需预先安装或手动更新原版 /Applications/Antigravity.app（断网时若本机存在官方包则自动回退）
 #   2. 严格保护官方 /Applications/Antigravity.app 及 .orig 绝不被修改
-#   3. 默认允许覆盖旧副本、联动解锁本机 agy CLI，并在完成后自动重启或首次打开 /Applications/hakimi.app
+#   3. 默认允许覆盖旧副本、联动解锁本机 agy CLI，并在完成后自动重启或首次打开 /Applications/hajimi.app
 #   4. 内核级与客户端能力整合：
 #      - 账号地区 / Free-tier 检测解锁 (ValidateAndOnboardAccount)
 #      - 双源静默自动升级与原子冷替换（官方更新源 + 哈基米 main）
@@ -13,16 +13,16 @@
 #      - 实时上下文占用监控、速率监测、8 类错误诊断与纯 Token 消费历史看板
 #
 # 用法:
-#   ./build-hakimi.sh                          # 一步到位：拉最新 + 覆盖安装 + 解锁 CLI + 自动打开/重启
-#   ./build-hakimi.sh --icon ~/Pictures/a.jpg  # 构建并替换自定义应用图标
-#   ./build-hakimi.sh --stage-only             # 仅在 /tmp 沙盒试构建并验签，不动 /Applications 与用户配置
-#   ./build-hakimi.sh --local                  # 纯离线使用本机 /Applications/Antigravity.app 构建
+#   ./build-hajimi.sh                          # 一步到位：拉最新 + 覆盖安装 + 解锁 CLI + 自动打开/重启
+#   ./build-hajimi.sh --icon ~/Pictures/a.jpg  # 构建并替换自定义应用图标
+#   ./build-hajimi.sh --stage-only             # 仅在 /tmp 沙盒试构建并验签，不动 /Applications 与用户配置
+#   ./build-hajimi.sh --local                  # 纯离线使用本机 /Applications/Antigravity.app 构建
 #
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-APP="/Applications/hakimi.app"
+APP="/Applications/hajimi.app"
 SRC=""
 SOURCE_MODE="auto"
 SOURCE_KIND="official-local"
@@ -38,27 +38,27 @@ PATCH_CLI=1
 CLI_STRICT=0
 CLI_ONLY=0
 CLI_BIN=""
-HOME_DIR_NAME="${HAKIMI_HOME_DIR_NAME:-.hakimi}"
+HOME_DIR_NAME="${HAJIMI_HOME_DIR_NAME:-.hajimi}"
 SIGN_IDENTITY_OPT=""
 FORCE_ADHOC=0
 
 usage() {
   cat <<'EOF'
-用法: ./build-hakimi.sh [选项]
+用法: ./build-hajimi.sh [选项]
 
-默认行为（直接运行 ./build-hakimi.sh 即可）：
+默认行为（直接运行 ./build-hajimi.sh 即可）：
   - 默认从官方更新源拉取/复用最新 Antigravity（校验 SHA-512 与 Google 签名），无需本机先装原版
     （断网且本机存在 /Applications/Antigravity.app 时自动回退本机源）
-  - 默认允许覆盖已存在的 /Applications/hakimi.app（严禁覆盖官方 Antigravity.app）
+  - 默认允许覆盖已存在的 /Applications/hajimi.app（严禁覆盖官方 Antigravity.app）
   - 默认联动检测并解锁本机 agy CLI（未安装或权限不足时柔和提示，不阻断主构建；Linux 下自动直跑 CLI 解锁）
-  - 默认在构建完成后自动重启运行中的 hakimi.app，或首次自动打开 hakimi.app
+  - 默认在构建完成后自动重启运行中的 hajimi.app，或首次自动打开 hajimi.app
 
 选项:
   --stage-only                    仅在 /tmp 临时目录试构建并验签，不写入 /Applications、不改用户配置目录、不打开应用
   --local                         强制纯离线使用本机只读官方源 (优先 /Applications/Antigravity.app.orig，其次 /Applications/Antigravity.app)
   --from <path>                   显式指定只读官方 Antigravity.app 本地源路径
   --fetch-latest                  强制从官方更新源拉取/复用最新 Antigravity（默认行为；显式指定时断网不回退本机旧版）
-  --app <path>                    指定输出 .app 路径 (默认: /Applications/hakimi.app；严禁指向官方 Antigravity.app)
+  --app <path>                    指定输出 .app 路径 (默认: /Applications/hajimi.app；严禁指向官方 Antigravity.app)
   -i, --icon <path>               可选：指定本地图片 (PNG/JPG/WebP/HEIC/ICNS 等) 作为应用图标 (不传时若旧副本已有自定义图标会自动保留)
   --raw-icon                      可选：配合 --icon 使用，不自动添加 macOS 圆角矩形留白遮罩
   --default-icon                  可选：覆盖旧副本时强制恢复为默认官方图标
@@ -67,9 +67,9 @@ usage() {
   --no-overwrite                  若输出 .app 路径已存在则报错退出而不覆盖
   --cli-only                      仅对本机 agy CLI 执行地区解锁，跳过 macOS 桌面应用构建（支持 Linux x86-64/arm64 与 macOS arm64）
   --cli-bin <path>                指定 agy 二进制路径并严格校验解锁
-  --home-dir <name>               自定义用户主目录下的数据目录名 (精确 7 字节 dotdir，默认: .hakimi；传 .gemini 恢复官方默认，也可通过 HAKIMI_HOME_DIR_NAME 设置)
+  --home-dir <name>               自定义用户主目录下的数据目录名 (精确 7 字节 dotdir，默认: .hajimi；传 .gemini 恢复官方默认，也可通过 HAJIMI_HOME_DIR_NAME 设置)
   --client-lang <zh-CN|en>        桌面端界面语言 (首次写入配置默认为 zh-CN)
-  --sign-identity <id>            可选：指定 macOS 代码签名证书名称或 40 位 SHA-1 哈希（也可通过 HAKIMI_CODESIGN_IDENTITY 设置）
+  --sign-identity <id>            可选：指定 macOS 代码签名证书名称或 40 位 SHA-1 哈希（也可通过 HAJIMI_CODESIGN_IDENTITY 设置）
   --adhoc                         可选：强制使用临时 ad-hoc 签名 (--sign -)，跳过本机持久化代码签名证书自动配置
   --force, -r, --restart, --patch-cli
                                   向下兼容参数（现均已默认开启；显式传 --patch-cli 时 CLI 解锁失败会返回非 0）
@@ -209,7 +209,7 @@ if [[ -n "$CLIENT_LANG" ]]; then
 fi
 
 if [[ ! "$HOME_DIR_NAME" =~ ^\.[A-Za-z0-9_-]{6}$ ]]; then
-  echo "无效 --home-dir: $HOME_DIR_NAME (必须以 '.' 开头且总长度精确为 7 个 ASCII 字符，例如 .hakimi 或 .gemini)" >&2
+  echo "无效 --home-dir: $HOME_DIR_NAME (必须以 '.' 开头且总长度精确为 7 个 ASCII 字符，例如 .hajimi 或 .gemini)" >&2
   exit 2
 fi
 
@@ -247,7 +247,7 @@ if [[ "$HOST_OS" != "Darwin" ]]; then
   fi
   echo "当前系统为 ${HOST_OS}：桌面端 哈基米.app 构建仅支持 macOS。" >&2
   echo "如需在 Linux 开发机解锁 agy CLI，请直接运行:" >&2
-  echo "  bash ./build-hakimi.sh" >&2
+  echo "  bash ./build-hajimi.sh" >&2
   echo "  或 npm run unlock:cli" >&2
   echo "  或（无 Node 环境）python3 unlock/agy-cli/agy-patch.py --in-place" >&2
   exit 1
@@ -301,7 +301,7 @@ if [[ $STAGE_ONLY -eq 0 && -d "$APP" ]]; then
   fi
 fi
 
-WORK="$(mktemp -d /tmp/hakimi-build.XXXXXX)"
+WORK="$(mktemp -d /tmp/hajimi-build.XXXXXX)"
 if [[ $STAGE_ONLY -eq 0 ]]; then
   trap 'rm -rf "$WORK"' EXIT
 fi
@@ -313,7 +313,7 @@ PROMOTE_ZIP_SHA512=""
 if [[ "$SOURCE_MODE" == "auto" || "$SOURCE_MODE" == "latest" ]]; then
   echo "==> [源获取] 正在从官方更新源检查并获取最新 Antigravity（优先复用本地单槽位缓存，校验 SHA-512 与 Google 签名）..."
   FETCH_OUT="$WORK/fetched-official"
-  FETCH_CMD=(node "$SCRIPT_DIR/payload/dist/hakimi-builder.js" fetch-official --out-app-dir "$FETCH_OUT" --json)
+  FETCH_CMD=(node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" fetch-official --out-app-dir "$FETCH_OUT" --json)
   if [[ $STAGE_ONLY -eq 0 ]]; then
     FETCH_CMD+=(--keep-zip-out "$WORK/official-verified.zip")
   fi
@@ -387,7 +387,7 @@ if [[ $NEED_BUILD_RENDERER -eq 1 ]]; then
   node "$SCRIPT_DIR/scripts/build-renderer.js"
 fi
 
-STAGE="$WORK/hakimi.app"
+STAGE="$WORK/hajimi.app"
 STAGE_LS="$STAGE/Contents/Resources/bin/language_server"
 SRC_LS="$SRC/Contents/Resources/bin/language_server"
 
@@ -462,71 +462,26 @@ fi
 if [[ -n "$CLIENT_LANG" ]]; then
   PACK_ARGS+=(--client-lang "$CLIENT_LANG")
 fi
-ASAR_HASH="$(node "$SCRIPT_DIR/scripts/pack-hakimi-asar.js" "${PACK_ARGS[@]}")"
+ASAR_HASH="$(node "$SCRIPT_DIR/scripts/pack-hajimi-asar.js" "${PACK_ARGS[@]}")"
 echo "  ElectronAsarIntegrity Resources/app.asar SHA256: $ASAR_HASH"
 
 echo "==> [3/3] 更新 Info.plist 独立标识、重命名子进程 Helper、同步 ASAR 摘要并重签名"
-python3 - "$STAGE/Contents/Info.plist" "$ASAR_HASH" "$USING_CUSTOM_ICON" <<'PY'
-import plistlib, sys
+APP_INFO_ARGS=(update-app-info --app "$STAGE" --asar-hash "$ASAR_HASH")
+if [[ $USING_CUSTOM_ICON -eq 1 ]]; then
+  APP_INFO_ARGS+=(--custom-icon)
+fi
+node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" "${APP_INFO_ARGS[@]}"
 
-plist_path, new_hash, using_custom_icon = sys.argv[1], sys.argv[2].strip(), sys.argv[3]
-if len(new_hash) != 64:
-    sys.exit(f"非法 ASAR 摘要长度: {new_hash}")
-
-with open(plist_path, 'rb') as f:
-    plist = plistlib.load(f)
-
-plist['CFBundleIdentifier'] = 'com.hakimi.meow'
-plist['CFBundleName'] = 'Hakimi'
-plist['CFBundleDisplayName'] = 'Hakimi'
-plist['CFBundleExecutable'] = 'Hakimi'
-
-url_types = plist.get('CFBundleURLTypes')
-if isinstance(url_types, list) and url_types:
-    replaced = False
-    for entry in url_types:
-        if not isinstance(entry, dict):
-            continue
-        schemes = entry.get('CFBundleURLSchemes')
-        if isinstance(schemes, list) and any(str(s).lower() == 'antigravity' for s in schemes):
-            entry['CFBundleURLName'] = 'Hakimi'
-            entry['CFBundleURLSchemes'] = ['hakimi']
-            replaced = True
-    if not replaced:
-        url_types.append({
-            'CFBundleTypeRole': 'Editor',
-            'CFBundleURLName': 'Hakimi',
-            'CFBundleURLSchemes': ['hakimi'],
-        })
-else:
-    plist['CFBundleURLTypes'] = [{
-        'CFBundleTypeRole': 'Editor',
-        'CFBundleURLName': 'Hakimi',
-        'CFBundleURLSchemes': ['hakimi'],
-    }]
-
-integrity = plist.setdefault('ElectronAsarIntegrity', {})
-app_entry = integrity.setdefault('Resources/app.asar', {'algorithm': 'SHA256'})
-app_entry['algorithm'] = 'SHA256'
-app_entry['hash'] = new_hash
-
-if using_custom_icon == '1':
-    plist.pop('CFBundleIconName', None)
-
-with open(plist_path, 'wb') as f:
-    plistlib.dump(plist, f, sort_keys=False)
-PY
-
-# 写入构建回执（Contents/Resources/hakimi-build-meta.json），供应用内自更新识别当前版本与 commit
-HAKIMI_PKG_VERSION="$(node -e 'const fs=require("fs"); try{process.stdout.write(String(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).version||""));}catch{}' "$SCRIPT_DIR/package.json")"
-HAKIMI_GIT_SHA=""
-HAKIMI_GIT_DATE=""
-HAKIMI_GIT_DIRTY="0"
+# 写入构建回执（Contents/Resources/hajimi-build-meta.json），供应用内自更新识别当前版本与 commit
+HAJIMI_PKG_VERSION="$(node -e 'const fs=require("fs"); try{process.stdout.write(String(JSON.parse(fs.readFileSync(process.argv[1],"utf8")).version||""));}catch{}' "$SCRIPT_DIR/package.json")"
+HAJIMI_GIT_SHA=""
+HAJIMI_GIT_DATE=""
+HAJIMI_GIT_DIRTY="0"
 if command -v git >/dev/null 2>&1 && git -C "$SCRIPT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  HAKIMI_GIT_SHA="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || true)"
-  HAKIMI_GIT_DATE="$(git -C "$SCRIPT_DIR" show -s --format=%cI HEAD 2>/dev/null || true)"
+  HAJIMI_GIT_SHA="$(git -C "$SCRIPT_DIR" rev-parse HEAD 2>/dev/null || true)"
+  HAJIMI_GIT_DATE="$(git -C "$SCRIPT_DIR" show -s --format=%cI HEAD 2>/dev/null || true)"
   if [[ -n "$(git -C "$SCRIPT_DIR" status --porcelain 2>/dev/null || true)" ]]; then
-    HAKIMI_GIT_DIRTY="1"
+    HAJIMI_GIT_DIRTY="1"
   fi
 fi
 META_ARGS=(
@@ -535,17 +490,17 @@ META_ARGS=(
   --ag-version "$SRC_VERSION"
   --source-kind "$SOURCE_KIND"
   --home-dir "$HOME_DIR_NAME"
-  --dirty "$HAKIMI_GIT_DIRTY"
+  --dirty "$HAJIMI_GIT_DIRTY"
 )
-[[ -n "$HAKIMI_PKG_VERSION" ]] && META_ARGS+=(--hakimi-version "$HAKIMI_PKG_VERSION")
-[[ -n "$HAKIMI_GIT_SHA" ]] && META_ARGS+=(--commit "$HAKIMI_GIT_SHA")
-[[ -n "$HAKIMI_GIT_DATE" ]] && META_ARGS+=(--commit-date "$HAKIMI_GIT_DATE")
-node "$SCRIPT_DIR/payload/dist/hakimi-builder.js" "${META_ARGS[@]}" >/dev/null
+[[ -n "$HAJIMI_PKG_VERSION" ]] && META_ARGS+=(--hajimi-version "$HAJIMI_PKG_VERSION")
+[[ -n "$HAJIMI_GIT_SHA" ]] && META_ARGS+=(--commit "$HAJIMI_GIT_SHA")
+[[ -n "$HAJIMI_GIT_DATE" ]] && META_ARGS+=(--commit-date "$HAJIMI_GIT_DATE")
+node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" "${META_ARGS[@]}" >/dev/null
 
 # 重命名嵌套 Electron Helper 子进程包并提取原始 entitlements（同时刷新 Helper Mach-O inode）
 HELPER_ENT_DIR="$WORK/helper-entitlements"
 HELPERS_TSV="$WORK/helpers.tsv"
-HELPER_REBRAND_JSON="$(node "$SCRIPT_DIR/payload/dist/hakimi-builder.js" rebrand-helpers \
+HELPER_REBRAND_JSON="$(node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" rebrand-helpers \
   --app "$STAGE" \
   --entitlements-dir "$HELPER_ENT_DIR" \
   --json)"
@@ -556,10 +511,10 @@ const lines = (data.helpers || []).map((h) => `${h.appPath}\t${h.entitlementsPat
 fs.writeFileSync(process.argv[2], lines.length ? lines.join("\n") + "\n" : "", "utf8");
 ' "$HELPER_REBRAND_JSON" "$HELPERS_TSV"
 
-# 重命名主可执行文件为 Hakimi 并刷新 inode，避免 Apple Silicon cs_blob 缓存旧内核签名导致 SIGKILL
-node "$SCRIPT_DIR/payload/dist/hakimi-builder.js" rebrand-main-exec --app "$STAGE" >/dev/null
+# 重命名主可执行文件为 Hajimi 并刷新 inode，避免 Apple Silicon cs_blob 缓存旧内核签名导致 SIGKILL
+node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" rebrand-main-exec --app "$STAGE" >/dev/null
 
-SIGN_RESOLVE_CMD=(node "$SCRIPT_DIR/payload/dist/hakimi-codesign.js" resolve --json)
+SIGN_RESOLVE_CMD=(node "$SCRIPT_DIR/payload/dist/hajimi-codesign.js" resolve --json)
 if [[ $FORCE_ADHOC -eq 1 ]]; then
   SIGN_RESOLVE_CMD+=(--adhoc)
 elif [[ -n "$SIGN_IDENTITY_OPT" ]]; then
@@ -690,7 +645,7 @@ if [[ -x "$LSREGISTER" ]]; then
 fi
 
 if [[ -n "$PROMOTE_ZIP_PATH" && -f "$PROMOTE_ZIP_PATH" && -n "$PROMOTE_ZIP_VERSION" ]]; then
-  node "$SCRIPT_DIR/payload/dist/hakimi-builder.js" promote-clean-base \
+  node "$SCRIPT_DIR/payload/dist/hajimi-builder.js" promote-clean-base \
     --zip "$PROMOTE_ZIP_PATH" \
     --version "$PROMOTE_ZIP_VERSION" \
     --sha512 "$PROMOTE_ZIP_SHA512" >/dev/null 2>&1 || true
@@ -719,9 +674,9 @@ if [[ $AUTO_RESTART -eq 1 ]]; then
 fi
 
 echo "==> 构建完成！"
-echo "  独立应用: $APP (Bundle ID: com.hakimi.meow)"
+echo "  独立应用: $APP (Bundle ID: com.hajimi.meow)"
 echo "  数据目录: ~/$HOME_DIR_NAME"
-echo "  用户配置: ~/Library/Application Support/Hakimi"
+echo "  用户配置: ~/Library/Application Support/Hajimi"
 if [[ "$SIGN_IS_ADHOC" == "0" ]]; then
   echo "  签名身份: ${SIGN_NAME:-$SIGN_IDENTITY}（持久化签名，重 patch / 升级不掉系统权限）"
   if [[ "$SIGN_CREATED" == "1" ]]; then

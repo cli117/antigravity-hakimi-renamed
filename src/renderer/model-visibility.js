@@ -134,66 +134,66 @@
       const styleEl = document.createElement('style');
       styleEl.id = MODEL_VIS_STYLE_ID;
       styleEl.textContent =
-        '[data-testid="model-selector-header"][data-hakimi-vis-header="true"]{' +
+        '[data-testid="model-selector-header"][data-hajimi-vis-header="true"]{' +
         'display:flex!important;align-items:center!important;gap:6px!important;' +
         '}' +
-        '[data-hakimi-vis-el="badge"]{' +
+        '[data-hajimi-vis-el="badge"]{' +
         'display:inline-flex;align-items:center;padding:1px 6px;border-radius:5px;' +
         'font-size:11px;line-height:1.3;font-weight:500;letter-spacing:0;' +
         'background:color-mix(in srgb,currentColor 12%,transparent);' +
         'color:var(--muted-foreground,inherit);white-space:nowrap;user-select:none;' +
         '}' +
-        '[data-hakimi-vis-el="badge"][hidden]{display:none!important}' +
-        '[data-hakimi-vis-el="actions"]{' +
+        '[data-hajimi-vis-el="badge"][hidden]{display:none!important}' +
+        '[data-hajimi-vis-el="actions"]{' +
         'margin-left:auto;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"],[data-hakimi-vis-el="show-all"]{' +
+        '[data-hajimi-vis-el="hidden-count"],[data-hajimi-vis-el="show-all"]{' +
         'border:0;margin:0;padding:1px 5px;border-radius:5px;background:transparent;' +
         'color:var(--muted-foreground,inherit);font:inherit;font-size:11.5px;font-weight:500;' +
         'line-height:1.3;cursor:pointer;white-space:nowrap;opacity:0.78;' +
         'transition:opacity .14s ease,background-color .14s ease,color .14s ease;' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"]:hover,[data-hakimi-vis-el="show-all"]:hover{' +
+        '[data-hajimi-vis-el="hidden-count"]:hover,[data-hajimi-vis-el="show-all"]:hover{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.16));' +
         '}' +
-        '[data-hakimi-vis-el="hidden-count"][hidden],[data-hakimi-vis-el="show-all"][hidden]{display:none!important}' +
-        '[data-hakimi-vis-el="gear"]{' +
+        '[data-hajimi-vis-el="hidden-count"][hidden],[data-hajimi-vis-el="show-all"][hidden]{display:none!important}' +
+        '[data-hajimi-vis-el="gear"]{' +
         'display:inline-flex;align-items:center;justify-content:center;' +
         'width:22px;height:22px;padding:0;margin:0;border:0;border-radius:6px;' +
         'background:transparent;color:var(--muted-foreground,inherit);cursor:pointer;flex-shrink:0;' +
         'opacity:0.72;transition:opacity .14s ease,background-color .14s ease,color .14s ease;' +
         '}' +
-        '[data-hakimi-vis-el="gear"]:hover{' +
+        '[data-hajimi-vis-el="gear"]:hover{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.16));' +
         '}' +
-        '[data-hakimi-vis-el="gear"][data-active="true"]{' +
+        '[data-hajimi-vis-el="gear"][data-active="true"]{' +
         'opacity:1;color:var(--foreground,inherit);background:var(--secondary,rgba(128,128,128,0.22));' +
         '}' +
-        '[data-hakimi-model-hidden="true"],[data-hakimi-group-hidden="true"],[data-hakimi-sep-hidden="true"]{' +
+        '[data-hajimi-model-hidden="true"],[data-hajimi-group-hidden="true"],[data-hajimi-sep-hidden="true"]{' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"]{' +
         'cursor:pointer!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"]:hover{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"]:hover{' +
         'background:color-mix(in srgb,var(--secondary,rgba(128,128,128,0.16)) 75%,transparent);' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-model-active="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-model-active="true"]{' +
         'cursor:default!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-model-active="true"]:hover{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-model-active="true"]:hover{' +
         'background:transparent;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"] > [data-hakimi-native-trailing="true"]{' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"] > [data-hajimi-native-trailing="true"]{' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-custom-wrap="true"] > button:not([data-hakimi-model-row="true"]){' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-custom-wrap="true"] > button:not([data-hajimi-model-row="true"]){' +
         'display:none!important;' +
         '}' +
-        '[data-testid="model-selector-panel"][data-hakimi-edit-mode="true"] [data-hakimi-model-row="true"][data-hakimi-row-dimmed="true"] > :not([data-hakimi-model-ctrl="true"]){' +
+        '[data-testid="model-selector-panel"][data-hajimi-edit-mode="true"] [data-hajimi-model-row="true"][data-hajimi-row-dimmed="true"] > :not([data-hajimi-model-ctrl="true"]){' +
         'opacity:0.4!important;transition:opacity .15s ease;' +
         '}' +
-        '[data-hakimi-model-ctrl="true"]{' +
+        '[data-hajimi-model-ctrl="true"]{' +
         'margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;' +
         'flex-shrink:0;padding-left:8px;' +
         '}' +
@@ -233,7 +233,7 @@
 
   function isNativeTrailingChild(ch, idx) {
     if (!ch || ch.nodeType !== 1) return false;
-    if (ch.getAttribute?.('data-hakimi-model-ctrl') === 'true') return false;
+    if (ch.getAttribute?.('data-hajimi-model-ctrl') === 'true') return false;
     if (ch.hasAttribute?.('data-icon')) return false;
     if (ch.querySelector?.('[data-testid="model-selector-effort-group"], [data-testid="model-selector-orchestrator-model"]')) {
       return false;
@@ -373,21 +373,21 @@
 
   function ensureHeaderControls(header) {
     if (!header) return null;
-    header.setAttribute('data-hakimi-vis-header', 'true');
+    header.setAttribute('data-hajimi-vis-header', 'true');
 
-    let badge = header.querySelector?.('[data-hakimi-vis-el="badge"]') || null;
+    let badge = header.querySelector?.('[data-hajimi-vis-el="badge"]') || null;
     if (!badge) {
       badge = document.createElement('span');
-      badge.setAttribute('data-hakimi-vis-el', 'badge');
+      badge.setAttribute('data-hajimi-vis-el', 'badge');
       badge.setAttribute('translate', 'no');
       badge.hidden = true;
       header.appendChild(badge);
     }
 
-    let actions = header.querySelector?.('[data-hakimi-vis-el="actions"]') || null;
+    let actions = header.querySelector?.('[data-hajimi-vis-el="actions"]') || null;
     if (!actions) {
       actions = document.createElement('span');
-      actions.setAttribute('data-hakimi-vis-el', 'actions');
+      actions.setAttribute('data-hajimi-vis-el', 'actions');
       actions.setAttribute('translate', 'no');
       header.appendChild(actions);
     }
@@ -404,11 +404,11 @@
       e?.stopPropagation?.();
     };
 
-    let hiddenCountBtn = actions.querySelector?.('[data-hakimi-vis-el="hidden-count"]') || null;
+    let hiddenCountBtn = actions.querySelector?.('[data-hajimi-vis-el="hidden-count"]') || null;
     if (!hiddenCountBtn) {
       hiddenCountBtn = document.createElement('button');
       hiddenCountBtn.type = 'button';
-      hiddenCountBtn.setAttribute('data-hakimi-vis-el', 'hidden-count');
+      hiddenCountBtn.setAttribute('data-hajimi-vis-el', 'hidden-count');
       hiddenCountBtn.setAttribute('translate', 'no');
       hiddenCountBtn.hidden = true;
       hiddenCountBtn.addEventListener('pointerdown', stopPointerDown);
@@ -420,11 +420,11 @@
       actions.appendChild(hiddenCountBtn);
     }
 
-    let showAllBtn = actions.querySelector?.('[data-hakimi-vis-el="show-all"]') || null;
+    let showAllBtn = actions.querySelector?.('[data-hajimi-vis-el="show-all"]') || null;
     if (!showAllBtn) {
       showAllBtn = document.createElement('button');
       showAllBtn.type = 'button';
-      showAllBtn.setAttribute('data-hakimi-vis-el', 'show-all');
+      showAllBtn.setAttribute('data-hajimi-vis-el', 'show-all');
       showAllBtn.setAttribute('translate', 'no');
       showAllBtn.hidden = true;
       showAllBtn.addEventListener('pointerdown', stopPointerDown);
@@ -436,11 +436,11 @@
       actions.appendChild(showAllBtn);
     }
 
-    let gearBtn = actions.querySelector?.('[data-hakimi-vis-el="gear"]') || null;
+    let gearBtn = actions.querySelector?.('[data-hajimi-vis-el="gear"]') || null;
     if (!gearBtn) {
       gearBtn = document.createElement('button');
       gearBtn.type = 'button';
-      gearBtn.setAttribute('data-hakimi-vis-el', 'gear');
+      gearBtn.setAttribute('data-hajimi-vis-el', 'gear');
       gearBtn.setAttribute('translate', 'no');
       gearBtn.innerHTML = MODEL_VIS_GEAR_SVG;
       gearBtn.addEventListener('pointerdown', stopPointerDown);
@@ -460,26 +460,26 @@
   }
 
   function removeRowEditControl(row) {
-    const ctrl = row?.querySelector?.('[data-hakimi-model-ctrl="true"]');
+    const ctrl = row?.querySelector?.('[data-hajimi-model-ctrl="true"]');
     if (ctrl) ctrl.remove();
   }
 
   function syncRowEditControl(entry) {
     const { row, displayLabel, isActive, isHiddenPref } = entry;
-    let ctrl = row.querySelector?.('[data-hakimi-model-ctrl="true"]') || null;
+    let ctrl = row.querySelector?.('[data-hajimi-model-ctrl="true"]') || null;
     if (!ctrl) {
       ctrl = document.createElement('span');
-      ctrl.setAttribute('data-hakimi-model-ctrl', 'true');
+      ctrl.setAttribute('data-hajimi-model-ctrl', 'true');
       ctrl.setAttribute('translate', 'no');
       row.appendChild(ctrl);
     }
     if (isActive) {
-      let tag = ctrl.querySelector?.('[data-hakimi-vis-active="true"]') || null;
+      let tag = ctrl.querySelector?.('[data-hajimi-vis-active="true"]') || null;
       if (!tag) {
         ctrl.replaceChildren();
         tag = document.createElement('span');
         tag.className = 'ag-mv-active-tag';
-        tag.setAttribute('data-hakimi-vis-active', 'true');
+        tag.setAttribute('data-hajimi-vis-active', 'true');
         tag.setAttribute('translate', 'no');
         ctrl.appendChild(tag);
       }
@@ -489,14 +489,14 @@
     }
 
     const visible = !isHiddenPref;
-    let sw = ctrl.querySelector?.('[data-hakimi-vis-toggle="true"]') || null;
+    let sw = ctrl.querySelector?.('[data-hajimi-vis-toggle="true"]') || null;
     if (!sw) {
       ctrl.replaceChildren();
       sw = document.createElement('button');
       sw.type = 'button';
       sw.className = 'ag-mv-switch';
       sw.setAttribute('role', 'switch');
-      sw.setAttribute('data-hakimi-vis-toggle', 'true');
+      sw.setAttribute('data-hajimi-vis-toggle', 'true');
       sw.setAttribute('translate', 'no');
       const thumb = document.createElement('span');
       thumb.className = 'ag-mv-switch-thumb';
@@ -519,30 +519,30 @@
     if (!panel || boundModelVisibilityPanels.has(panel) || typeof panel.addEventListener !== 'function') return;
     boundModelVisibilityPanels.add(panel);
 
-    const isEdit = () => panel.getAttribute?.('data-hakimi-edit-mode') === 'true';
+    const isEdit = () => panel.getAttribute?.('data-hajimi-edit-mode') === 'true';
 
     const suppressHover = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.stopPropagation?.();
       }
     };
     const suppressPointerOnly = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.stopPropagation?.();
       }
     };
     const suppressMouseDown = (e) => {
       if (!isEdit()) return;
-      if (e.target?.closest?.('[data-hakimi-model-row="true"]')) {
+      if (e.target?.closest?.('[data-hajimi-model-row="true"]')) {
         e.preventDefault?.();
         e.stopPropagation?.();
       }
     };
     const handleEditClick = (e) => {
       if (!isEdit()) return;
-      const row = e.target?.closest?.('[data-hakimi-model-row="true"]');
+      const row = e.target?.closest?.('[data-hajimi-model-row="true"]');
       if (!row) return;
       e.preventDefault?.();
       e.stopPropagation?.();
@@ -557,7 +557,7 @@
         return;
       }
       if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
-        const row = e.target?.closest?.('[data-hakimi-model-row="true"]');
+        const row = e.target?.closest?.('[data-hajimi-model-row="true"]');
         if (row) {
           e.preventDefault?.();
           e.stopPropagation?.();
@@ -582,11 +582,11 @@
   function syncGroupAndSeparatorVisibility(panel, entries, editMode) {
     // 清理旧的分组/分隔线隐藏标记
     if (typeof panel.querySelectorAll === 'function') {
-      for (const el of panel.querySelectorAll('[data-hakimi-group-hidden="true"]')) {
-        el.removeAttribute('data-hakimi-group-hidden');
+      for (const el of panel.querySelectorAll('[data-hajimi-group-hidden="true"]')) {
+        el.removeAttribute('data-hajimi-group-hidden');
       }
-      for (const el of panel.querySelectorAll('[data-hakimi-sep-hidden="true"]')) {
-        el.removeAttribute('data-hakimi-sep-hidden');
+      for (const el of panel.querySelectorAll('[data-hajimi-sep-hidden="true"]')) {
+        el.removeAttribute('data-hajimi-sep-hidden');
       }
     }
     if (editMode) return;
@@ -608,10 +608,10 @@
     for (const [container, stats] of groupContainers.entries()) {
       if (stats.total > 0 && stats.hidden === stats.total) {
         const hasUnmanagedChild = Array.from(container.children || []).some(
-          ch => ch && ch.getAttribute?.('data-hakimi-model-hidden') !== 'true' && !ch.hidden
+          ch => ch && ch.getAttribute?.('data-hajimi-model-hidden') !== 'true' && !ch.hidden
         );
         if (!hasUnmanagedChild) {
-          container.setAttribute('data-hakimi-group-hidden', 'true');
+          container.setAttribute('data-hajimi-group-hidden', 'true');
         }
       }
     }
@@ -622,9 +622,9 @@
     const kids = Array.from(scrollBox.children || []);
     const isVisibleNode = (node) => {
       if (!node || node.hidden) return false;
-      if (node.getAttribute?.('data-hakimi-group-hidden') === 'true') return false;
-      if (node.getAttribute?.('data-hakimi-model-hidden') === 'true') return false;
-      if (node.getAttribute?.('data-hakimi-sep-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-group-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-model-hidden') === 'true') return false;
+      if (node.getAttribute?.('data-hajimi-sep-hidden') === 'true') return false;
       if (node.getAttribute?.('data-testid') === 'model-selector-header') return false;
       return true;
     };
@@ -634,7 +634,7 @@
       if (!isVisibleNode(node)) continue;
       if (node.getAttribute?.('role') === 'separator') {
         if (!seenVisibleContent || lastVisibleSep) {
-          node.setAttribute('data-hakimi-sep-hidden', 'true');
+          node.setAttribute('data-hajimi-sep-hidden', 'true');
         } else {
           lastVisibleSep = node;
         }
@@ -644,7 +644,7 @@
       }
     }
     if (lastVisibleSep) {
-      lastVisibleSep.setAttribute('data-hakimi-sep-hidden', 'true');
+      lastVisibleSep.setAttribute('data-hajimi-sep-hidden', 'true');
     }
   }
 
@@ -666,8 +666,8 @@
     bindPanelEditListeners(panel);
 
     const editMode = Boolean(modelVisibilityEditMode);
-    if (editMode) panel.setAttribute('data-hakimi-edit-mode', 'true');
-    else panel.removeAttribute('data-hakimi-edit-mode');
+    if (editMode) panel.setAttribute('data-hajimi-edit-mode', 'true');
+    else panel.removeAttribute('data-hajimi-edit-mode');
 
     let hiddenInPanel = 0;
     for (const entry of entries) {
@@ -676,39 +676,39 @@
       if (effectivelyHidden) hiddenInPanel++;
 
       modelVisibilityRowMeta.set(row, entry);
-      row.setAttribute('data-hakimi-model-row', 'true');
-      row.setAttribute('data-hakimi-model-key', canonicalKey);
-      if (isActive) row.setAttribute('data-hakimi-model-active', 'true');
-      else row.removeAttribute('data-hakimi-model-active');
+      row.setAttribute('data-hajimi-model-row', 'true');
+      row.setAttribute('data-hajimi-model-key', canonicalKey);
+      if (isActive) row.setAttribute('data-hajimi-model-active', 'true');
+      else row.removeAttribute('data-hajimi-model-active');
 
-      if (customWrap) customWrap.setAttribute('data-hakimi-custom-wrap', 'true');
+      if (customWrap) customWrap.setAttribute('data-hajimi-custom-wrap', 'true');
 
       if (editMode) {
-        hideTarget.removeAttribute('data-hakimi-model-hidden');
+        hideTarget.removeAttribute('data-hajimi-model-hidden');
         hideTarget.removeAttribute('aria-hidden');
-        if (effectivelyHidden) row.setAttribute('data-hakimi-row-dimmed', 'true');
-        else row.removeAttribute('data-hakimi-row-dimmed');
+        if (effectivelyHidden) row.setAttribute('data-hajimi-row-dimmed', 'true');
+        else row.removeAttribute('data-hajimi-row-dimmed');
 
         const children = Array.from(row.children || []);
         children.forEach((ch, idx) => {
           if (isNativeTrailingChild(ch, idx)) {
-            ch.setAttribute('data-hakimi-native-trailing', 'true');
+            ch.setAttribute('data-hajimi-native-trailing', 'true');
           } else {
-            ch.removeAttribute?.('data-hakimi-native-trailing');
+            ch.removeAttribute?.('data-hajimi-native-trailing');
           }
         });
         syncRowEditControl(entry);
       } else {
-        row.removeAttribute('data-hakimi-row-dimmed');
+        row.removeAttribute('data-hajimi-row-dimmed');
         removeRowEditControl(row);
         for (const ch of Array.from(row.children || [])) {
-          ch.removeAttribute?.('data-hakimi-native-trailing');
+          ch.removeAttribute?.('data-hajimi-native-trailing');
         }
         if (effectivelyHidden) {
-          hideTarget.setAttribute('data-hakimi-model-hidden', 'true');
+          hideTarget.setAttribute('data-hajimi-model-hidden', 'true');
           hideTarget.setAttribute('aria-hidden', 'true');
         } else {
-          hideTarget.removeAttribute('data-hakimi-model-hidden');
+          hideTarget.removeAttribute('data-hajimi-model-hidden');
           hideTarget.removeAttribute('aria-hidden');
         }
       }
@@ -788,10 +788,10 @@
       hiddenModels: getHiddenModelsList(),
       editMode: modelVisibilityEditMode,
       panelOpen: Boolean(panel),
-      badgeVisible: Boolean(header?.querySelector?.('[data-hakimi-vis-el="badge"]') && !header.querySelector('[data-hakimi-vis-el="badge"]').hidden),
-      showAllVisible: Boolean(header?.querySelector?.('[data-hakimi-vis-el="show-all"]') && !header.querySelector('[data-hakimi-vis-el="show-all"]').hidden),
-      hiddenCountText: header?.querySelector?.('[data-hakimi-vis-el="hidden-count"]')?.hidden === false
-        ? (header.querySelector('[data-hakimi-vis-el="hidden-count"]').textContent || '')
+      badgeVisible: Boolean(header?.querySelector?.('[data-hajimi-vis-el="badge"]') && !header.querySelector('[data-hajimi-vis-el="badge"]').hidden),
+      showAllVisible: Boolean(header?.querySelector?.('[data-hajimi-vis-el="show-all"]') && !header.querySelector('[data-hajimi-vis-el="show-all"]').hidden),
+      hiddenCountText: header?.querySelector?.('[data-hajimi-vis-el="hidden-count"]')?.hidden === false
+        ? (header.querySelector('[data-hajimi-vis-el="hidden-count"]').textContent || '')
         : ''
     };
   }
@@ -799,8 +799,8 @@
   function isOwnModelVisibilityNode(node) {
     if (!node || node.nodeType !== 1) return false;
     return Boolean(
-      node.hasAttribute?.('data-hakimi-vis-el') ||
-      node.getAttribute?.('data-hakimi-model-ctrl') === 'true' ||
+      node.hasAttribute?.('data-hajimi-vis-el') ||
+      node.getAttribute?.('data-hajimi-model-ctrl') === 'true' ||
       node.id === MODEL_VIS_STYLE_ID
     );
   }
@@ -823,7 +823,7 @@
       for (const m of mutations) {
         if (m.type !== 'childList') continue;
         const target = m.target;
-        if (target?.closest?.('[data-hakimi-vis-el], [data-hakimi-model-ctrl="true"]')) continue;
+        if (target?.closest?.('[data-hajimi-vis-el], [data-hajimi-model-ctrl="true"]')) continue;
         if (target?.closest?.('[data-testid="model-selector-panel"]')) {
           const allOwn = [...(m.addedNodes || []), ...(m.removedNodes || [])].every(isOwnModelVisibilityNode);
           if (!allOwn) {
@@ -866,35 +866,35 @@
     try {
       if (typeof document.querySelectorAll === 'function') {
         for (const panel of document.querySelectorAll('[data-testid="model-selector-panel"]')) {
-          panel.removeAttribute('data-hakimi-edit-mode');
+          panel.removeAttribute('data-hajimi-edit-mode');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-vis-el], [data-hakimi-model-ctrl="true"]')) {
+        for (const el of document.querySelectorAll('[data-hajimi-vis-el], [data-hajimi-model-ctrl="true"]')) {
           el.remove?.();
         }
-        for (const el of document.querySelectorAll('[data-hakimi-vis-header="true"]')) {
-          el.removeAttribute('data-hakimi-vis-header');
+        for (const el of document.querySelectorAll('[data-hajimi-vis-header="true"]')) {
+          el.removeAttribute('data-hajimi-vis-header');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-model-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-model-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-model-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-model-hidden');
           el.removeAttribute('aria-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-group-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-group-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-group-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-group-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-sep-hidden="true"]')) {
-          el.removeAttribute('data-hakimi-sep-hidden');
+        for (const el of document.querySelectorAll('[data-hajimi-sep-hidden="true"]')) {
+          el.removeAttribute('data-hajimi-sep-hidden');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-model-row="true"]')) {
-          el.removeAttribute('data-hakimi-model-row');
-          el.removeAttribute('data-hakimi-model-key');
-          el.removeAttribute('data-hakimi-model-active');
-          el.removeAttribute('data-hakimi-row-dimmed');
+        for (const el of document.querySelectorAll('[data-hajimi-model-row="true"]')) {
+          el.removeAttribute('data-hajimi-model-row');
+          el.removeAttribute('data-hajimi-model-key');
+          el.removeAttribute('data-hajimi-model-active');
+          el.removeAttribute('data-hajimi-row-dimmed');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-native-trailing="true"]')) {
-          el.removeAttribute('data-hakimi-native-trailing');
+        for (const el of document.querySelectorAll('[data-hajimi-native-trailing="true"]')) {
+          el.removeAttribute('data-hajimi-native-trailing');
         }
-        for (const el of document.querySelectorAll('[data-hakimi-custom-wrap="true"]')) {
-          el.removeAttribute('data-hakimi-custom-wrap');
+        for (const el of document.querySelectorAll('[data-hajimi-custom-wrap="true"]')) {
+          el.removeAttribute('data-hajimi-custom-wrap');
         }
       }
     } catch {}

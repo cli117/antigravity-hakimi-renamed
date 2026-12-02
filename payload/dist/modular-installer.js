@@ -18,19 +18,19 @@ const TAGS = {
   METER_PRELOAD_END: '// --- Antigravity Context Meter preload Injection End ---',
   MARKDOWN_PRELOAD_START: '// --- Antigravity Markdown Render Fix Injection Start ---',
   MARKDOWN_PRELOAD_END: '// --- Antigravity Markdown Render Fix Injection End ---',
-  SSH_BOOTSTRAP_START: '// --- Antigravity Hakimi SSH Bootstrap Injection Start ---',
-  SSH_BOOTSTRAP_END: '// --- Antigravity Hakimi SSH Bootstrap Injection End ---',
-  SSH_MANAGER_START: '// --- Antigravity Hakimi SSH Manager Injection Start ---',
-  SSH_MANAGER_END: '// --- Antigravity Hakimi SSH Manager Injection End ---',
-  UPDATER_WRAPPER_START: '// --- Antigravity Hakimi Updater Wrapper Start ---',
-  UPDATER_WRAPPER_END: '// --- Antigravity Hakimi Updater Wrapper End ---',
-  HOME_DIR_PATHS_MARKER: '/* HAKIMI_HOME_DIR */',
-  HOME_DIR_LS_START: '// --- Antigravity Hakimi HomeDir Injection Start ---',
-  HOME_DIR_LS_END: '// --- Antigravity Hakimi HomeDir Injection End ---',
-  USER_DATA_MAIN_START: '// --- Antigravity Hakimi UserData Isolation Injection Start ---',
-  USER_DATA_MAIN_END: '// --- Antigravity Hakimi UserData Isolation Injection End ---',
-  PROTOCOL_MAIN_START: '// --- Antigravity Hakimi Protocol Scheme Injection Start ---',
-  PROTOCOL_MAIN_END: '// --- Antigravity Hakimi Protocol Scheme Injection End ---',
+  SSH_BOOTSTRAP_START: '// --- Antigravity Hajimi SSH Bootstrap Injection Start ---',
+  SSH_BOOTSTRAP_END: '// --- Antigravity Hajimi SSH Bootstrap Injection End ---',
+  SSH_MANAGER_START: '// --- Antigravity Hajimi SSH Manager Injection Start ---',
+  SSH_MANAGER_END: '// --- Antigravity Hajimi SSH Manager Injection End ---',
+  UPDATER_WRAPPER_START: '// --- Antigravity Hajimi Updater Wrapper Start ---',
+  UPDATER_WRAPPER_END: '// --- Antigravity Hajimi Updater Wrapper End ---',
+  HOME_DIR_PATHS_MARKER: '/* HAJIMI_HOME_DIR */',
+  HOME_DIR_LS_START: '// --- Antigravity Hajimi HomeDir Injection Start ---',
+  HOME_DIR_LS_END: '// --- Antigravity Hajimi HomeDir Injection End ---',
+  USER_DATA_MAIN_START: '// --- Antigravity Hajimi UserData Isolation Injection Start ---',
+  USER_DATA_MAIN_END: '// --- Antigravity Hajimi UserData Isolation Injection End ---',
+  PROTOCOL_MAIN_START: '// --- Antigravity Hajimi Protocol Scheme Injection Start ---',
+  PROTOCOL_MAIN_END: '// --- Antigravity Hajimi Protocol Scheme Injection End ---',
 };
 
 function validateSyntax(code, filename = 'script.js') {
@@ -58,7 +58,7 @@ function generateMeterUtilsCode() {
 function generateMeterPreloadCode() {
   return `\n${TAGS.METER_PRELOAD_START}
 // Context Meter v2: narrow read-only token history & settings API
-electron_1.contextBridge.exposeInMainWorld("contextMeterAPI", { getTokenHistory: (force) => electron_1.ipcRenderer.invoke("context-meter:token-history", force === true), syncOverlay: (opts) => electron_1.ipcRenderer.invoke("context-meter:sync-overlay", opts), recordCalls: (calls) => electron_1.ipcRenderer.invoke("context-meter:record-calls", calls), getSettings: (opts) => electron_1.ipcRenderer.invoke("context-meter:get-settings", opts), saveSettings: (payload) => electron_1.ipcRenderer.invoke("context-meter:save-settings", payload), openExternal: (url) => electron_1.ipcRenderer.invoke("context-meter:open-external", url), compactSession: (cascadeId) => electron_1.ipcRenderer.invoke("context-meter:compact-session", cascadeId), forkSession: (cascadeId, opts) => electron_1.ipcRenderer.invoke("context-meter:fork-session", cascadeId, opts), runCodeBlock: (payload) => electron_1.ipcRenderer.invoke("context-meter:code-run", payload), stopCodeBlockRun: (runId) => electron_1.ipcRenderer.invoke("context-meter:code-run-stop", runId), resolveCodeBlockCwd: (payload) => electron_1.ipcRenderer.invoke("context-meter:code-run-cwd", payload), onCodeBlockRunEvent: (cb) => { if (typeof cb !== "function") return () => {}; const handler = (_ev, data) => { try { cb(data); } catch {} }; electron_1.ipcRenderer.on("context-meter:code-run-event", handler); return () => electron_1.ipcRenderer.removeListener("context-meter:code-run-event", handler); }, getCliUnlockStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:cli-unlock-status", opts), applyCliUnlock: (opts) => electron_1.ipcRenderer.invoke("context-meter:cli-unlock-apply", opts), restartHost: () => electron_1.ipcRenderer.invoke("context-meter:restart-host"), restartLanguageServers: () => electron_1.ipcRenderer.invoke("context-meter:restart-language-servers"), getModulesStatus: () => electron_1.ipcRenderer.invoke("context-meter:modules-status"), toggleModule: (name, enable, opts) => electron_1.ipcRenderer.invoke("context-meter:toggle-module", name, enable, opts), getAccountsStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:accounts-status", opts), saveCurrentAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-save-current", payload), switchAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-switch", payload), prepareAddAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-prepare-add", payload), renameAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-rename", payload), removeAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-remove", payload), getHakimiUpgradeStatus: () => electron_1.ipcRenderer.invoke("context-meter:hakimi-upgrade-status"), syncHakimiUpgrade: (opts) => electron_1.ipcRenderer.invoke("context-meter:hakimi-upgrade-sync", opts), installHakimiUpgrade: () => electron_1.ipcRenderer.invoke("context-meter:hakimi-upgrade-install"), onHakimiUpgradeChanged: (cb) => { if (typeof cb !== "function") return () => {}; const handler = (_ev, data) => { try { cb(data); } catch {} }; electron_1.ipcRenderer.on("context-meter:hakimi-upgrade-changed", handler); return () => electron_1.ipcRenderer.removeListener("context-meter:hakimi-upgrade-changed", handler); }, getHakimiIconStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:hakimi-icon-status", opts), pickHakimiIconFile: () => electron_1.ipcRenderer.invoke("context-meter:hakimi-icon-pick"), previewHakimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hakimi-icon-preview", payload), applyHakimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hakimi-icon-apply", payload), restoreHakimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hakimi-icon-restore", payload), getFilePathForDrop: (file) => { try { return electron_1.webUtils && typeof electron_1.webUtils.getPathForFile === "function" ? electron_1.webUtils.getPathForFile(file) : (file && typeof file.path === "string" ? file.path : ""); } catch { return ""; } } });
+electron_1.contextBridge.exposeInMainWorld("contextMeterAPI", { getTokenHistory: (force) => electron_1.ipcRenderer.invoke("context-meter:token-history", force === true), syncOverlay: (opts) => electron_1.ipcRenderer.invoke("context-meter:sync-overlay", opts), recordCalls: (calls) => electron_1.ipcRenderer.invoke("context-meter:record-calls", calls), getSettings: (opts) => electron_1.ipcRenderer.invoke("context-meter:get-settings", opts), saveSettings: (payload) => electron_1.ipcRenderer.invoke("context-meter:save-settings", payload), openExternal: (url) => electron_1.ipcRenderer.invoke("context-meter:open-external", url), compactSession: (cascadeId) => electron_1.ipcRenderer.invoke("context-meter:compact-session", cascadeId), forkSession: (cascadeId, opts) => electron_1.ipcRenderer.invoke("context-meter:fork-session", cascadeId, opts), runCodeBlock: (payload) => electron_1.ipcRenderer.invoke("context-meter:code-run", payload), stopCodeBlockRun: (runId) => electron_1.ipcRenderer.invoke("context-meter:code-run-stop", runId), resolveCodeBlockCwd: (payload) => electron_1.ipcRenderer.invoke("context-meter:code-run-cwd", payload), onCodeBlockRunEvent: (cb) => { if (typeof cb !== "function") return () => {}; const handler = (_ev, data) => { try { cb(data); } catch {} }; electron_1.ipcRenderer.on("context-meter:code-run-event", handler); return () => electron_1.ipcRenderer.removeListener("context-meter:code-run-event", handler); }, getCliUnlockStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:cli-unlock-status", opts), applyCliUnlock: (opts) => electron_1.ipcRenderer.invoke("context-meter:cli-unlock-apply", opts), restartHost: () => electron_1.ipcRenderer.invoke("context-meter:restart-host"), restartLanguageServers: () => electron_1.ipcRenderer.invoke("context-meter:restart-language-servers"), getModulesStatus: () => electron_1.ipcRenderer.invoke("context-meter:modules-status"), toggleModule: (name, enable, opts) => electron_1.ipcRenderer.invoke("context-meter:toggle-module", name, enable, opts), getAccountsStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:accounts-status", opts), saveCurrentAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-save-current", payload), switchAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-switch", payload), prepareAddAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-prepare-add", payload), renameAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-rename", payload), removeAccount: (payload) => electron_1.ipcRenderer.invoke("context-meter:accounts-remove", payload), getHajimiUpgradeStatus: () => electron_1.ipcRenderer.invoke("context-meter:hajimi-upgrade-status"), syncHajimiUpgrade: (opts) => electron_1.ipcRenderer.invoke("context-meter:hajimi-upgrade-sync", opts), installHajimiUpgrade: () => electron_1.ipcRenderer.invoke("context-meter:hajimi-upgrade-install"), onHajimiUpgradeChanged: (cb) => { if (typeof cb !== "function") return () => {}; const handler = (_ev, data) => { try { cb(data); } catch {} }; electron_1.ipcRenderer.on("context-meter:hajimi-upgrade-changed", handler); return () => electron_1.ipcRenderer.removeListener("context-meter:hajimi-upgrade-changed", handler); }, getHajimiIconStatus: (opts) => electron_1.ipcRenderer.invoke("context-meter:hajimi-icon-status", opts), pickHajimiIconFile: () => electron_1.ipcRenderer.invoke("context-meter:hajimi-icon-pick"), previewHajimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hajimi-icon-preview", payload), applyHajimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hajimi-icon-apply", payload), restoreHajimiIcon: (payload) => electron_1.ipcRenderer.invoke("context-meter:hajimi-icon-restore", payload), getFilePathForDrop: (file) => { try { return electron_1.webUtils && typeof electron_1.webUtils.getPathForFile === "function" ? electron_1.webUtils.getPathForFile(file) : (file && typeof file.path === "string" ? file.path : ""); } catch { return ""; } } });
 ${TAGS.METER_PRELOAD_END}\n`;
 }
 
@@ -151,13 +151,13 @@ function generateChinesePreloadCode(_dictContent, runtimeContent) {
     var _path = typeof require === 'function' ? (function() { try { return require('path'); } catch(e) { return null; } })() : null;
     var _os = typeof require === 'function' ? (function() { try { return require('os'); } catch(e) { return null; } })() : null;
     if (_fs && _path && _os) {
-      var _overrideDir = (typeof process !== 'undefined' && process.env && (process.env.AG_METER_STATE_DIR || process.env.HAKIMI_STATE_DIR || process.env.ANTIGRAVITY_METER_STATE_DIR)) || null;
+      var _overrideDir = (typeof process !== 'undefined' && process.env && (process.env.AG_METER_STATE_DIR || process.env.HAJIMI_STATE_DIR || process.env.ANTIGRAVITY_METER_STATE_DIR)) || null;
       var _localApp = typeof process !== 'undefined' && process.platform === 'win32'
         ? (process.env.LOCALAPPDATA || _path.join(_os.homedir(), 'AppData', 'Local'))
         : (typeof process !== 'undefined' && process.platform === 'darwin'
           ? _path.join(_os.homedir(), 'Library', 'Application Support')
           : _path.join(_os.homedir(), '.local', 'state'));
-      var _stateDir = _overrideDir || _path.join(_localApp, 'AntigravityContextMeterRenamed');
+      var _stateDir = _overrideDir || _path.join(_localApp, 'HajimiContextMeter');
       var _cfgP = _path.join(_stateDir, 'modules.json');
       if (_fs.existsSync(_cfgP)) {
         try {
@@ -352,7 +352,7 @@ function injectRemoteManagerSource(source) {
 function generateUpdaterWrapperSource() {
   return `${TAGS.UPDATER_WRAPPER_START}
 'use strict';
-module.exports = require('./hakimi-updater').createNativeUpdaterBridge();
+module.exports = require('./hajimi-updater').createNativeUpdaterBridge();
 ${TAGS.UPDATER_WRAPPER_END}
 `;
 }
@@ -365,7 +365,7 @@ function isUpdaterWrappedSource(source) {
 function cleanPathsHomeDirSource(source) {
   if (!source || typeof source !== 'string') return source;
   return source.replace(
-    /,\s*['"]\.[A-Za-z0-9_-]{6}['"],\s*\/\*\s*HAKIMI_HOME_DIR\s*\*\//g,
+    /,\s*['"]\.[A-Za-z0-9_-]{6}['"],\s*\/\*\s*HAJIMI_HOME_DIR\s*\*\//g,
     `, '${ORIGINAL_HOME_DIR_NAME}',`
   );
 }
@@ -454,8 +454,8 @@ function injectMainUserDataSource(
     `\n${TAGS.USER_DATA_MAIN_START}\n` +
     `try {\n` +
     `    const _hkPath = require("path");\n` +
-    `    const _hkUserData = (process.env.HAKIMI_USER_DATA_DIR && String(process.env.HAKIMI_USER_DATA_DIR).trim())\n` +
-    `        ? _hkPath.resolve(String(process.env.HAKIMI_USER_DATA_DIR).trim())\n` +
+    `    const _hkUserData = (process.env.HAJIMI_USER_DATA_DIR && String(process.env.HAJIMI_USER_DATA_DIR).trim())\n` +
+    `        ? _hkPath.resolve(String(process.env.HAJIMI_USER_DATA_DIR).trim())\n` +
     `        : _hkPath.join(electron_1.app.getPath("appData"), ${JSON.stringify(dirName)});\n` +
     `    electron_1.app.setPath("userData", _hkUserData);\n` +
     `    try {\n` +

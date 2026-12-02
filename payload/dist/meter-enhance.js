@@ -8,7 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const {
-  getHakimiAppPath,
+  getHajimiAppPath,
   assertNotOfficialAntigravityApp,
   isOfficialAntigravityPath,
 } = require('./asar-engine');
@@ -26,10 +26,10 @@ function resolveTargetBinaries(options = {}) {
     });
   }
 
-  const hakimiApp = options.appPath ? path.resolve(options.appPath) : getHakimiAppPath();
-  assertNotOfficialAntigravityApp(hakimiApp, 'target app bundle');
+  const hajimiApp = options.appPath ? path.resolve(options.appPath) : getHajimiAppPath();
+  assertNotOfficialAntigravityApp(hajimiApp, 'target app bundle');
 
-  const binDir = path.join(hakimiApp, 'Contents', 'Resources', 'bin');
+  const binDir = path.join(hajimiApp, 'Contents', 'Resources', 'bin');
   const primary = path.join(binDir, 'language_server');
   const alt = path.join(binDir, 'language_server_macos_arm');
 

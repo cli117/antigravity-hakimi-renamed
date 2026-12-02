@@ -13,7 +13,7 @@ const modularInstaller = require(path.join(ROOT, 'payload', 'dist', 'modular-ins
 const asarEngine = require(path.join(ROOT, 'payload', 'dist', 'asar-engine.js'));
 const modulesConfig = require(path.join(ROOT, 'payload', 'dist', 'modules-config.js'));
 const collector = require(path.join(ROOT, 'payload', 'dist', 'meter-collector.js'));
-const { packHakimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const { packHajimiAsar } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 
 function writeElfSectionHeader(buf, offset, { nameOff, type, flags, addr, fileOff, size, entsize = 0 }) {
   buf.writeUInt32LE(nameOff, offset + 0);
@@ -288,7 +288,7 @@ test('embedded Python3 remote patcher matches Node ELF64 region engine on both x
     return;
   }
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ssh-py-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ssh-py-'));
   try {
     const pyPath = path.join(tmp, 'patcher.py');
     fs.writeFileSync(pyPath, sshMod.getRemotePythonPatcherSource(), 'utf8');
@@ -330,7 +330,7 @@ test('embedded Python3 remote patcher matches Node ELF64 region engine on both x
   }
 });
 
-test('decorateBootstrapScript produces valid POSIX sh syntax and packHakimiAsar injects SSH hooks cleanly', () => {
+test('decorateBootstrapScript produces valid POSIX sh syntax and packHajimiAsar injects SSH hooks cleanly', () => {
   const sampleScript = [
     '#!/bin/sh',
     'agy_main() { agy_run; }',
@@ -342,9 +342,9 @@ test('decorateBootstrapScript produces valid POSIX sh syntax and packHakimiAsar 
   ].join('\n');
 
   const decorated = sshMod.decorateBootstrapScript(sampleScript);
-  assert.ok(decorated.includes('hakimi_patch_bin()'));
-  assert.ok(decorated.includes('hakimi_maybe_replace_unpatched()'));
-  assert.ok(decorated.indexOf('hakimi_patch_bin()') < decorated.lastIndexOf('agy_main; exit $?'));
+  assert.ok(decorated.includes('hajimi_patch_bin()'));
+  assert.ok(decorated.includes('hajimi_maybe_replace_unpatched()'));
+  assert.ok(decorated.indexOf('hajimi_patch_bin()') < decorated.lastIndexOf('agy_main; exit $?'));
   // Idempotent
   assert.equal(sshMod.decorateBootstrapScript(decorated), decorated);
 
@@ -353,7 +353,7 @@ test('decorateBootstrapScript produces valid POSIX sh syntax and packHakimiAsar 
   assert.equal(shCheck.status, 0, `POSIX sh -n failed: ${shCheck.stderr}`);
 
   // Verify ASAR packing with dist/remote/* files and round-trip cleaning
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ssh-asar-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ssh-asar-'));
   try {
     const srcDir = path.join(tmp, 'src');
     fs.mkdirSync(path.join(srcDir, 'dist', 'remote'), { recursive: true });
@@ -393,7 +393,7 @@ test('decorateBootstrapScript produces valid POSIX sh syntax and packHakimiAsar 
     const destAsar = path.join(tmp, 'dest.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcDir, srcAsar, {});
 
-    const res = packHakimiAsar({ srcAsar, destAsar, skipConfig: true });
+    const res = packHajimiAsar({ srcAsar, destAsar, skipConfig: true });
     assert.equal(res.ok, true);
     assert.equal(res.inspect.sshSupported, true);
     assert.equal(res.inspect.sshReady, true);
@@ -523,7 +523,7 @@ test('Stage 2 SSH session registry, session-routed requester, and remote collect
   assert.equal(genMeta.generatorMetadata[0].chatModel.usage.cacheReadTokens, 8000);
   assert.equal(collector.collect, undefined, 'heavy full-trajectory collect() should be removed');
 
-  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ssh-hist-'));
+  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ssh-hist-'));
   try {
     const hist = await collector.collectTokenHistoryAsync({
       agDir: tmpAg,
@@ -565,7 +565,7 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
     'agy_install() { :; }',
     'agy_stop() { touch "${TEST_AGY_ROOT}/stopped.flag"; }',
     'agy_start() {',
-    '  printf "FORCE=%s|SCRUB=%s\\n" "${AGY_CLI_FORCE_FILE_TOKEN_STORAGE:-}" "${hakimi_tok_b64:-}" > "${TEST_AGY_ROOT}/started.env"',
+    '  printf "FORCE=%s|SCRUB=%s\\n" "${AGY_CLI_FORCE_FILE_TOKEN_STORAGE:-}" "${hajimi_tok_b64:-}" > "${TEST_AGY_ROOT}/started.env"',
     '}',
     'agy_check_paths() { :; }',
     'agy_prepare() { :; }',
@@ -597,7 +597,7 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
   });
   assert.throws(
     () => sshMod.decorateBootstrapScript('#!/bin/sh\nagy_main; exit $?\n', {
-      displace: { kind: 'replace', server: { version: '2.36.0', pid: 10 }, hakimiSwapId: badStaged.swapId },
+      displace: { kind: 'replace', server: { version: '2.36.0', pid: 10 }, hajimiSwapId: badStaged.swapId },
     }),
     /agy_start/
   );
@@ -612,23 +612,23 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
     targetEmail: 'remote-target@gmail.com',
   });
   const decorated = sshMod.decorateBootstrapScript(sampleBootstrap, {
-    displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hakimiSwapId: staged.swapId },
+    displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hajimiSwapId: staged.swapId },
   });
-  assert.ok(decorated.includes('hakimi_write_remote_token()'));
-  assert.ok(decorated.includes('hakimi_orig_agy_start() {'));
+  assert.ok(decorated.includes('hajimi_write_remote_token()'));
+  assert.ok(decorated.includes('hajimi_orig_agy_start() {'));
   assert.ok(decorated.includes('AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1'));
   const shSyntax = spawnSync('/bin/sh', ['-n'], { input: decorated, encoding: 'utf8' });
   assert.equal(shSyntax.status, 0, `swap hook POSIX sh -n failed: ${shSyntax.stderr}`);
 
   // Second call with same swapId must NOT inject token (already consumed)
   const secondDecorated = sshMod.decorateBootstrapScript(sampleBootstrap, {
-    displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hakimiSwapId: staged.swapId },
+    displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hajimiSwapId: staged.swapId },
   });
-  assert.equal(secondDecorated.includes('hakimi_write_remote_token()'), false);
+  assert.equal(secondDecorated.includes('hajimi_write_remote_token()'), false);
   assert.equal(secondDecorated.includes(secretB64), false);
 
   // 3. Real /bin/sh execution — happy path
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ssh-swap-sh-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ssh-swap-sh-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const xdgDir = path.join(tmp, 'xdg');
@@ -654,7 +654,7 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
         HOME: homeDir,
         XDG_CONFIG_HOME: xdgDir,
         TEST_AGY_ROOT: agyRoot,
-        HAKIMI_TEST_PROC_ROOT: procRoot,
+        HAJIMI_TEST_PROC_ROOT: procRoot,
       },
     });
     assert.equal(runOk.status, 0, `swap script failed: stderr=${runOk.stderr}`);
@@ -668,7 +668,7 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
     assert.equal(fs.existsSync(keyringFlagPath), false, 'antigravity-keyring-unavailable should be removed');
     assert.equal(fs.readFileSync(path.join(agyRoot, 'started.env'), 'utf8').trim(), 'FORCE=1|SCRUB=');
 
-    const logText = fs.readFileSync(path.join(agyRoot, 'data', 'hakimi-patch.log'), 'utf8');
+    const logText = fs.readFileSync(path.join(agyRoot, 'data', 'hajimi-patch.log'), 'utf8');
     assert.ok(logText.includes('cafe1234beef'), 'patch log should record non-sensitive fingerprint');
     assert.equal(logText.includes('super-secret-refresh-token'), false, 'patch log must never leak token');
     assert.equal(logText.includes(secretB64), false, 'patch log must never leak base64 payload');
@@ -693,7 +693,7 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
       targetEmail: 'remote-target@gmail.com',
     });
     const decorated2 = sshMod.decorateBootstrapScript(sampleBootstrap, {
-      displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hakimiSwapId: staged2.swapId },
+      displace: { kind: 'replace', server: { version: '2.36.0', pid: 12345 }, hajimiSwapId: staged2.swapId },
     });
     const runBlocked = spawnSync('/bin/sh', [], {
       input: decorated2,
@@ -703,12 +703,12 @@ test('decorateBootstrapScript injects one-shot remote account swap hook, passes 
         HOME: homeDir,
         XDG_CONFIG_HOME: xdgDir,
         TEST_AGY_ROOT: agyRoot,
-        HAKIMI_TEST_PROC_ROOT: procRoot,
+        HAJIMI_TEST_PROC_ROOT: procRoot,
       },
     });
     assert.notEqual(runBlocked.status, 0);
     assert.equal(runBlocked.stdout, '', 'blocked hook must still emit zero stdout');
-    assert.match(runBlocked.stderr, /HAKIMI_REMOTE_AGY_CLI_RUNNING:4242/);
+    assert.match(runBlocked.stderr, /HAJIMI_REMOTE_AGY_CLI_RUNNING:4242/);
     assert.equal(fs.existsSync(path.join(agyRoot, 'stopped.flag')), false, 'must fail before agy_stop');
     assert.equal(fs.existsSync(path.join(agyRoot, 'started.env')), false, 'must not start new LS');
     assert.equal(fs.readFileSync(tokPath, 'utf8'), prevTokenContent, 'existing remote token must stay untouched');
@@ -785,10 +785,10 @@ test('prepareRemoteHostAccountSwitch orchestrates restart, concurrency guard, ag
   assert.match(concurrent.error, /正在切换/);
 
   connectOnceImpl = async (e, _attach, _parents, displace) => {
-    assert.ok(displace?.hakimiSwapId);
+    assert.ok(displace?.hajimiSwapId);
     // Simulate SshConnection calling buildBootstrapScript -> decorateBootstrapScript
     const out = sshMod.decorateBootstrapScript('#!/bin/sh\nagy_start() { :; }\nagy_main; exit $?\n', { displace });
-    assert.ok(out.includes('hakimi_write_remote_token()'));
+    assert.ok(out.includes('hajimi_write_remote_token()'));
     const nextSession = {
       url: 'https://127.0.0.1:22402/',
       discovery: { pid: 61001, lsVersion: '2.36.0', csrfToken: 'tok-new' },
@@ -818,7 +818,7 @@ test('prepareRemoteHostAccountSwitch orchestrates restart, concurrency guard, ag
   assert.equal(recordedOk.switchedTo.email, 'bob@gmail.com');
   assert.equal(sshMod.readRemoteSwitchResult(hostId), null, 'consumed switch result should be cleared');
 
-  // 2. Failure path: HAKIMI_REMOTE_AGY_CLI_RUNNING -> cancels swap & auto-reattaches untouched LS
+  // 2. Failure path: HAJIMI_REMOTE_AGY_CLI_RUNNING -> cancels swap & auto-reattaches untouched LS
   events.length = 0;
   const prep2 = sshMod.prepareRemoteHostAccountSwitch({
     hostId,
@@ -829,7 +829,7 @@ test('prepareRemoteHostAccountSwitch orchestrates restart, concurrency guard, ag
   });
   assert.equal(prep2.ok, true);
   connectOnceImpl = async () => {
-    throw new Error('INSTALL_FAILED: HAKIMI_REMOTE_AGY_CLI_RUNNING:4242');
+    throw new Error('INSTALL_FAILED: HAJIMI_REMOTE_AGY_CLI_RUNNING:4242');
   };
   const res2 = await prep2.runRestart();
   assert.equal(res2.ok, false);
@@ -873,7 +873,7 @@ test('prepareRemoteHostAccountSwitch orchestrates restart, concurrency guard, ag
 });
 
 test('meter-collector isolates SSH remote planStatus from local archive and invalidates remote cache on switch', async () => {
-  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-ssh-iso-'));
+  const tmpAg = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-ssh-iso-'));
   const emptyCliDir = path.join(tmpAg, 'empty-cli');
   const hostId = 'fedcba987654';
   try {

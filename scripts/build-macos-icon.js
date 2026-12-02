@@ -6,7 +6,7 @@ const path = require('path');
 const {
   ICONSET_SPECS,
   buildMacosIcon,
-} = require(path.join(__dirname, '..', 'payload', 'dist', 'hakimi-icon-manager.js'));
+} = require(path.join(__dirname, '..', 'payload', 'dist', 'hajimi-icon-manager.js'));
 
 function parseArgs(argv) {
   const opts = {
