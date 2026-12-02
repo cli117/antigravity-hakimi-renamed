@@ -419,7 +419,7 @@ function atomicWriteCliBinary(targetPath, dataBuf, options = {}) {
     ? extractCodeSignIdentifier(targetPath, path.basename(targetPath), options.spawnSync || spawnSync)
     : null;
   const stat = fs.statSync(targetPath);
-  const tmpPath = `${targetPath}.hakimi_cli_tmp_${process.pid}`;
+  const tmpPath = `${targetPath}.hajimi_cli_tmp_${process.pid}`;
   try {
     fs.writeFileSync(tmpPath, dataBuf);
     fs.chmodSync(tmpPath, stat.mode & 0o777);

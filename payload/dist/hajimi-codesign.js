@@ -6,7 +6,7 @@
  * - Resolves a persistent local code-signing identity so macOS TCC grants
  *   (e.g. Full Disk Access) survive rebuilds, in-app self-updates, and icon swaps.
  * - Can auto-create a per-machine self-signed code-signing certificate in the
- *   user's login keychain on first interactive `build-hakimi.sh` run, using
+ *   user's login keychain on first interactive `build-hajimi.sh` run, using
  *   macOS built-in `/usr/bin/openssl` (zero Homebrew dependency) and user-domain
  *   `security add-trusted-cert -r trustRoot -p codeSign` (no sudo required).
  * - Gracefully falls back to ad-hoc (`-`) when non-interactive or cancelled, while
@@ -23,11 +23,11 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const asarEngine = require('./asar-engine');
 
-const DEFAULT_CERT_NAME = 'Hakimi Local Codesign';
+const DEFAULT_CERT_NAME = 'Hajimi Local Codesign';
 const DEFAULT_CERT_VALIDITY_DAYS = 3650;
 const GOOGLE_TEAM_ID = 'EQHXZ8M8AV';
 const GOOGLE_AUTHORITY = 'Developer ID Application: Google LLC (EQHXZ8M8AV)';
-const SIGNING_IDENTITY_ENV = 'HAKIMI_CODESIGN_IDENTITY';
+const SIGNING_IDENTITY_ENV = 'HAJIMI_CODESIGN_IDENTITY';
 const ADHOC_IDENTITY = '-';
 const SHA1_HEX_RE = /^[0-9a-fA-F]{40}$/;
 
@@ -246,7 +246,7 @@ function cleanupIdentityByHash(sha1Hash, keychainPath, options = {}) {
 
 /**
  * Create and trust a per-machine self-signed code signing certificate in the
- * user's login keychain. Only called during interactive `build-hakimi.sh` runs.
+ * user's login keychain. Only called during interactive `build-hajimi.sh` runs.
  */
 function ensureLocalSigningCert(options = {}) {
   const platform = options.platform || process.platform;
@@ -284,7 +284,7 @@ function ensureLocalSigningCert(options = {}) {
   const opensslBin = options.opensslBin || resolveMacTool('/usr/bin/openssl', 'openssl');
   const securityBin = resolveMacTool('/usr/bin/security', 'security');
   const codesignBin = resolveMacTool('/usr/bin/codesign', 'codesign');
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-codesign-cert-'));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-codesign-cert-'));
   let importedSha1 = null;
 
   try {
@@ -421,9 +421,9 @@ function ensureLocalSigningCert(options = {}) {
  *
  * Priority:
  *   1. forceAdhoc / explicit '-'
- *   2. Explicit requestedIdentity or HAKIMI_CODESIGN_IDENTITY env
+ *   2. Explicit requestedIdentity or HAJIMI_CODESIGN_IDENTITY env
  *   3. Existing installed 哈基米.app's persistent non-Google certificate
- *   4. Default local certificate (`Hakimi Local Codesign`) in keychain
+ *   4. Default local certificate (`Hajimi Local Codesign`) in keychain
  *   5. Auto-create default certificate (only when `allowCreate === true`)
  *   6. Fallback to ad-hoc (`-`)
  */
@@ -811,14 +811,14 @@ function runCli(argv = process.argv) {
     process.exit(res.ok ? 0 : 1);
   }
   if (cmd === 'inspect') {
-    const info = inspectAppSignature(opts.appPath || asarEngine.getHakimiAppPath());
+    const info = inspectAppSignature(opts.appPath || asarEngine.getHajimiAppPath());
     process.stdout.write(`${JSON.stringify(info, null, 2)}\n`);
     process.exit(0);
   }
   process.stderr.write(
     '用法:\n' +
-      '  node hakimi-codesign.js resolve [--identity <id>] [--adhoc] [--existing-app <path>] [--allow-create] [--json]\n' +
-      '  node hakimi-codesign.js inspect --app <path>\n'
+      '  node hajimi-codesign.js resolve [--identity <id>] [--adhoc] [--existing-app <path>] [--allow-create] [--json]\n' +
+      '  node hajimi-codesign.js inspect --app <path>\n'
   );
   process.exit(2);
 }

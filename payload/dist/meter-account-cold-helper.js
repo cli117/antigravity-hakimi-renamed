@@ -24,8 +24,8 @@ const { execFileSync, spawn } = require('child_process');
 
 const ACTIVE_KEYCHAIN_SERVICE = 'gemini';
 const ACTIVE_KEYCHAIN_ACCOUNT = 'antigravity';
-const VAULT_KEYCHAIN_SERVICE = 'antigravity-hakimi-renamed-accounts';
-const PROFILES_FILE_NAME = 'account-profiles-renamed-v1.json';
+const VAULT_KEYCHAIN_SERVICE = 'antigravity-hajimi-renamed-accounts';
+const PROFILES_FILE_NAME = 'account-profiles-hajimi-v1.json';
 const PROFILES_SCHEMA_VERSION = '1.0.0';
 const COLD_RESULT_FILE_NAME = 'cold-switch-last-result.json';
 const COLD_LOCK_FILE_NAME = 'cold-switch.lock';
@@ -70,36 +70,36 @@ function isSupportedPlatform(platform = process.platform) {
 }
 
 function getDefaultStateDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
-  const override = env.AG_METER_STATE_DIR || env.HAKIMI_STATE_DIR || env.ANTIGRAVITY_METER_STATE_DIR;
+  const override = env.AG_METER_STATE_DIR || env.HAJIMI_STATE_DIR || env.ANTIGRAVITY_METER_STATE_DIR;
   if (override && String(override).trim()) {
     return path.resolve(String(override).trim());
   }
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'AntigravityContextMeterRenamed');
+    return path.join(homeDir, 'Library', 'Application Support', 'HajimiContextMeter');
   }
   if (platform === 'win32') {
-    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'AntigravityContextMeterRenamed');
+    return path.join(env.LOCALAPPDATA || path.join(homeDir, 'AppData', 'Local'), 'HajimiContextMeter');
   }
-  return path.join(homeDir, '.local', 'state', 'AntigravityContextMeterRenamed');
+  return path.join(homeDir, '.local', 'state', 'HajimiContextMeter');
 }
 
 function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
-  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  const override = env && env.HAJIMI_USER_DATA_DIR ? String(env.HAJIMI_USER_DATA_DIR).trim() : '';
   if (override) return path.resolve(override);
   if (platform === 'darwin') {
-    return path.join(homeDir, 'Library', 'Application Support', 'Hakimi');
+    return path.join(homeDir, 'Library', 'Application Support', 'Hajimi');
   }
   if (platform === 'win32') {
-    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hakimi');
+    return path.join(env.APPDATA || path.join(homeDir, 'AppData', 'Roaming'), 'Hajimi');
   }
-  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hakimi');
+  return path.join(env.XDG_CONFIG_HOME || path.join(homeDir, '.config'), 'Hajimi');
 }
 
-const DEFAULT_HOME_DIR_NAME = '.hakimi';
+const DEFAULT_HOME_DIR_NAME = '.hajimi';
 const HOME_DIR_NAME_RE = /^\.[A-Za-z0-9_-]{6}$/;
 
 function resolveDefaultHomeDirName(env = process.env) {
-  const raw = env && typeof env.HAKIMI_HOME_DIR_NAME === 'string' ? env.HAKIMI_HOME_DIR_NAME.trim() : '';
+  const raw = env && typeof env.HAJIMI_HOME_DIR_NAME === 'string' ? env.HAJIMI_HOME_DIR_NAME.trim() : '';
   return HOME_DIR_NAME_RE.test(raw) ? raw : DEFAULT_HOME_DIR_NAME;
 }
 
@@ -630,7 +630,7 @@ function detectRunningAgyCliProcesses(options = {}) {
 }
 
 function collectMainExecNames(appBundlePath) {
-  const names = new Set(['Hakimi', 'Antigravity']);
+  const names = new Set(['Hajimi', 'Antigravity']);
   try {
     const plistPath = path.join(appBundlePath, 'Contents', 'Info.plist');
     if (fs.existsSync(plistPath)) {

@@ -7,7 +7,7 @@
  * - Completely disables Squirrel.Mac (eliminating hourly ad-hoc signature mismatch errors
  *   and preventing accidental overwrite with unpatched official `Antigravity.app`).
  * - Polls BOTH official Antigravity (`app-update.yml` -> `latest-arm64-mac.yml`) AND
- *   Hakimi GitHub `main` (`cli117/antigravity-hakimi-renamed`, with `compare/<sha>...main`
+ *   Hajimi GitHub `main` (`cli117/antigravity-hakimi-renamed`, with `compare/<sha>...main`
  *   developer local-commit protection).
  * - Runs full sandbox stage-builds silently in a background Node worker (`ELECTRON_RUN_AS_NODE=1`)
  *   and ONLY surfaces a topbar ready prompt once every patch, integrity hash, and strict
@@ -22,12 +22,12 @@ const path = require('path');
 const { spawn } = require('child_process');
 
 const asarEngine = require('./asar-engine');
-const builder = require('./hakimi-builder');
-const upgradeHelper = require('./hakimi-upgrade-helper');
+const builder = require('./hajimi-builder');
+const upgradeHelper = require('./hajimi-upgrade-helper');
 
 const INITIAL_CHECK_DELAY_MS = 12000;
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
-const UPDATER_CHANGED_CHANNEL = 'context-meter:hakimi-upgrade-changed';
+const UPDATER_CHANGED_CHANNEL = 'context-meter:hajimi-upgrade-changed';
 
 const MenuUpdateStep = {
   CheckForUpdates: 'Check for Updates',
@@ -61,7 +61,7 @@ function resolveCurrentBundlePath(options = {}) {
       }
     }
   }
-  const fallback = asarEngine.getHakimiAppPath();
+  const fallback = asarEngine.getHajimiAppPath();
   if (!options.allowOfficialForTest) {
     asarEngine.assertNotOfficialAntigravityApp(fallback, '哈基米自更新目标');
   }
@@ -91,9 +91,9 @@ function runStageBuildInChildWorker(spec, options = {}) {
     return Promise.resolve(options.stageBuildImpl(spec, options));
   }
   const workerScript =
-    spec.patcherRoot && fs.existsSync(path.join(spec.patcherRoot, 'payload', 'dist', 'hakimi-builder.js'))
-      ? path.join(spec.patcherRoot, 'payload', 'dist', 'hakimi-builder.js')
-      : path.join(__dirname, 'hakimi-builder.js');
+    spec.patcherRoot && fs.existsSync(path.join(spec.patcherRoot, 'payload', 'dist', 'hajimi-builder.js'))
+      ? path.join(spec.patcherRoot, 'payload', 'dist', 'hajimi-builder.js')
+      : path.join(__dirname, 'hajimi-builder.js');
 
   const scratchDir = path.dirname(path.resolve(spec.stageDir));
   fs.mkdirSync(scratchDir, { recursive: true });
@@ -152,7 +152,7 @@ function runStageBuildInChildWorker(spec, options = {}) {
   });
 }
 
-function createHakimiUpdater(defaultOptions = {}) {
+function createHajimiUpdater(defaultOptions = {}) {
   let initialized = false;
   let periodicTimer = null;
   let initialTimer = null;
@@ -162,7 +162,7 @@ function createHakimiUpdater(defaultOptions = {}) {
   let livePhase = 'idle'; // 'idle' | 'checking' | 'staging'
   let lastRuntimeError = null;
   let lastLatestOfficial = null;
-  let lastLatestHakimi = null;
+  let lastLatestHajimi = null;
   let lastCheckedAt = null;
   const listeners = new Set();
 
@@ -194,9 +194,9 @@ function createHakimiUpdater(defaultOptions = {}) {
       Boolean(installed?.antigravityVersion) &&
       staged.targetAntigravityVersion === installed.antigravityVersion;
     const sameCommit =
-      !staged.targetHakimiCommit ||
-      (installed?.hakimiCommit &&
-        staged.targetHakimiCommit.toLowerCase() === installed.hakimiCommit.toLowerCase());
+      !staged.targetHajimiCommit ||
+      (installed?.hajimiCommit &&
+        staged.targetHajimiCommit.toLowerCase() === installed.hajimiCommit.toLowerCase());
     if (sameAg && sameCommit) return false;
     return true;
   }
@@ -231,8 +231,8 @@ function createHakimiUpdater(defaultOptions = {}) {
     } else if (persisted.incompatible) {
       status = 'incompatible';
     } else if (
-      lastLatestHakimi &&
-      ['local_unpushed', 'local_ahead', 'diverged'].includes(lastLatestHakimi.status)
+      lastLatestHajimi &&
+      ['local_unpushed', 'local_ahead', 'diverged'].includes(lastLatestHajimi.status)
     ) {
       status = 'local_dev';
     } else if (lastRuntimeError) {
@@ -248,17 +248,17 @@ function createHakimiUpdater(defaultOptions = {}) {
       coldInstalling: coldInstallInFlight,
       installed,
       latestOfficial: lastLatestOfficial,
-      latestHakimi: lastLatestHakimi,
+      latestHajimi: lastLatestHajimi,
       staged: validStaged
         ? {
             targetAntigravityVersion: validStaged.targetAntigravityVersion,
-            targetHakimiVersion: validStaged.targetHakimiVersion || null,
-            targetHakimiCommit: validStaged.targetHakimiCommit || null,
-            targetHakimiCommitShort:
-              validStaged.targetHakimiCommitShort ||
-              (validStaged.targetHakimiCommit ? validStaged.targetHakimiCommit.slice(0, 7) : null),
+            targetHajimiVersion: validStaged.targetHajimiVersion || null,
+            targetHajimiCommit: validStaged.targetHajimiCommit || null,
+            targetHajimiCommitShort:
+              validStaged.targetHajimiCommitShort ||
+              (validStaged.targetHajimiCommit ? validStaged.targetHajimiCommit.slice(0, 7) : null),
             antigravityChanged: Boolean(validStaged.antigravityChanged),
-            hakimiChanged: Boolean(validStaged.hakimiChanged),
+            hajimiChanged: Boolean(validStaged.hajimiChanged),
             usingCustomIcon: Boolean(validStaged.usingCustomIcon),
             builtAt: validStaged.builtAt || null,
           }
@@ -301,7 +301,7 @@ function createHakimiUpdater(defaultOptions = {}) {
       try { fn(snap); } catch {}
     }
 
-    // Broadcast to local (non-SSH) Hub windows via dedicated Hakimi IPC channel
+    // Broadcast to local (non-SSH) Hub windows via dedicated Hajimi IPC channel
     try {
       const utils = require('./utils');
       const ssh = require('./meter-ssh');
@@ -405,9 +405,9 @@ function createHakimiUpdater(defaultOptions = {}) {
 
   async function attemptStageForTarget({
     targetAgVer,
-    targetHakimiSha,
-    targetHakimiCommitDate,
-    needDownloadHakimi,
+    targetHajimiSha,
+    targetHajimiCommitDate,
+    needDownloadHajimi,
     officialManifest,
     installed,
     targetAppPath,
@@ -417,11 +417,11 @@ function createHakimiUpdater(defaultOptions = {}) {
   }) {
     const paths = builder.getUpdaterPaths(opts);
     let patcherRoot = cachedPatcherRoot || null;
-    if (needDownloadHakimi && !patcherRoot) {
-      patcherRoot = await builder.downloadAndExtractHakimiTarball(
+    if (needDownloadHajimi && !patcherRoot) {
+      patcherRoot = await builder.downloadAndExtractHajimiTarball(
         {
-          sha: targetHakimiSha,
-          destTmpDir: path.join(ephemeralTmpDir, `hakimi-${targetHakimiSha.slice(0, 10)}`),
+          sha: targetHajimiSha,
+          destTmpDir: path.join(ephemeralTmpDir, `hajimi-${targetHajimiSha.slice(0, 10)}`),
         },
         opts
       );
@@ -435,7 +435,7 @@ function createHakimiUpdater(defaultOptions = {}) {
       opts,
     });
 
-    const stageId = `build-${targetAgVer}-${String(targetHakimiSha || 'local').slice(0, 7)}-${Date.now()}`;
+    const stageId = `build-${targetAgVer}-${String(targetHajimiSha || 'local').slice(0, 7)}-${Date.now()}`;
     const stageDir = path.join(paths.stagingDir, stageId);
 
     const buildRes = await runStageBuildInChildWorker(
@@ -445,8 +445,8 @@ function createHakimiUpdater(defaultOptions = {}) {
         patcherRoot,
         stageDir,
         antigravityVersion: targetAgVer,
-        hakimiCommit: targetHakimiSha || installed?.hakimiCommit || null,
-        hakimiCommitDate: targetHakimiCommitDate || installed?.hakimiCommitDate || null,
+        hajimiCommit: targetHajimiSha || installed?.hajimiCommit || null,
+        hajimiCommitDate: targetHajimiCommitDate || installed?.hajimiCommitDate || null,
         gitDirty: false,
         sourceKind: officialSrc.sourceKind,
         homeDirName: installed?.homeDirName || asarEngine.DEFAULT_HOME_DIR_NAME,
@@ -504,15 +504,15 @@ function createHakimiUpdater(defaultOptions = {}) {
       stagingRootDir: stageDir,
       stagedAppPath: buildRes.stagedAppPath,
       targetAntigravityVersion: targetAgVer,
-      targetHakimiVersion: buildRes.hakimiVersion || null,
-      targetHakimiCommit: buildRes.hakimiCommit || targetHakimiSha || null,
-      targetHakimiCommitShort: (buildRes.hakimiCommit || targetHakimiSha || '').slice(0, 7) || null,
+      targetHajimiVersion: buildRes.hajimiVersion || null,
+      targetHajimiCommit: buildRes.hajimiCommit || targetHajimiSha || null,
+      targetHajimiCommitShort: (buildRes.hajimiCommit || targetHajimiSha || '').slice(0, 7) || null,
       antigravityChanged: Boolean(installed?.antigravityVersion && targetAgVer !== installed.antigravityVersion),
-      hakimiChanged: Boolean(
-        needDownloadHakimi &&
-          targetHakimiSha &&
-          (!installed?.hakimiCommit ||
-            targetHakimiSha.toLowerCase() !== installed.hakimiCommit.toLowerCase())
+      hajimiChanged: Boolean(
+        needDownloadHajimi &&
+          targetHajimiSha &&
+          (!installed?.hajimiCommit ||
+            targetHajimiSha.toLowerCase() !== installed.hajimiCommit.toLowerCase())
       ),
       usingCustomIcon: Boolean(buildRes.usingCustomIcon),
       asarSha256: buildRes.asarSha256 || null,
@@ -543,39 +543,39 @@ function createHakimiUpdater(defaultOptions = {}) {
       lastRuntimeError = null;
       notifyStatusChange(opts);
 
-      const [officialOutcome, hakimiOutcome] = await Promise.allSettled([
+      const [officialOutcome, hajimiOutcome] = await Promise.allSettled([
         builder.fetchOfficialLatestManifest({
           ...opts,
           appBundlePath: targetAppPath,
           currentVersion: installed?.antigravityVersion || undefined,
         }),
-        builder.checkHakimiMainUpdate({
+        builder.checkHajimiMainUpdate({
           ...opts,
-          installedCommit: installed?.hakimiCommit || null,
+          installedCommit: installed?.hajimiCommit || null,
         }),
       ]);
 
       const official = officialOutcome.status === 'fulfilled' ? officialOutcome.value : null;
-      const hakimi = hakimiOutcome.status === 'fulfilled' ? hakimiOutcome.value : null;
+      const hajimi = hajimiOutcome.status === 'fulfilled' ? hajimiOutcome.value : null;
       lastCheckedAt = new Date().toISOString();
 
       if (official) {
         lastLatestOfficial = { version: official.version, releaseDate: official.releaseDate || '' };
       }
-      if (hakimi) {
-        lastLatestHakimi = {
-          status: hakimi.status,
-          sha: hakimi.latestSha,
-          short: hakimi.latestShort,
-          aheadBy: hakimi.aheadBy ?? null,
-          commitMessage: hakimi.commitMessage || '',
-          commitDate: hakimi.commitDate || '',
+      if (hajimi) {
+        lastLatestHajimi = {
+          status: hajimi.status,
+          sha: hajimi.latestSha,
+          short: hajimi.latestShort,
+          aheadBy: hajimi.aheadBy ?? null,
+          commitMessage: hajimi.commitMessage || '',
+          commitDate: hajimi.commitDate || '',
         };
       }
 
-      if (!official && !hakimi) {
+      if (!official && !hajimi) {
         const err1 = officialOutcome.status === 'rejected' ? officialOutcome.reason?.message : '';
-        const err2 = hakimiOutcome.status === 'rejected' ? hakimiOutcome.reason?.message : '';
+        const err2 = hajimiOutcome.status === 'rejected' ? hajimiOutcome.reason?.message : '';
         lastRuntimeError = [err1, err2].filter(Boolean).join('；') || '检查更新网络请求失败';
         savePersistedState({ ...persisted, lastCheckedAt }, opts);
         livePhase = 'idle';
@@ -587,20 +587,20 @@ function createHakimiUpdater(defaultOptions = {}) {
           installed?.antigravityVersion &&
           builder.compareSemver(official.version, installed.antigravityVersion) > 0
       );
-      const hasHakimiUpdate = Boolean(
-        hakimi?.latestSha &&
-          (hakimi.updateAvailable ||
+      const hasHajimiUpdate = Boolean(
+        hajimi?.latestSha &&
+          (hajimi.updateAvailable ||
             (forceMainSync &&
-              (!installed?.hakimiCommit ||
-                hakimi.latestSha.toLowerCase() !== installed.hakimiCommit.toLowerCase())))
+              (!installed?.hajimiCommit ||
+                hajimi.latestSha.toLowerCase() !== installed.hajimiCommit.toLowerCase())))
       );
 
       // Desired target pair
       const desiredAgVer = hasOfficialUpdate ? official.version : installed?.antigravityVersion;
-      const desiredHakimiSha = hasHakimiUpdate ? hakimi.latestSha : installed?.hakimiCommit || null;
+      const desiredHajimiSha = hasHajimiUpdate ? hajimi.latestSha : installed?.hajimiCommit || null;
 
       // Nothing to update
-      if (!hasOfficialUpdate && !hasHakimiUpdate) {
+      if (!hasOfficialUpdate && !hasHajimiUpdate) {
         savePersistedState({ ...persisted, lastCheckedAt }, opts);
         livePhase = 'idle';
         return notifyStatusChange(opts);
@@ -610,27 +610,27 @@ function createHakimiUpdater(defaultOptions = {}) {
       if (
         isValidStagedEntry(persisted.staged, installed) &&
         persisted.staged.targetAntigravityVersion === desiredAgVer &&
-        (!desiredHakimiSha ||
-          String(persisted.staged.targetHakimiCommit || '').toLowerCase() === desiredHakimiSha.toLowerCase())
+        (!desiredHajimiSha ||
+          String(persisted.staged.targetHajimiCommit || '').toLowerCase() === desiredHajimiSha.toLowerCase())
       ) {
         savePersistedState({ ...persisted, lastCheckedAt }, opts);
         livePhase = 'idle';
         return notifyStatusChange(opts);
       }
 
-      // Skip already-tested incompatible official version unless manual retry OR Hakimi main advanced
-      const effectiveTestCommit = desiredHakimiSha || hakimi?.latestSha || 'local';
+      // Skip already-tested incompatible official version unless manual retry OR Hajimi main advanced
+      const effectiveTestCommit = desiredHajimiSha || hajimi?.latestSha || 'local';
       const matchesKnownIncompatible = Boolean(
         !manual &&
           !forceMainSync &&
           hasOfficialUpdate &&
           persisted.incompatible &&
           persisted.incompatible.antigravityVersion === official.version &&
-          String(persisted.incompatible.testedHakimiCommit || '').toLowerCase() ===
+          String(persisted.incompatible.testedHajimiCommit || '').toLowerCase() ===
             String(effectiveTestCommit).toLowerCase()
       );
 
-      if (matchesKnownIncompatible && !hasHakimiUpdate) {
+      if (matchesKnownIncompatible && !hasHajimiUpdate) {
         savePersistedState({ ...persisted, lastCheckedAt }, opts);
         livePhase = 'idle';
         return notifyStatusChange(opts);
@@ -645,13 +645,13 @@ function createHakimiUpdater(defaultOptions = {}) {
       let nextPersisted = { ...persisted, lastCheckedAt };
 
       try {
-        // Primary attempt: if new official is not already skipped, build target (new AG + latest/current Hakimi)
+        // Primary attempt: if new official is not already skipped, build target (new AG + latest/current Hajimi)
         if (hasOfficialUpdate && !matchesKnownIncompatible) {
           const primaryRes = await attemptStageForTarget({
             targetAgVer: official.version,
-            targetHakimiSha: desiredHakimiSha,
-            targetHakimiCommitDate: hasHakimiUpdate ? hakimi?.commitDate : installed?.hakimiCommitDate,
-            needDownloadHakimi: hasHakimiUpdate,
+            targetHajimiSha: desiredHajimiSha,
+            targetHajimiCommitDate: hasHajimiUpdate ? hajimi?.commitDate : installed?.hajimiCommitDate,
+            needDownloadHajimi: hasHajimiUpdate,
             officialManifest: official,
             installed,
             targetAppPath,
@@ -678,8 +678,8 @@ function createHakimiUpdater(defaultOptions = {}) {
             ...nextPersisted,
             incompatible: {
               antigravityVersion: official.version,
-              testedHakimiCommit: effectiveTestCommit,
-              testedHakimiCommitShort: String(effectiveTestCommit).slice(0, 7),
+              testedHajimiCommit: effectiveTestCommit,
+              testedHajimiCommitShort: String(effectiveTestCommit).slice(0, 7),
               failedStage: primaryRes.failedStage || 'stage-build',
               error: primaryRes.error || '补丁适配失败',
               testedAt: new Date().toISOString(),
@@ -687,20 +687,20 @@ function createHakimiUpdater(defaultOptions = {}) {
           };
           savePersistedState(nextPersisted, opts);
 
-          // Fallback: if Hakimi itself also has an update, still allow Hakimi-only update on current AG version!
-          if (!hasHakimiUpdate) {
+          // Fallback: if Hajimi itself also has an update, still allow Hajimi-only update on current AG version!
+          if (!hasHajimiUpdate) {
             livePhase = 'idle';
             return notifyStatusChange(opts);
           }
         }
 
-        // Hakimi-only stage-build on current installed Antigravity version
-        if (hasHakimiUpdate && installed?.antigravityVersion) {
-          const hakimiOnlyRes = await attemptStageForTarget({
+        // Hajimi-only stage-build on current installed Antigravity version
+        if (hasHajimiUpdate && installed?.antigravityVersion) {
+          const hajimiOnlyRes = await attemptStageForTarget({
             targetAgVer: installed.antigravityVersion,
-            targetHakimiSha: hakimi.latestSha,
-            targetHakimiCommitDate: hakimi.commitDate,
-            needDownloadHakimi: true,
+            targetHajimiSha: hajimi.latestSha,
+            targetHajimiCommitDate: hajimi.commitDate,
+            needDownloadHajimi: true,
             officialManifest: official,
             installed,
             targetAppPath,
@@ -709,20 +709,20 @@ function createHakimiUpdater(defaultOptions = {}) {
             opts,
           });
 
-          if (hakimiOnlyRes.ok) {
+          if (hajimiOnlyRes.ok) {
             nextPersisted = {
               ...nextPersisted,
-              staged: hakimiOnlyRes.stagedEntry,
+              staged: hajimiOnlyRes.stagedEntry,
             };
             savePersistedState(nextPersisted, opts);
           } else {
-            lastRuntimeError = `哈基米自更新试构建失败 (${hakimiOnlyRes.failedStage}): ${hakimiOnlyRes.error}`;
+            lastRuntimeError = `哈基米自更新试构建失败 (${hajimiOnlyRes.failedStage}): ${hajimiOnlyRes.error}`;
           }
         }
       } catch (err) {
         lastRuntimeError = err?.message || String(err);
       } finally {
-        // STRICT DISK GC: ALWAYS wipe ephemeral Hakimi tarball, extracted source, and failed zip!
+        // STRICT DISK GC: ALWAYS wipe ephemeral Hajimi tarball, extracted source, and failed zip!
         try {
           if (fs.existsSync(ephemeralTmpDir)) {
             asarEngine.assertNotOfficialAntigravityApp(ephemeralTmpDir, '清理临时构建目录');
@@ -774,7 +774,7 @@ function createHakimiUpdater(defaultOptions = {}) {
     const runtimeDir = upgradeHelper.getRuntimeDir({ stateDir: paths.stateDir });
     fs.mkdirSync(runtimeDir, { recursive: true, mode: 0o700 });
 
-    const helperSrcPath = path.join(__dirname, 'hakimi-upgrade-helper.js');
+    const helperSrcPath = path.join(__dirname, 'hajimi-upgrade-helper.js');
     const stagedHelperPath = path.join(runtimeDir, upgradeHelper.UPGRADE_HELPER_FILE_NAME);
     fs.writeFileSync(stagedHelperPath, fs.readFileSync(helperSrcPath, 'utf8'), { encoding: 'utf8', mode: 0o700 });
 
@@ -788,7 +788,7 @@ function createHakimiUpdater(defaultOptions = {}) {
       stagedAppPath: staged.stagedAppPath,
       stagingRootDir: staged.stagingRootDir,
       targetAntigravityVersion: staged.targetAntigravityVersion,
-      targetHakimiCommit: staged.targetHakimiCommit || null,
+      targetHajimiCommit: staged.targetHajimiCommit || null,
       cleanBasePromotion: staged.cleanBasePromotion || null,
       updaterStatePath: paths.statePath,
       stateDir: paths.stateDir,
@@ -798,7 +798,7 @@ function createHakimiUpdater(defaultOptions = {}) {
       createdAt: new Date().toISOString(),
     };
 
-    const jobFilePath = path.join(runtimeDir, `hakimi-upgrade-job-${Date.now()}-${process.pid}.json`);
+    const jobFilePath = path.join(runtimeDir, `hajimi-upgrade-job-${Date.now()}-${process.pid}.json`);
     const writeJob = upgradeHelper.writeJsonFileAtomic(jobFilePath, job, 0o600);
     if (!writeJob.ok) {
       return { ok: false, supported: true, error: writeJob.error || '写入冷更新任务失败' };
@@ -852,7 +852,7 @@ function createHakimiUpdater(defaultOptions = {}) {
         helperPid: child?.pid || null,
         targetAppPath,
         targetAntigravityVersion: staged.targetAntigravityVersion,
-        targetHakimiCommit: staged.targetHakimiCommit || null,
+        targetHajimiCommit: staged.targetHajimiCommit || null,
       };
     } catch (err) {
       return { ok: false, supported: true, error: err?.message || '启动冷更新进程失败' };
@@ -949,8 +949,8 @@ function createHakimiUpdater(defaultOptions = {}) {
           const agPart = snap.staged?.antigravityChanged
             ? `Antigravity v${snap.installed?.antigravityVersion || '?'} → v${snap.staged.targetAntigravityVersion}`
             : `Antigravity v${snap.staged?.targetAntigravityVersion || snap.installed?.antigravityVersion || '?'}`;
-          const hkPart = snap.staged?.hakimiChanged
-            ? `哈基米 ${snap.installed?.hakimiCommitShort || '旧版'} → ${snap.staged.targetHakimiCommitShort || '新版'}`
+          const hkPart = snap.staged?.hajimiChanged
+            ? `哈基米 ${snap.installed?.hajimiCommitShort || '旧版'} → ${snap.staged.targetHajimiCommitShort || '新版'}`
             : '';
           void electron.dialog
             .showMessageBox({
@@ -1060,7 +1060,7 @@ function createHakimiUpdater(defaultOptions = {}) {
 let singletonUpdater = null;
 function getDefaultUpdater() {
   if (!singletonUpdater) {
-    singletonUpdater = createHakimiUpdater();
+    singletonUpdater = createHajimiUpdater();
   }
   return singletonUpdater;
 }
@@ -1070,7 +1070,7 @@ module.exports = {
   MenuUpdateStep,
   resolveCurrentBundlePath,
   resolveWorkerRuntime,
-  createHakimiUpdater,
+  createHajimiUpdater,
   getDefaultUpdater,
   createNativeUpdaterBridge() {
     return getDefaultUpdater().createNativeUpdaterBridge();

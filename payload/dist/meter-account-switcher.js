@@ -5,7 +5,7 @@
  *
  * Security & Isolation Guarantees:
  * - Zero plaintext OAuth tokens on disk: saved credentials live strictly inside macOS
- *   Keychain (`antigravity-hakimi-renamed-accounts`); `account-profiles-renamed-v1.json` stores only
+ *   Keychain (`antigravity-hajimi-renamed-accounts`); `account-profiles-hajimi-v1.json` stores only
  *   non-sensitive metadata (`id`, `email`, `label`, `tierName`, timestamps, truncated fingerprint).
  * - Minimal in-memory secret exposure: status refreshes use metadata-only Keychain
  *   existence checks (`security find-generic-password` WITHOUT `-w`) instead of reading
@@ -24,7 +24,7 @@ const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 const {
   getStateDir,
-  getHakimiAppPath,
+  getHajimiAppPath,
   assertNotOfficialAntigravityApp,
   resolveHomeDirName,
 } = require('./asar-engine');
@@ -123,8 +123,8 @@ function resolveTargetAppBundlePath(options = {}) {
     }
     return p;
   }
-  // If running inside packaged hakimi.app Electron main process:
-  // <bundle>/Contents/MacOS/Hakimi -> <bundle>
+  // If running inside packaged hajimi.app Electron main process:
+  // <bundle>/Contents/MacOS/Hajimi -> <bundle>
   const execPath = options.execPath || process.execPath || '';
   if (execPath) {
     const macMatch = path.resolve(execPath).match(/^(.+?\.app)\/Contents\/MacOS\/[^/]+$/);
@@ -135,7 +135,7 @@ function resolveTargetAppBundlePath(options = {}) {
       }
     }
   }
-  const fallback = getHakimiAppPath();
+  const fallback = getHajimiAppPath();
   if (!options.allowOfficialForTest) {
     assertNotOfficialAntigravityApp(fallback, '账号冷切换重启目标');
   }

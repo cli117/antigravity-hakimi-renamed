@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""hakimi-linux — Linux 版 Antigravity (agy CLI / language_server) 地区解锁工具。
+"""hajimi-linux — Linux 版 Antigravity (agy CLI / language_server) 地区解锁工具。
 
 机制与 macOS 版哈基米一致：
   1. 解析 ELF64 的 Go .gopclntab 符号表，定位
@@ -12,17 +12,17 @@
 不注入外发请求拦截、不触碰桌面端 Antigravity 安装目录。
 
 用法:
-    ./hakimi-linux.py [status]                  # 只读检查（默认）
-    ./hakimi-linux.py patch [--dry-run]         # 备份并解锁全部目标
-    ./hakimi-linux.py restore [--force]         # 从备份还原
-    ./hakimi-linux.py install-timer             # 安装 systemd 用户定时器（更新后自动重打）
-    ./hakimi-linux.py uninstall-timer
-    ./hakimi-linux.py timer-status
+    ./hajimi-linux.py [status]                  # 只读检查（默认）
+    ./hajimi-linux.py patch [--dry-run]         # 备份并解锁全部目标
+    ./hajimi-linux.py restore [--force]         # 从备份还原
+    ./hajimi-linux.py install-timer             # 安装 systemd 用户定时器（更新后自动重打）
+    ./hajimi-linux.py uninstall-timer
+    ./hajimi-linux.py timer-status
 
 示例:
-    ./hakimi-linux.py patch
-    ./hakimi-linux.py patch --binary ~/.local/bin/agy
-    ./hakimi-linux.py status --json
+    ./hajimi-linux.py patch
+    ./hajimi-linux.py patch --binary ~/.local/bin/agy
+    ./hajimi-linux.py status --json
 """
 
 import argparse
@@ -43,7 +43,7 @@ FUNC_REGION = "authclient.ValidateAndOnboardAccount"
 PCLNTAB_MAGICS = (0xFFFFFFF1, 0xFFFFFFF0)  # Go 1.20+ / Go 1.18+
 FREE_TIE = b"free-tie"
 HUB_DIR_NAME = ".antigravity-hub-server"
-SERVICE_NAME = "hakimi-linux"
+SERVICE_NAME = "hajimi-linux"
 
 
 class PatchError(Exception):
@@ -678,11 +678,11 @@ def read_target(entry):
 
 
 def state_dir():
-    override = os.environ.get("HAKIMI_LINUX_STATE_DIR")
+    override = os.environ.get("HAJIMI_LINUX_STATE_DIR")
     if override:
         return os.path.abspath(os.path.expanduser(override))
     base = os.environ.get("XDG_STATE_HOME") or os.path.join(home_dir(), ".local", "state")
-    return os.path.join(base, "hakimi-linux")
+    return os.path.join(base, "hajimi-linux")
 
 
 def backup_dir():
@@ -719,7 +719,7 @@ def save_manifest(manifest):
 def atomic_write(path, data):
     st = os.stat(path)
     directory = os.path.dirname(path) or "."
-    fd, tmp = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.hakimi.", dir=directory)
+    fd, tmp = tempfile.mkstemp(prefix=f".{os.path.basename(path)}.hajimi.", dir=directory)
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
@@ -794,7 +794,7 @@ def cmd_status(args):
     if args.json:
         print(json.dumps(json_safe({"ok": True, "state_dir": state_dir(), "targets": targets, "summary": summarize(targets)}), ensure_ascii=False, indent=2))
     else:
-        print(f"hakimi-linux v{TOOL_VERSION}  state={state_dir()}")
+        print(f"hajimi-linux v{TOOL_VERSION}  state={state_dir()}")
         if not targets:
             print("未发现 agy CLI 或 language_server；可用 --binary/--glob 指定目标。")
         for entry in targets:
@@ -1059,7 +1059,7 @@ def cmd_install_timer(args):
     interval = max(1, int(args.interval_minutes))
 
     service_body = f"""[Unit]
-Description=Hakimi Linux agy/language_server region unlock auto-repair
+Description=Hajimi Linux agy/language_server region unlock auto-repair
 After=default.target
 
 [Service]
@@ -1068,7 +1068,7 @@ Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
 ExecStart=/usr/bin/env python3 {escape_systemd_exec_arg(script)} patch --quiet
 """
     timer_body = f"""[Unit]
-Description=Periodically re-apply Hakimi Linux region unlock after agy updates
+Description=Periodically re-apply Hajimi Linux region unlock after agy updates
 
 [Timer]
 OnBootSec=2min
@@ -1150,7 +1150,7 @@ def build_parser():
     common.add_argument("--quiet", action="store_true", help="只输出错误")
 
     parser = argparse.ArgumentParser(
-        prog="hakimi-linux.py",
+        prog="hajimi-linux.py",
         description="Linux 版 Antigravity (agy CLI / language_server) 地区解锁工具",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
@@ -1162,7 +1162,7 @@ def build_parser():
             "  %(prog)s install-timer         # 更新后自动重打\n"
         ),
     )
-    parser.add_argument("--version", action="version", version=f"hakimi-linux {TOOL_VERSION}")
+    parser.add_argument("--version", action="version", version=f"hajimi-linux {TOOL_VERSION}")
     sub = parser.add_subparsers(dest="command")
 
     sub.add_parser("status", parents=[common], help="只读检查补丁状态（默认）")

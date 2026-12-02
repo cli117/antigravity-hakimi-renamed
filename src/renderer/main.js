@@ -164,8 +164,8 @@
         renderSshRemoteContextBanners();
         void refreshModulesDisplay();
         void refreshCliUnlockDisplay();
-        if (typeof refreshHakimiUpgradeStatus === 'function') void refreshHakimiUpgradeStatus();
-        if (typeof refreshHakimiIconStatus === 'function') void refreshHakimiIconStatus();
+        if (typeof refreshHajimiUpgradeStatus === 'function') void refreshHajimiUpgradeStatus();
+        if (typeof refreshHajimiIconStatus === 'function') void refreshHajimiIconStatus();
         if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
       }
     } else {
@@ -752,8 +752,8 @@
       renderSshRemoteContextBanners();
       void refreshModulesDisplay();
       void refreshCliUnlockDisplay();
-      if (typeof refreshHakimiUpgradeStatus === 'function') void refreshHakimiUpgradeStatus();
-      if (typeof refreshHakimiIconStatus === 'function') void refreshHakimiIconStatus();
+      if (typeof refreshHajimiUpgradeStatus === 'function') void refreshHajimiUpgradeStatus();
+      if (typeof refreshHajimiIconStatus === 'function') void refreshHajimiIconStatus();
       if (typeof refreshAccountsStatus === 'function') void refreshAccountsStatus({ silent: true });
     }
     positionFloatingPanels();
@@ -2167,15 +2167,15 @@
     getKnownModelProductsForTest: () => getKnownModelProducts(),
     refreshCliUnlockForTest: () => refreshCliUnlockDisplay(),
     refreshModulesForTest: () => refreshModulesDisplay(),
-    refreshHakimiUpgradeForTest: () => refreshHakimiUpgradeStatus(),
-    setHakimiUpgradeStateForTest: (st) => {
-      currentHakimiUpgradeState = st;
-      renderHakimiUpgradeState(st);
+    refreshHajimiUpgradeForTest: () => refreshHajimiUpgradeStatus(),
+    setHajimiUpgradeStateForTest: (st) => {
+      currentHajimiUpgradeState = st;
+      renderHajimiUpgradeState(st);
     },
-    refreshHakimiIconForTest: (opts) => refreshHakimiIconStatus(opts),
-    setHakimiIconStateForTest: (st) => {
-      currentHakimiIconState = st;
-      renderHakimiIconState(st);
+    refreshHajimiIconForTest: (opts) => refreshHajimiIconStatus(opts),
+    setHajimiIconStateForTest: (st) => {
+      currentHajimiIconState = st;
+      renderHajimiIconState(st);
     },
     triggerSessionCompactForTest: (src) => triggerSessionCompact(src),
     syncMessageForkButtonsForTest: () => syncMessageForkButtons(),
@@ -2244,7 +2244,7 @@
       if (typeof disposeMessageFork === 'function') disposeMessageFork();
       if (typeof disposeCodeBlockRunner === 'function') disposeCodeBlockRunner();
       if (typeof disposeModelVisibility === 'function') disposeModelVisibility();
-      try { if (typeof unsubscribeHakimiUpgradeChanged === 'function') unsubscribeHakimiUpgradeChanged(); } catch {}
+      try { if (typeof unsubscribeHajimiUpgradeChanged === 'function') unsubscribeHajimiUpgradeChanged(); } catch {}
       host.remove();
     }
   };

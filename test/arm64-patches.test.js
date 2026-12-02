@@ -141,10 +141,10 @@ function buildSyntheticArm64RegionFixture() {
 }
 
 test('meter-region-unlock dynamically locates ineligibleTiers free-tier check while leaving allowedTiers loop and missing logic safe', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-region-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-region-test-'));
   try {
     const { buf, fnStart, p1, p2 } = buildSyntheticArm64RegionFixture();
-    const targetBin = path.join(tmp, 'FakeHakimi.app', 'Contents', 'Resources', 'bin', 'language_server');
+    const targetBin = path.join(tmp, 'FakeHajimi.app', 'Contents', 'Resources', 'bin', 'language_server');
     fs.mkdirSync(path.dirname(targetBin), { recursive: true });
     fs.writeFileSync(targetBin, buf);
 
@@ -189,7 +189,7 @@ test('meter-region-unlock dynamically locates ineligibleTiers free-tier check wh
 });
 
 test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlinks, and blocks official app', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cli-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cli-test-'));
   try {
     const homeDir = path.join(tmp, 'home');
     const stateDir = path.join(tmp, 'state');
@@ -209,7 +209,7 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     assert.equal(pre.status, 'unpatched');
     assert.equal(pre.regionUnlock.status, 'unpatched');
     assert.equal(pre.homeDirPatch.status, 'unpatched');
-    assert.equal(pre.homeDirPatch.targetName, '.hakimi');
+    assert.equal(pre.homeDirPatch.targetName, '.hajimi');
 
     const res = cliUnlock.applyAgyCliUnlock({
       binaryPath: cliBin,
@@ -220,7 +220,7 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     });
     assert.equal(res.ok, true);
     assert.equal(res.changed, true);
-    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hakimi)']);
+    assert.deepEqual(res.patchedHooks, ['ValidateAndOnboardAccount', 'HomeDir(.hajimi)']);
 
     const post = cliUnlock.analyzeAgyCli(cliBin, { homeDir, stateDir });
     assert.equal(post.status, 'patched');
@@ -229,7 +229,7 @@ test('meter-cli-unlock applies Mach-O ARM64 region unlock, detects broken symlin
     const diskBuf = fs.readFileSync(cliBin);
     assert.equal(diskBuf.readUInt32LE(p1 + 4), loop1Before);
     assert.equal((diskBuf.readUInt32LE(p2 + 4) & 0xfc000000) >>> 0, 0x14000000);
-    assert.equal(diskBuf.subarray(homeDirOff, homeDirOff + 7).toString('ascii'), '.hakimi');
+    assert.equal(diskBuf.subarray(homeDirOff, homeDirOff + 7).toString('ascii'), '.hajimi');
     assert.equal(fs.existsSync(path.join(homeDir, '.gemini', 'config', 'config.json')), false);
 
     const second = cliUnlock.applyAgyCliUnlock({

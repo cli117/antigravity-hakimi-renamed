@@ -11,10 +11,10 @@ const { execFileSync, spawnSync } = require('child_process');
 
 const ROOT = path.resolve(__dirname, '..');
 const asarEngine = require(path.join(ROOT, 'payload', 'dist', 'asar-engine.js'));
-const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hakimi-upgrade-helper.js'));
-const builder = require(path.join(ROOT, 'payload', 'dist', 'hakimi-builder.js'));
-const updaterMod = require(path.join(ROOT, 'payload', 'dist', 'hakimi-updater.js'));
-const { packHakimiAsar, PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hakimi-asar.js'));
+const upgradeHelper = require(path.join(ROOT, 'payload', 'dist', 'hajimi-upgrade-helper.js'));
+const builder = require(path.join(ROOT, 'payload', 'dist', 'hajimi-builder.js'));
+const updaterMod = require(path.join(ROOT, 'payload', 'dist', 'hajimi-updater.js'));
+const { packHajimiAsar, PAYLOAD_FILES } = require(path.join(ROOT, 'scripts', 'pack-hajimi-asar.js'));
 const { inspectDiskModules } = require(path.join(ROOT, 'payload', 'dist', 'modules-config.js'));
 const { runDoctor } = require(path.join(ROOT, 'scripts', 'doctor.js'));
 
@@ -32,18 +32,18 @@ function makeFakeBundle(bundleDir, { version = '2.34.0', marker = 'old', commit 
   if (commit) {
     builder.writeBuildMeta(bundleDir, {
       antigravityVersion: version,
-      hakimiVersion: '0.8.3',
-      hakimiCommit: commit,
+      hajimiVersion: '0.8.3',
+      hajimiCommit: commit,
       sourceKind: 'official-local',
     });
   }
 }
 
-test('hakimi-upgrade-helper runs standalone outside repo with zero relative dependencies and guards official bundle', () => {
-  const helperSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'hakimi-upgrade-helper.js'), 'utf8');
+test('hajimi-upgrade-helper runs standalone outside repo with zero relative dependencies and guards official bundle', () => {
+  const helperSrc = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'hajimi-upgrade-helper.js'), 'utf8');
   const reqMatches = [...helperSrc.matchAll(/require\(['"]([^'"]+)['"]\)/g)].map((m) => m[1]);
   for (const modName of reqMatches) {
-    assert.equal(modName.startsWith('.'), false, `hakimi-upgrade-helper.js must not have relative require: ${modName}`);
+    assert.equal(modName.startsWith('.'), false, `hajimi-upgrade-helper.js must not have relative require: ${modName}`);
   }
 
   for (const forbidden of [
@@ -55,10 +55,11 @@ test('hakimi-upgrade-helper runs standalone outside repo with zero relative depe
     assert.throws(() => upgradeHelper.assertNotOfficialBundle(forbidden, '替换'), /安全拦截/);
   }
   assert.equal(upgradeHelper.isOfficialAntigravityBundle('/Applications/哈基米.app'), false);
+  assert.equal(upgradeHelper.getDefaultStateDir('darwin', {}, '/Users/test'), '/Users/test/Library/Application Support/HajimiContextMeter');
 
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-helper-standalone-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-helper-standalone-'));
   try {
-    const standalonePath = path.join(tmp, 'hakimi-upgrade-helper.js');
+    const standalonePath = path.join(tmp, 'hajimi-upgrade-helper.js');
     fs.writeFileSync(standalonePath, helperSrc, 'utf8');
     const out = execFileSync(
       process.execPath,
@@ -72,7 +73,7 @@ test('hakimi-upgrade-helper runs standalone outside repo with zero relative depe
 });
 
 test('executeColdUpgradeJob enforces exit barrier, swaps atomically, promotes single-slot clean zip, cleans .prev/staging, and relaunches cleanly', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-cold-swap-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-cold-swap-'));
   try {
     const appsDir = path.join(tmp, 'Apps');
     const stateDir = path.join(tmp, 'state');
@@ -113,7 +114,7 @@ test('executeColdUpgradeJob enforces exit barrier, swaps atomically, promotes si
         stagedAppPath,
         stagingRootDir,
         targetAntigravityVersion: '2.35.1',
-        targetHakimiCommit: 'a'.repeat(40),
+        targetHajimiCommit: 'a'.repeat(40),
         updaterStatePath,
         stateDir,
         userDataDir,
@@ -190,7 +191,7 @@ test('executeColdUpgradeJob enforces exit barrier, swaps atomically, promotes si
 });
 
 test('swapStagedBundleAtomically automatically rolls back .prev when incoming rename fails', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-swap-rollback-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-swap-rollback-'));
   try {
     const targetAppPath = path.join(tmp, '哈基米.app');
     const stagedAppPath = path.join(tmp, 'staging', '哈基米.app');
@@ -258,25 +259,25 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(builder.compareSemver('2.34.0', '2.34.0'), 0);
   assert.equal(builder.compareSemver('2.9.0', '2.10.0'), -1);
 
-  // checkAppVersionSync covers official > hakimi, official === hakimi, and hakimi > official
+  // checkAppVersionSync covers official > hajimi, official === hajimi, and hajimi > official
   const { checkAppVersionSync } = require(path.join(ROOT, 'payload', 'dist', 'modules-config.js'));
-  const vsTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-vs-ahead-'));
+  const vsTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-vs-ahead-'));
   try {
     const makePlist = (ver) =>
       `<?xml version="1.0"?><plist version="1.0"><dict><key>CFBundleShortVersionString</key><string>${ver}</string></dict></plist>`;
     const offApp = path.join(vsTmp, 'Official.app');
-    const hakApp = path.join(vsTmp, 'Hakimi.app');
+    const hakApp = path.join(vsTmp, 'Hajimi.app');
     const offPlist = path.join(offApp, 'Contents', 'Info.plist');
     const hakPlist = path.join(hakApp, 'Contents', 'Info.plist');
     fs.mkdirSync(path.dirname(offPlist), { recursive: true });
     fs.mkdirSync(path.dirname(hakPlist), { recursive: true });
 
-    // Case 1: official > hakimi (including multi-digit semver 2.10.0 > 2.9.0)
+    // Case 1: official > hajimi (including multi-digit semver 2.10.0 > 2.9.0)
     fs.writeFileSync(offPlist, makePlist('2.10.0'));
     fs.writeFileSync(hakPlist, makePlist('2.9.0'));
-    const behindSync = checkAppVersionSync({ officialPlist: offPlist, hakimiPlist: hakPlist });
+    const behindSync = checkAppVersionSync({ officialPlist: offPlist, hajimiPlist: hakPlist });
     assert.equal(behindSync.outdated, true);
-    assert.equal(behindSync.hakimiAhead, false);
+    assert.equal(behindSync.hajimiAhead, false);
     const docBehind = runDoctor({
       appPath: hakApp,
       officialApp: offApp,
@@ -285,14 +286,14 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
       homeDir: vsTmp,
       stateDir: vsTmp,
     });
-    assert.equal(docBehind.checks.find((c) => c.id === 'hakimi_version_sync')?.level, 'WARN');
+    assert.equal(docBehind.checks.find((c) => c.id === 'hajimi_version_sync')?.level, 'WARN');
 
-    // Case 2: official === hakimi
+    // Case 2: official === hajimi
     fs.writeFileSync(offPlist, makePlist('2.34.0'));
     fs.writeFileSync(hakPlist, makePlist('2.34.0'));
-    const equalSync = checkAppVersionSync({ officialPlist: offPlist, hakimiPlist: hakPlist });
+    const equalSync = checkAppVersionSync({ officialPlist: offPlist, hajimiPlist: hakPlist });
     assert.equal(equalSync.outdated, false);
-    assert.equal(equalSync.hakimiAhead, false);
+    assert.equal(equalSync.hajimiAhead, false);
     const docEqual = runDoctor({
       appPath: hakApp,
       officialApp: offApp,
@@ -301,14 +302,14 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
       homeDir: vsTmp,
       stateDir: vsTmp,
     });
-    assert.equal(docEqual.checks.find((c) => c.id === 'hakimi_version_sync')?.level, 'OK');
+    assert.equal(docEqual.checks.find((c) => c.id === 'hajimi_version_sync')?.level, 'OK');
 
-    // Case 3: hakimi > official (e.g. Hakimi v2.35.1 via official feed while read-only official app stays v2.34.0)
+    // Case 3: hajimi > official (e.g. Hajimi v2.35.1 via official feed while read-only official app stays v2.34.0)
     fs.writeFileSync(offPlist, makePlist('2.34.0'));
     fs.writeFileSync(hakPlist, makePlist('2.35.1'));
-    const aheadSync = checkAppVersionSync({ officialPlist: offPlist, hakimiPlist: hakPlist });
+    const aheadSync = checkAppVersionSync({ officialPlist: offPlist, hajimiPlist: hakPlist });
     assert.equal(aheadSync.outdated, false);
-    assert.equal(aheadSync.hakimiAhead, true);
+    assert.equal(aheadSync.hajimiAhead, true);
     const docAhead = runDoctor({
       appPath: hakApp,
       officialApp: offApp,
@@ -317,9 +318,9 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
       homeDir: vsTmp,
       stateDir: vsTmp,
     });
-    const aheadCheck = docAhead.checks.find((c) => c.id === 'hakimi_version_sync');
+    const aheadCheck = docAhead.checks.find((c) => c.id === 'hajimi_version_sync');
     assert.equal(aheadCheck?.level, 'OK');
-    assert.equal(aheadCheck?.detail.includes('build-hakimi.sh'), false);
+    assert.equal(aheadCheck?.detail.includes('build-hajimi.sh'), false);
   } finally {
     fs.rmSync(vsTmp, { recursive: true, force: true });
   }
@@ -327,7 +328,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(builder.isAllowedOfficialUrl('http://storage.googleapis.com/a.zip'), false);
 
   // Verify SHA-512 mismatch discards downloaded zip
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-sha512-test-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-sha512-test-'));
   try {
     const destZip = path.join(tmp, 'bad.zip');
     await assert.rejects(
@@ -420,7 +421,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
 
   // GitHub web Atom check: identical commit (0 api.github.com calls, 1 total request)
   let identicalCalls = 0;
-  const identicalRes = await builder.checkHakimiMainUpdate({
+  const identicalRes = await builder.checkHajimiMainUpdate({
     installedCommit: mainSha,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -436,7 +437,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
 
   // GitHub web Atom fast path: installedCommit present in Atom feed -> ahead without compare request
   let fastPathCalls = 0;
-  const atomAheadRes = await builder.checkHakimiMainUpdate({
+  const atomAheadRes = await builder.checkHajimiMainUpdate({
     installedCommit: prevSha2,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -457,7 +458,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(atomAheadRes.aheadBy, 2);
 
   // GitHub web compare (.patch): 404 (local unpushed commit) must NOT trigger downgrade
-  const unpushedRes = await builder.checkHakimiMainUpdate({
+  const unpushedRes = await builder.checkHajimiMainUpdate({
     installedCommit: localSha,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -474,7 +475,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(unpushedRes.updateAvailable, false);
 
   // GitHub web compare (.patch): older commit beyond Atom window -> fwd non-empty, rev empty -> ahead
-  const aheadRes = await builder.checkHakimiMainUpdate({
+  const aheadRes = await builder.checkHajimiMainUpdate({
     installedCommit: oldSha,
     httpRequest: async (url, opts = {}) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -496,7 +497,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(aheadRes.updateAvailable, true);
 
   // GitHub web compare (.patch): local ahead of main -> fwd empty, rev non-empty -> local_ahead
-  const behindRes = await builder.checkHakimiMainUpdate({
+  const behindRes = await builder.checkHajimiMainUpdate({
     installedCommit: aheadLocalSha,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -516,7 +517,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(behindRes.updateAvailable, false);
 
   // GitHub web compare (.patch): diverged -> both fwd and rev non-empty -> diverged
-  const divergedRes = await builder.checkHakimiMainUpdate({
+  const divergedRes = await builder.checkHajimiMainUpdate({
     installedCommit: divergedSha,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -533,7 +534,7 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(divergedRes.updateAvailable, false);
 
   // Git Smart HTTP info/refs fallback when commits/main.atom returns 503
-  const fallbackRes = await builder.checkHakimiMainUpdate({
+  const fallbackRes = await builder.checkHajimiMainUpdate({
     installedCommit: mainSha,
     httpRequest: async (url) => {
       assert.equal(url.includes('api.github.com'), false, `Must never hit api.github.com: ${url}`);
@@ -554,8 +555,8 @@ test('official manifest YAML parsing, URL allowlist, SHA-512 verification, and G
   assert.equal(fallbackRes.latestSha, mainSha);
 });
 
-test('dual-source updater enforces silent-until-ready, cleans failed downloads, skips known-incompatible until main advances, and falls back to Hakimi-only', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-updater-fsm-'));
+test('dual-source updater enforces silent-until-ready, cleans failed downloads, skips known-incompatible until main advances, and falls back to Hajimi-only', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-updater-fsm-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const nativeCacheDir = path.join(tmp, 'nativeCache');
@@ -575,14 +576,14 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
     execFileSync('/usr/bin/ditto', ['-c', '-k', '--keepParent', path.join(zipSrcDir, 'Antigravity.app'), fakeZip2351]);
     const zip2351Sha = await builder.computeFileSha512Base64(fakeZip2351);
 
-    // Create a valid fake Hakimi tarball for newerSha2
+    // Create a valid fake Hajimi tarball for newerSha2
     const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-renamed-${newerSha2}`);
     fs.mkdirSync(path.join(fakeTarSrc, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(fakeTarSrc, 'payload', 'dist'), { recursive: true });
-    fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hakimi-asar.js'), '// stub\n', 'utf8');
+    fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hajimi-asar.js'), '// stub\n', 'utf8');
     fs.writeFileSync(path.join(fakeTarSrc, 'payload', 'dist', 'meter-region-unlock.js'), '// stub\n', 'utf8');
-    const fakeHakimiTar = path.join(tmp, 'hakimi.tar.gz');
-    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha2}`]);
+    const fakeHajimiTar = path.join(tmp, 'hajimi.tar.gz');
+    execFileSync('/usr/bin/tar', ['-czf', fakeHajimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha2}`]);
 
     let remoteMainSha = installedSha;
     let stageBuildCalls = 0;
@@ -628,13 +629,14 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
         return { status: 200, text: isForward ? `From ${remoteMainSha} Mon Sep 17 00:00:00 2001\n` : '' };
       }
       if (url.includes('/tar.gz/') && opts.destFilePath) {
-        fs.copyFileSync(fakeHakimiTar, opts.destFilePath);
+        assert.equal(url, `https://codeload.github.com/cli117/antigravity-hakimi-renamed/tar.gz/${remoteMainSha}`);
+        fs.copyFileSync(fakeHajimiTar, opts.destFilePath);
         return { status: 200, filePath: opts.destFilePath };
       }
       throw new Error(`Unexpected request: ${url}`);
     };
 
-    const updater = updaterMod.createHakimiUpdater({
+    const updater = updaterMod.createHajimiUpdater({
       platform: 'darwin',
       stateDir,
       homeDir: tmp,
@@ -652,15 +654,15 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
         makeFakeBundle(path.join(spec.stageDir, '哈基米.app'), {
           version: spec.antigravityVersion,
           marker: `staged-${spec.antigravityVersion}`,
-          commit: spec.hakimiCommit,
+          commit: spec.hajimiCommit,
         });
         return {
           ok: true,
           stageDir: spec.stageDir,
           stagedAppPath: path.join(spec.stageDir, '哈基米.app'),
           antigravityVersion: spec.antigravityVersion,
-          hakimiVersion: '0.8.4',
-          hakimiCommit: spec.hakimiCommit,
+          hajimiVersion: '0.8.4',
+          hajimiCommit: spec.hajimiCommit,
           asarSha256: 'f'.repeat(64),
           usingCustomIcon: false,
         };
@@ -687,19 +689,19 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
     // 2. Second silent auto-check with SAME commit: skips re-testing known-incompatible 2.35.1
     const snap2 = await updater.checkAndStageUpgrade({ manual: false });
     assert.equal(snap2.status, 'incompatible');
-    assert.equal(stageBuildCalls, 1, 'Must skip retrying known-incompatible version until Hakimi main advances');
+    assert.equal(stageBuildCalls, 1, 'Must skip retrying known-incompatible version until Hajimi main advances');
 
-    // 3. Hakimi main advances to newerSha2 (still incompatible with 2.35.1) -> retries 2.35.1, then falls back to Hakimi-only on 2.34.0!
+    // 3. Hajimi main advances to newerSha2 (still incompatible with 2.35.1) -> retries 2.35.1, then falls back to Hajimi-only on 2.34.0!
     remoteMainSha = newerSha2;
     const snap3 = await updater.checkAndStageUpgrade({ manual: false });
-    assert.equal(stageBuildCalls, 3, 'Should retry 2.35.1 with newerSha2 then fall back to Hakimi-only 2.34.0');
+    assert.equal(stageBuildCalls, 3, 'Should retry 2.35.1 with newerSha2 then fall back to Hajimi-only 2.34.0');
     assert.equal(snap3.status, 'ready');
     assert.equal(snap3.staged.targetAntigravityVersion, '2.34.0');
-    assert.equal(snap3.staged.targetHakimiCommit, newerSha2);
-    assert.equal(snap3.staged.hakimiChanged, true);
+    assert.equal(snap3.staged.targetHajimiCommit, newerSha2);
+    assert.equal(snap3.staged.hajimiChanged, true);
     assert.equal(snap3.staged.antigravityChanged, false);
     assert.equal(snap3.incompatible.antigravityVersion, '2.35.1');
-    // Ephemeral Hakimi tarball & tmp dir must be 0 bytes immediately after build
+    // Ephemeral Hajimi tarball & tmp dir must be 0 bytes immediately after build
     assert.deepEqual(fs.readdirSync(paths.tmpDir), []);
 
     // 4. Now simulate newerSha1 fixing 2.35.1 compatibility -> stages 2.35.1 cleanly and clears incompatible!
@@ -719,8 +721,8 @@ test('dual-source updater enforces silent-until-ready, cleans failed downloads, 
   }
 });
 
-test('updater handles minimal up-to-date official manifest cleanly and refetches full manifest without x-app-version when Hakimi-only update needs clean zip', async () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-minimal-manifest-'));
+test('updater handles minimal up-to-date official manifest cleanly and refetches full manifest without x-app-version when Hajimi-only update needs clean zip', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-minimal-manifest-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const nativeCacheDir = path.join(tmp, 'nativeCache');
@@ -737,14 +739,14 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
     execFileSync('/usr/bin/ditto', ['-c', '-k', '--keepParent', path.join(zipSrcDir, 'Antigravity.app'), fakeZip2351]);
     const zip2351Sha = await builder.computeFileSha512Base64(fakeZip2351);
 
-    // Create a valid Hakimi tarball for newerSha
+    // Create a valid Hajimi tarball for newerSha
     const fakeTarSrc = path.join(tmp, 'tar-src', `antigravity-hakimi-renamed-${newerSha}`);
     fs.mkdirSync(path.join(fakeTarSrc, 'scripts'), { recursive: true });
     fs.mkdirSync(path.join(fakeTarSrc, 'payload', 'dist'), { recursive: true });
-    fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hakimi-asar.js'), '// stub\n', 'utf8');
+    fs.writeFileSync(path.join(fakeTarSrc, 'scripts', 'pack-hajimi-asar.js'), '// stub\n', 'utf8');
     fs.writeFileSync(path.join(fakeTarSrc, 'payload', 'dist', 'meter-region-unlock.js'), '// stub\n', 'utf8');
-    const fakeHakimiTar = path.join(tmp, 'hakimi.tar.gz');
-    execFileSync('/usr/bin/tar', ['-czf', fakeHakimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha}`]);
+    const fakeHajimiTar = path.join(tmp, 'hajimi.tar.gz');
+    execFileSync('/usr/bin/tar', ['-czf', fakeHajimiTar, '-C', path.join(tmp, 'tar-src'), `antigravity-hakimi-renamed-${newerSha}`]);
 
     let remoteMainSha = installedSha;
     let sawFullManifestRefetch = false;
@@ -787,13 +789,13 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
         };
       }
       if (url.includes('/tar.gz/') && opts.destFilePath) {
-        fs.copyFileSync(fakeHakimiTar, opts.destFilePath);
+        fs.copyFileSync(fakeHajimiTar, opts.destFilePath);
         return { status: 200, filePath: opts.destFilePath };
       }
       throw new Error(`Unexpected request: ${url}`);
     };
 
-    const updater = updaterMod.createHakimiUpdater({
+    const updater = updaterMod.createHajimiUpdater({
       platform: 'darwin',
       stateDir,
       homeDir: tmp,
@@ -806,30 +808,30 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
       stageBuildImpl: async (spec) => {
         makeFakeBundle(path.join(spec.stageDir, '哈基米.app'), {
           version: spec.antigravityVersion,
-          marker: 'staged-hakimi-only',
-          commit: spec.hakimiCommit,
+          marker: 'staged-hajimi-only',
+          commit: spec.hajimiCommit,
         });
         return {
           ok: true,
           stageDir: spec.stageDir,
           stagedAppPath: path.join(spec.stageDir, '哈基米.app'),
           antigravityVersion: spec.antigravityVersion,
-          hakimiVersion: '1.0.1',
-          hakimiCommit: spec.hakimiCommit,
+          hajimiVersion: '1.0.1',
+          hajimiCommit: spec.hajimiCommit,
           asarSha256: 'e'.repeat(64),
           usingCustomIcon: false,
         };
       },
     });
 
-    // 1. Both official (minimal manifest) and Hakimi are up-to-date -> idle, zero errors!
+    // 1. Both official (minimal manifest) and Hajimi are up-to-date -> idle, zero errors!
     const snapIdle = await updater.checkAndStageUpgrade({ manual: true });
     assert.equal(snapIdle.status, 'idle');
     assert.equal(snapIdle.lastError, null);
     assert.equal(snapIdle.latestOfficial?.version, '2.35.1');
     assert.equal(sawFullManifestRefetch, false);
 
-    // 2. Hakimi main advances while official stays on 2.35.1 (minimal manifest) and no local/cache base exists ->
+    // 2. Hajimi main advances while official stays on 2.35.1 (minimal manifest) and no local/cache base exists ->
     //    must automatically refetch full official manifest without x-app-version and stage cleanly!
     remoteMainSha = newerSha;
     const snapReady = await updater.checkAndStageUpgrade({ manual: true });
@@ -837,8 +839,8 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
     assert.equal(snapReady.status, 'ready');
     assert.equal(snapReady.lastError, null);
     assert.equal(snapReady.staged.targetAntigravityVersion, '2.35.1');
-    assert.equal(snapReady.staged.targetHakimiCommit, newerSha);
-    assert.equal(snapReady.staged.hakimiChanged, true);
+    assert.equal(snapReady.staged.targetHajimiCommit, newerSha);
+    assert.equal(snapReady.staged.hajimiChanged, true);
     assert.equal(snapReady.staged.antigravityChanged, false);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
@@ -846,7 +848,7 @@ test('updater handles minimal up-to-date official manifest cleanly and refetches
 });
 
 test('cleanupOrphanUpdaterArtifacts sweeps tmp, orphan .prev, stale staging, old clean-base zips, and duplicate native cache', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-orphan-gc-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-orphan-gc-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const nativeCacheDir = path.join(tmp, 'nativeCache');
@@ -900,8 +902,8 @@ test('cleanupOrphanUpdaterArtifacts sweeps tmp, orphan .prev, stale staging, old
   }
 });
 
-test('packHakimiAsar wraps dist/updater.js at module boundary, preserves updater.orig.js, and passes doctor check', () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-updater-asar-'));
+test('packHajimiAsar wraps dist/updater.js at module boundary, preserves updater.orig.js, and passes doctor check', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-updater-asar-'));
   try {
     const srcTree = path.join(tmp, 'src-tree');
     fs.mkdirSync(path.join(srcTree, 'dist'), { recursive: true });
@@ -932,19 +934,19 @@ test('packHakimiAsar wraps dist/updater.js at module boundary, preserves updater
     const srcAsar = path.join(tmp, 'src.asar');
     asarEngine.builtinAsar.createPackageWithOptions(srcTree, srcAsar, {});
 
-    const fakeApp = path.join(tmp, 'FakeHakimi.app');
+    const fakeApp = path.join(tmp, 'FakeHajimi.app');
     const destAsar = path.join(fakeApp, 'Contents', 'Resources', 'app.asar');
-    const packRes = packHakimiAsar({ srcAsar, destAsar, skipConfig: true });
+    const packRes = packHajimiAsar({ srcAsar, destAsar, skipConfig: true });
     assert.equal(packRes.ok, true);
     assert.equal(packRes.inspect.updaterSupported, true);
     assert.equal(packRes.inspect.updaterReady, true);
 
     const wrappedUpdater = asarEngine.builtinAsar.extractFile(destAsar, 'dist/updater.js').toString('utf8');
-    assert.ok(wrappedUpdater.includes("require('./hakimi-updater').createNativeUpdaterBridge()"));
+    assert.ok(wrappedUpdater.includes("require('./hajimi-updater').createNativeUpdaterBridge()"));
     const origUpdater = asarEngine.builtinAsar.extractFile(destAsar, 'dist/updater.orig.js').toString('utf8');
     assert.ok(origUpdater.includes('exports.initAutoUpdater'));
 
-    for (const file of ['hakimi-asar-packer.js', 'hakimi-builder.js', 'hakimi-upgrade-helper.js', 'hakimi-updater.js']) {
+    for (const file of ['hajimi-asar-packer.js', 'hajimi-builder.js', 'hajimi-upgrade-helper.js', 'hajimi-updater.js']) {
       assert.ok(PAYLOAD_FILES.includes(file), `PAYLOAD_FILES must include ${file}`);
     }
 
@@ -961,40 +963,40 @@ test('packHakimiAsar wraps dist/updater.js at module boundary, preserves updater
       homeDir: tmp,
       stateDir: tmp,
     });
-    const updCheck = report.checks.find((c) => c.id === 'hakimi_updater');
-    assert.ok(updCheck, 'doctor must report hakimi_updater when dist/updater.js exists');
+    const updCheck = report.checks.find((c) => c.id === 'hajimi_updater');
+    assert.ok(updCheck, 'doctor must report hajimi_updater when dist/updater.js exists');
     assert.equal(updCheck.level, 'OK');
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-test('build-hakimi.sh defaults to one-shot latest/overwrite/launch/cli-unlock with opt-out flags, conflict guards, and promote-clean-base CLI', () => {
-  const buildSh = fs.readFileSync(path.join(ROOT, 'build-hakimi.sh'), 'utf8');
-  execFileSync('bash', ['-n', path.join(ROOT, 'build-hakimi.sh')]);
+test('build-hajimi.sh defaults to one-shot latest/overwrite/launch/cli-unlock with opt-out flags, conflict guards, and promote-clean-base CLI', () => {
+  const buildSh = fs.readFileSync(path.join(ROOT, 'build-hajimi.sh'), 'utf8');
+  execFileSync('bash', ['-n', path.join(ROOT, 'build-hajimi.sh')]);
   assert.ok(buildSh.includes('SOURCE_MODE="auto"'));
   assert.ok(buildSh.includes('FORCE=1'));
   assert.ok(buildSh.includes('AUTO_RESTART=1'));
   assert.ok(buildSh.includes('PATCH_CLI=1'));
   for (const flag of ['--fetch-latest', '--local', '--no-restart', '--no-open', '--no-cli', '--no-overwrite']) {
-    assert.ok(buildSh.includes(flag), `build-hakimi.sh missing ${flag}`);
+    assert.ok(buildSh.includes(flag), `build-hajimi.sh missing ${flag}`);
   }
-  assert.ok(buildSh.includes('hakimi-builder.js'));
+  assert.ok(buildSh.includes('hajimi-builder.js'));
   assert.ok(buildSh.includes('write-meta'));
   assert.ok(buildSh.includes('promote-clean-base'));
 
   // Verify conflicting source flags exit cleanly with code 2
-  const conflict1 = spawnSync('bash', [path.join(ROOT, 'build-hakimi.sh'), '--local', '--fetch-latest'], {
+  const conflict1 = spawnSync('bash', [path.join(ROOT, 'build-hajimi.sh'), '--local', '--fetch-latest'], {
     encoding: 'utf8',
   });
   assert.equal(conflict1.status, 2);
-  const conflict2 = spawnSync('bash', [path.join(ROOT, 'build-hakimi.sh'), '--local', '--from', '/tmp/a.app'], {
+  const conflict2 = spawnSync('bash', [path.join(ROOT, 'build-hajimi.sh'), '--local', '--from', '/tmp/a.app'], {
     encoding: 'utf8',
   });
   assert.equal(conflict2.status, 2);
 
   // Verify promote-clean-base CLI maintains single-slot cache in isolated stateDir
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-promote-cli-'));
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-promote-cli-'));
   try {
     const stateDir = path.join(tmp, 'state');
     const cleanBaseDir = path.join(stateDir, 'updater', 'clean-base');
@@ -1006,7 +1008,7 @@ test('build-hakimi.sh defaults to one-shot latest/overwrite/launch/cli-unlock wi
     const promoteOut = execFileSync(
       process.execPath,
       [
-        path.join(ROOT, 'payload', 'dist', 'hakimi-builder.js'),
+        path.join(ROOT, 'payload', 'dist', 'hajimi-builder.js'),
         'promote-clean-base',
         '--zip',
         incomingZip,
@@ -1037,7 +1039,7 @@ test('build-hakimi.sh defaults to one-shot latest/overwrite/launch/cli-unlock wi
 
   const tpl = fs.readFileSync(path.join(ROOT, 'src', 'renderer', 'template.html'), 'utf8');
   const rendered = fs.readFileSync(path.join(ROOT, 'payload', 'dist', 'meter-renderer.js'), 'utf8');
-  for (const id of ['btn-topbar-upgrade', 'hakimi-upgrade-card', 'hakimi-upgrade-diag', 'hakimi-upgrade-modal']) {
+  for (const id of ['btn-topbar-upgrade', 'hajimi-upgrade-card', 'hajimi-upgrade-diag', 'hajimi-upgrade-modal']) {
     assert.ok(tpl.includes(id), `template.html missing ${id}`);
     assert.ok(rendered.includes(id), `meter-renderer.js missing ${id}`);
   }
@@ -1251,12 +1253,12 @@ test('renderer shows topbar upgrade button strictly on ready, displays diagnosti
           ok: true,
           data: { modules: { meter: { enabled: true }, chinese: { enabled: true, language: 'zh-CN' } } },
           disk: { found: true, chinese: true, chineseReady: true, meterReady: true },
-          versionSync: sb.__mockVersionSync || { officialVersion: '2.34.0', hakimiVersion: '2.35.1', outdated: false, hakimiAhead: true },
+          versionSync: sb.__mockVersionSync || { officialVersion: '2.34.0', hajimiVersion: '2.35.1', outdated: false, hajimiAhead: true },
         }),
-        getHakimiUpgradeStatus: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
-        syncHakimiUpgrade: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
-        installHakimiUpgrade: async () => ({ ok: true, coldInstalling: true }),
-        onHakimiUpgradeChanged: () => () => {},
+        getHajimiUpgradeStatus: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
+        syncHajimiUpgrade: async () => ({ ok: true, supported: true, status: 'idle', ready: false }),
+        installHajimiUpgrade: async () => ({ ok: true, coldInstalling: true }),
+        onHajimiUpgradeChanged: () => () => {},
       },
     };
     sb.window = sb;
@@ -1275,19 +1277,19 @@ test('renderer shows topbar upgrade button strictly on ready, displays diagnosti
   assert.ok(local.observedResizeTargets.includes(local.nativeBtnWrap), 'ResizeObserver must observe rightGroup native button wrapper');
 
   const topbarBtn = local.shadow.getElementById('btn-topbar-upgrade');
-  const cardEl = local.shadow.getElementById('hakimi-upgrade-card');
-  const diagEl = local.shadow.getElementById('hakimi-upgrade-diag');
-  const installBtn = local.shadow.getElementById('btn-hakimi-upgrade-install');
-  const forceMainBtn = local.shadow.getElementById('btn-hakimi-upgrade-force-main');
+  const cardEl = local.shadow.getElementById('hajimi-upgrade-card');
+  const diagEl = local.shadow.getElementById('hajimi-upgrade-diag');
+  const installBtn = local.shadow.getElementById('btn-hajimi-upgrade-install');
+  const forceMainBtn = local.shadow.getElementById('btn-hajimi-upgrade-force-main');
 
   // Strict "only prompt on ready": hidden for idle / checking / staging / incompatible / local_dev / error
   for (const status of ['idle', 'checking', 'staging', 'error']) {
-    local.sb.__AGContextMeter.setHakimiUpgradeStateForTest({
+    local.sb.__AGContextMeter.setHajimiUpgradeStateForTest({
       ok: true,
       supported: true,
       status,
       ready: false,
-      installed: { antigravityVersion: '2.34.0', hakimiCommitShort: 'bb632e6' },
+      installed: { antigravityVersion: '2.34.0', hajimiCommitShort: 'bb632e6' },
       staged: null,
       incompatible: null,
     });
@@ -1296,32 +1298,32 @@ test('renderer shows topbar upgrade button strictly on ready, displays diagnosti
   }
 
   // Incompatible: topbar stays silent, Settings card shows structured failure diagnostics
-  local.sb.__AGContextMeter.setHakimiUpgradeStateForTest({
+  local.sb.__AGContextMeter.setHajimiUpgradeStateForTest({
     ok: true,
     supported: true,
     status: 'incompatible',
     ready: false,
-    installed: { antigravityVersion: '2.34.0', hakimiCommitShort: 'bb632e6' },
+    installed: { antigravityVersion: '2.34.0', hajimiCommitShort: 'bb632e6' },
     staged: null,
     incompatible: {
       antigravityVersion: '2.35.1',
-      testedHakimiCommit: 'a'.repeat(40),
-      testedHakimiCommitShort: 'aaaaaaa',
+      testedHajimiCommit: 'a'.repeat(40),
+      testedHajimiCommitShort: 'aaaaaaa',
       failedStage: 'pack-asar',
       error: 'createWindow anchor changed',
     },
   });
   assert.equal(topbarBtn.hidden, true, 'Topbar button must remain hidden when stage-build failed');
   assert.equal(diagEl.hidden, false, 'Settings diagnostics box must show on incompatible');
-  assert.ok(local.shadow.getElementById('hakimi-upgrade-diag-body').textContent.includes('pack-asar'));
+  assert.ok(local.shadow.getElementById('hajimi-upgrade-diag-body').textContent.includes('pack-asar'));
 
   // Local dev: topbar stays silent, Settings offers force-sync main button
-  local.sb.__AGContextMeter.setHakimiUpgradeStateForTest({
+  local.sb.__AGContextMeter.setHajimiUpgradeStateForTest({
     ok: true,
     supported: true,
     status: 'local_dev',
     ready: false,
-    installed: { antigravityVersion: '2.34.0', hakimiCommitShort: '1234567' },
+    installed: { antigravityVersion: '2.34.0', hajimiCommitShort: '1234567' },
     staged: null,
     incompatible: null,
   });
@@ -1329,17 +1331,17 @@ test('renderer shows topbar upgrade button strictly on ready, displays diagnosti
   assert.equal(forceMainBtn.hidden, false);
 
   // Ready: topbar button and Settings install button light up
-  local.sb.__AGContextMeter.setHakimiUpgradeStateForTest({
+  local.sb.__AGContextMeter.setHajimiUpgradeStateForTest({
     ok: true,
     supported: true,
     status: 'ready',
     ready: true,
-    installed: { antigravityVersion: '2.34.0', hakimiCommitShort: 'bb632e6' },
+    installed: { antigravityVersion: '2.34.0', hajimiCommitShort: 'bb632e6' },
     staged: {
       targetAntigravityVersion: '2.35.1',
-      targetHakimiCommitShort: 'deadbee',
+      targetHajimiCommitShort: 'deadbee',
       antigravityChanged: true,
-      hakimiChanged: true,
+      hajimiChanged: true,
     },
     incompatible: null,
   });
@@ -1347,34 +1349,34 @@ test('renderer shows topbar upgrade button strictly on ready, displays diagnosti
   assert.equal(installBtn.hidden, false);
   assert.equal(cardEl.hidden, false);
 
-  // Version sync banner: stays hidden when hakimi > official (hakimiAhead: true), shows when official > hakimi (outdated: true)
+  // Version sync banner: stays hidden when hajimi > official (hajimiAhead: true), shows when official > hajimi (outdated: true)
   const syncBanner = local.shadow.getElementById('version-sync-banner');
-  local.sb.__mockVersionSync = { officialVersion: '2.34.0', hakimiVersion: '2.35.1', outdated: false, hakimiAhead: true };
+  local.sb.__mockVersionSync = { officialVersion: '2.34.0', hajimiVersion: '2.35.1', outdated: false, hajimiAhead: true };
   await local.sb.__AGContextMeter.refreshModulesForTest();
-  assert.equal(syncBanner.hidden, true, 'Version sync banner must stay hidden when Hakimi is ahead of local official app');
+  assert.equal(syncBanner.hidden, true, 'Version sync banner must stay hidden when Hajimi is ahead of local official app');
 
-  local.sb.__mockVersionSync = { officialVersion: '2.35.1', hakimiVersion: '2.34.0', outdated: true, hakimiAhead: false };
+  local.sb.__mockVersionSync = { officialVersion: '2.35.1', hajimiVersion: '2.34.0', outdated: true, hajimiAhead: false };
   await local.sb.__AGContextMeter.refreshModulesForTest();
-  assert.equal(syncBanner.hidden, false, 'Version sync banner must show when local official app is newer than Hakimi');
+  assert.equal(syncBanner.hidden, false, 'Version sync banner must show when local official app is newer than Hajimi');
 
   local.sb.__AGContextMeter.dispose();
 
   // Remote SSH window scenario: MUST hide BOTH topbar button and Settings card even if ready
   const remote = runRendererScenario({ isRemote: true });
-  remote.sb.__AGContextMeter.setHakimiUpgradeStateForTest({
+  remote.sb.__AGContextMeter.setHajimiUpgradeStateForTest({
     ok: true,
     supported: true,
     status: 'ready',
     ready: true,
-    installed: { antigravityVersion: '2.34.0', hakimiCommitShort: 'bb632e6' },
-    staged: { targetAntigravityVersion: '2.35.1', antigravityChanged: true, hakimiChanged: false },
+    installed: { antigravityVersion: '2.34.0', hajimiCommitShort: 'bb632e6' },
+    staged: { targetAntigravityVersion: '2.35.1', antigravityChanged: true, hajimiChanged: false },
   });
   assert.equal(remote.shadow.getElementById('btn-topbar-upgrade').hidden, true);
-  assert.equal(remote.shadow.getElementById('hakimi-upgrade-card').hidden, true);
+  assert.equal(remote.shadow.getElementById('hajimi-upgrade-card').hidden, true);
   remote.sb.__AGContextMeter.dispose();
 });
 
-test('hakimi-builder preserves original codesign identifier and strips ad-hoc 40-hex suffix', () => {
+test('hajimi-builder preserves original codesign identifier and strips ad-hoc 40-hex suffix', () => {
   assert.equal(
     builder.normalizeCodeSignIdentifier('language_server', 'language_server'),
     'language_server'
@@ -1409,10 +1411,10 @@ test('hakimi-builder preserves original codesign identifier and strips ad-hoc 40
   assert.equal(onError, 'language_server');
 
   // Default spawnSync fallback works cleanly without throwing ReferenceError on missing files
-  assert.equal(builder.extractCodeSignIdentifier('/tmp/__nonexistent_hakimi_ls__', 'language_server'), 'language_server');
+  assert.equal(builder.extractCodeSignIdentifier('/tmp/__nonexistent_hajimi_ls__', 'language_server'), 'language_server');
 
-  // Verify build-hakimi.sh passes --identifier "$LS_SIGN_ID" when signing language_server (both persistent cert and ad-hoc)
-  const buildSh = fs.readFileSync(path.join(__dirname, '..', 'build-hakimi.sh'), 'utf8');
+  // Verify build-hajimi.sh passes --identifier "$LS_SIGN_ID" when signing language_server (both persistent cert and ad-hoc)
+  const buildSh = fs.readFileSync(path.join(__dirname, '..', 'build-hajimi.sh'), 'utf8');
   assert.match(buildSh, /LS_SIGN_ID=/);
   assert.match(buildSh, /codesign --force --sign "\$id" --identifier "\$LS_SIGN_ID" --timestamp=none --options runtime --entitlements "\$ENT_LS" "\$STAGE_LS"/);
   assert.match(buildSh, /codesign --force --sign - --identifier "\$LS_SIGN_ID" --options runtime --entitlements "\$ENT_LS" "\$STAGE_LS"/);

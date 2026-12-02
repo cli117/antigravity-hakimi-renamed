@@ -400,7 +400,7 @@ function patchElfBinaryFile(filePath) {
   const input = fs.readFileSync(target);
   const res = patchElfBuffer(input);
   if (res.modified) {
-    const tmpPath = `${target}.hakimi_tmp.${process.pid}`;
+    const tmpPath = `${target}.hajimi_tmp.${process.pid}`;
     fs.writeFileSync(tmpPath, res.buffer);
     fs.chmodSync(tmpPath, 0o755);
     fs.renameSync(tmpPath, target);
@@ -689,7 +689,7 @@ def main():
         data[reg_off:reg_off+len(reg_bytes)] = reg_bytes
         changed = True
     if not analyze_only and changed:
-        tmp_path = f"{bin_path}.hakimi_tmp.{os.getpid()}"
+        tmp_path = f"{bin_path}.hajimi_tmp.{os.getpid()}"
         with open(tmp_path, "wb") as tf:
             tf.write(data)
         os.chmod(tmp_path, 0o755)
@@ -723,30 +723,30 @@ function buildRemoteAccountSwapHookShell(swap) {
   // POSIX sh compatible (dash/bash/ash), strict `set -u` safe, ZERO writes to stdout,
   // ZERO secrets in process argv (decoded strictly through shell builtin printf -> stdin).
   return `
-# --- Hakimi Remote SSH One-Shot Account Cold Swap ---
-hakimi_tok_b64='${swap.tokenJsonB64}'
-hakimi_tok_fp='${fp}'
-hakimi_agy_pid=
+# --- Hajimi Remote SSH One-Shot Account Cold Swap ---
+hajimi_tok_b64='${swap.tokenJsonB64}'
+hajimi_tok_fp='${fp}'
+hajimi_agy_pid=
 
-hakimi_remote_agy_cli_running() {
-  hakimi_agy_pid=
-  hakimi_proc_root="\${HAKIMI_TEST_PROC_ROOT:-/proc}"
-  for hakimi_p in "$hakimi_proc_root"/[0-9]*; do
-    [ -r "$hakimi_p/cmdline" ] || continue
-    hakimi_pid=\${hakimi_p##*/}
-    [ "$hakimi_pid" != "$$" ] || continue
-    hakimi_cmd=$({ tr '\\000' ' ' <"$hakimi_p/cmdline"; } 2>/dev/null) || continue
-    [ -n "$hakimi_cmd" ] || continue
-    hakimi_argv0=\${hakimi_cmd%% *}
-    case \${hakimi_argv0##*/} in
+hajimi_remote_agy_cli_running() {
+  hajimi_agy_pid=
+  hajimi_proc_root="\${HAJIMI_TEST_PROC_ROOT:-/proc}"
+  for hajimi_p in "$hajimi_proc_root"/[0-9]*; do
+    [ -r "$hajimi_p/cmdline" ] || continue
+    hajimi_pid=\${hajimi_p##*/}
+    [ "$hajimi_pid" != "$$" ] || continue
+    hajimi_cmd=$({ tr '\\000' ' ' <"$hajimi_p/cmdline"; } 2>/dev/null) || continue
+    [ -n "$hajimi_cmd" ] || continue
+    hajimi_argv0=\${hajimi_cmd%% *}
+    case \${hajimi_argv0##*/} in
       agy)
-        hakimi_agy_pid=$hakimi_pid
+        hajimi_agy_pid=$hajimi_pid
         return 0
         ;;
     esac
-    case " $hakimi_cmd " in
+    case " $hajimi_cmd " in
       *" --app_data_dir antigravity-cli "*|*" --app_data_dir=antigravity-cli "*)
-        hakimi_agy_pid=$hakimi_pid
+        hajimi_agy_pid=$hajimi_pid
         return 0
         ;;
     esac
@@ -754,55 +754,55 @@ hakimi_remote_agy_cli_running() {
   return 1
 }
 
-hakimi_check_remote_agy_cli() {
-  if hakimi_remote_agy_cli_running; then
-    hakimi_tok_b64=''
-    unset hakimi_tok_b64
-    agy_fail UNKNOWN "HAKIMI_REMOTE_AGY_CLI_RUNNING:$hakimi_agy_pid"
+hajimi_check_remote_agy_cli() {
+  if hajimi_remote_agy_cli_running; then
+    hajimi_tok_b64=''
+    unset hajimi_tok_b64
+    agy_fail UNKNOWN "HAJIMI_REMOTE_AGY_CLI_RUNNING:$hajimi_agy_pid"
   fi
 }
 
-hakimi_write_remote_token() {
-  hakimi_check_remote_agy_cli
-  hakimi_log="\${agy_datadir:-/tmp}/hakimi-patch.log"
+hajimi_write_remote_token() {
+  hajimi_check_remote_agy_cli
+  hajimi_log="\${agy_datadir:-/tmp}/hajimi-patch.log"
   mkdir -p "\${agy_datadir:-/tmp}" 2>/dev/null || true
-  hakimi_gem_dir="$HOME/.gemini"
-  mkdir -p "$hakimi_gem_dir" 2>>"$hakimi_log" || {
-    hakimi_tok_b64=''
-    unset hakimi_tok_b64
-    agy_fail UNKNOWN "HAKIMI_REMOTE_SWAP_WRITE_FAILED:cannot create $hakimi_gem_dir"
+  hajimi_gem_dir="$HOME/.gemini"
+  mkdir -p "$hajimi_gem_dir" 2>>"$hajimi_log" || {
+    hajimi_tok_b64=''
+    unset hajimi_tok_b64
+    agy_fail UNKNOWN "HAJIMI_REMOTE_SWAP_WRITE_FAILED:cannot create $hajimi_gem_dir"
   }
-  chmod 700 "$hakimi_gem_dir" 2>/dev/null || true
-  hakimi_tok_file="$hakimi_gem_dir/jetski-standalone-oauth-token"
-  hakimi_tok_tmp="$hakimi_gem_dir/.jetski-standalone-oauth-token.hakimi.$$"
-  rm -f "$hakimi_tok_tmp" 2>/dev/null || true
-  if printf '%s' "$hakimi_tok_b64" | base64 -d >"$hakimi_tok_tmp" 2>>"$hakimi_log" ||
-     printf '%s' "$hakimi_tok_b64" | base64 -D >"$hakimi_tok_tmp" 2>>"$hakimi_log" ||
-     (command -v python3 >/dev/null 2>&1 && printf '%s' "$hakimi_tok_b64" | python3 -c 'import base64,sys; open(sys.argv[1],"wb").write(base64.b64decode(sys.stdin.read()))' "$hakimi_tok_tmp" 2>>"$hakimi_log"); then
-    hakimi_first_ch=$(LC_ALL=C tr -d ' \\t\\r\\n' <"$hakimi_tok_tmp" 2>/dev/null | dd bs=1 count=1 2>/dev/null) || hakimi_first_ch=
-    if [ -s "$hakimi_tok_tmp" ] && [ "$hakimi_first_ch" = '{' ] &&
-       chmod 600 "$hakimi_tok_tmp" 2>>"$hakimi_log" &&
-       mv -f "$hakimi_tok_tmp" "$hakimi_tok_file" 2>>"$hakimi_log"; then
-      hakimi_xdg_cfg="\${XDG_CONFIG_HOME:-$HOME/.config}"
-      rm -f "$hakimi_xdg_cfg/Antigravity/credential-user-scope" 2>/dev/null || true
-      rm -f "$hakimi_gem_dir/cache/antigravity-keyring-unavailable" 2>/dev/null || true
-      printf '[hakimi-account] swapped remote token (fp=%s)\\n' "$hakimi_tok_fp" >>"$hakimi_log" 2>&1
-      hakimi_tok_b64=''
-      unset hakimi_tok_b64
+  chmod 700 "$hajimi_gem_dir" 2>/dev/null || true
+  hajimi_tok_file="$hajimi_gem_dir/jetski-standalone-oauth-token"
+  hajimi_tok_tmp="$hajimi_gem_dir/.jetski-standalone-oauth-token.hajimi.$$"
+  rm -f "$hajimi_tok_tmp" 2>/dev/null || true
+  if printf '%s' "$hajimi_tok_b64" | base64 -d >"$hajimi_tok_tmp" 2>>"$hajimi_log" ||
+     printf '%s' "$hajimi_tok_b64" | base64 -D >"$hajimi_tok_tmp" 2>>"$hajimi_log" ||
+     (command -v python3 >/dev/null 2>&1 && printf '%s' "$hajimi_tok_b64" | python3 -c 'import base64,sys; open(sys.argv[1],"wb").write(base64.b64decode(sys.stdin.read()))' "$hajimi_tok_tmp" 2>>"$hajimi_log"); then
+    hajimi_first_ch=$(LC_ALL=C tr -d ' \\t\\r\\n' <"$hajimi_tok_tmp" 2>/dev/null | dd bs=1 count=1 2>/dev/null) || hajimi_first_ch=
+    if [ -s "$hajimi_tok_tmp" ] && [ "$hajimi_first_ch" = '{' ] &&
+       chmod 600 "$hajimi_tok_tmp" 2>>"$hajimi_log" &&
+       mv -f "$hajimi_tok_tmp" "$hajimi_tok_file" 2>>"$hajimi_log"; then
+      hajimi_xdg_cfg="\${XDG_CONFIG_HOME:-$HOME/.config}"
+      rm -f "$hajimi_xdg_cfg/Antigravity/credential-user-scope" 2>/dev/null || true
+      rm -f "$hajimi_gem_dir/cache/antigravity-keyring-unavailable" 2>/dev/null || true
+      printf '[hajimi-account] swapped remote token (fp=%s)\\n' "$hajimi_tok_fp" >>"$hajimi_log" 2>&1
+      hajimi_tok_b64=''
+      unset hajimi_tok_b64
       return 0
     fi
   fi
-  rm -f "$hakimi_tok_tmp" 2>/dev/null || true
-  hakimi_tok_b64=''
-  unset hakimi_tok_b64
-  agy_fail UNKNOWN "HAKIMI_REMOTE_SWAP_WRITE_FAILED:failed to write remote oauth token file"
+  rm -f "$hajimi_tok_tmp" 2>/dev/null || true
+  hajimi_tok_b64=''
+  unset hajimi_tok_b64
+  agy_fail UNKNOWN "HAJIMI_REMOTE_SWAP_WRITE_FAILED:failed to write remote oauth token file"
 }
 
 agy_start() {
-  hakimi_write_remote_token
+  hajimi_write_remote_token
   AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1
   export AGY_CLI_FORCE_FILE_TOKEN_STORAGE
-  hakimi_orig_agy_start
+  hajimi_orig_agy_start
 }
 `;
 }
@@ -811,81 +811,81 @@ function buildRemoteBootstrapHookShell(options = {}) {
   const spec = 'v2|region=1';
   const pyB64 = Buffer.from(getRemotePythonPatcherSource(), 'utf8').toString('base64');
   const swap = options && options.swap ? options.swap : null;
-  const swapCheckLine = swap ? '\n  hakimi_check_remote_agy_cli' : '';
+  const swapCheckLine = swap ? '\n  hajimi_check_remote_agy_cli' : '';
   const swapBlock = swap ? buildRemoteAccountSwapHookShell(swap) : '';
 
   // POSIX sh compatible (dash/bash/ash), strict `set -u` safe, ZERO writes to stdout!
   return `
-# --- Hakimi Remote SSH Auto-Unlock (Region) ---
-hakimi_want_spec='${spec}'
-hakimi_py_b64='${pyB64}'
+# --- Hajimi Remote SSH Auto-Unlock (Region) ---
+hajimi_want_spec='${spec}'
+hajimi_py_b64='${pyB64}'
 
-hakimi_can_patch() {
+hajimi_can_patch() {
   command -v python3 >/dev/null 2>&1
 }
 
-hakimi_stamp_matches() {
-  hakimi_stf="$1.hakimi_stamp"
-  [ -f "$hakimi_stf" ] || return 1
-  hakimi_cur=$(cat "$hakimi_stf" 2>/dev/null) || return 1
-  [ "$hakimi_cur" = "$hakimi_want_spec" ]
+hajimi_stamp_matches() {
+  hajimi_stf="$1.hajimi_stamp"
+  [ -f "$hajimi_stf" ] || return 1
+  hajimi_cur=$(cat "$hajimi_stf" 2>/dev/null) || return 1
+  [ "$hajimi_cur" = "$hajimi_want_spec" ]
 }
 
-hakimi_skip_matches() {
-  hakimi_skf="$1.hakimi_skip"
-  [ -f "$hakimi_skf" ] || return 1
-  hakimi_sk=$(cat "$hakimi_skf" 2>/dev/null) || return 1
-  hakimi_sz=$(wc -c <"$1" 2>/dev/null | tr -d ' ') || hakimi_sz=0
-  [ "$hakimi_sk" = "$hakimi_want_spec|$hakimi_sz" ]
+hajimi_skip_matches() {
+  hajimi_skf="$1.hajimi_skip"
+  [ -f "$hajimi_skf" ] || return 1
+  hajimi_sk=$(cat "$hajimi_skf" 2>/dev/null) || return 1
+  hajimi_sz=$(wc -c <"$1" 2>/dev/null | tr -d ' ') || hajimi_sz=0
+  [ "$hajimi_sk" = "$hajimi_want_spec|$hajimi_sz" ]
 }
 
-hakimi_patch_bin() {
-  hakimi_target=$1
+hajimi_patch_bin() {
+  hajimi_target=$1
   [ -z "\${agy_serverpath:-}" ] || return 0
-  [ -f "$hakimi_target" ] || return 0
-  if hakimi_stamp_matches "$hakimi_target"; then
+  [ -f "$hajimi_target" ] || return 0
+  if hajimi_stamp_matches "$hajimi_target"; then
     return 0
   fi
-  if hakimi_skip_matches "$hakimi_target"; then
+  if hajimi_skip_matches "$hajimi_target"; then
     return 0
   fi
-  hakimi_log="\${agy_datadir:-/tmp}/hakimi-patch.log"
+  hajimi_log="\${agy_datadir:-/tmp}/hajimi-patch.log"
   mkdir -p "\${agy_datadir:-/tmp}" 2>/dev/null || true
-  if ! hakimi_can_patch; then
-    printf '[hakimi] python3 not found; skipping remote patch for %s\\n' "$hakimi_target" >>"$hakimi_log" 2>&1
+  if ! hajimi_can_patch; then
+    printf '[hajimi] python3 not found; skipping remote patch for %s\\n' "$hajimi_target" >>"$hajimi_log" 2>&1
     return 0
   fi
-  hakimi_py_file="\${agy_bindir:-/tmp}/.hakimi_patch.$$.py"
-  if printf '%s' "$hakimi_py_b64" | base64 -d >"$hakimi_py_file" 2>>"$hakimi_log" ||
-     python3 -c 'import base64,sys; open(sys.argv[1],"wb").write(base64.b64decode(sys.argv[2]))' "$hakimi_py_file" "$hakimi_py_b64" 2>>"$hakimi_log"; then
-    if python3 "$hakimi_py_file" "$hakimi_target" >>"$hakimi_log" 2>&1; then
-      printf '%s\\n' "$hakimi_want_spec" >"$hakimi_target.hakimi_stamp" 2>/dev/null || true
-      rm -f "$hakimi_target.hakimi_skip" 2>/dev/null || true
+  hajimi_py_file="\${agy_bindir:-/tmp}/.hajimi_patch.$$.py"
+  if printf '%s' "$hajimi_py_b64" | base64 -d >"$hajimi_py_file" 2>>"$hajimi_log" ||
+     python3 -c 'import base64,sys; open(sys.argv[1],"wb").write(base64.b64decode(sys.argv[2]))' "$hajimi_py_file" "$hajimi_py_b64" 2>>"$hajimi_log"; then
+    if python3 "$hajimi_py_file" "$hajimi_target" >>"$hajimi_log" 2>&1; then
+      printf '%s\\n' "$hajimi_want_spec" >"$hajimi_target.hajimi_stamp" 2>/dev/null || true
+      rm -f "$hajimi_target.hajimi_skip" 2>/dev/null || true
     else
-      hakimi_sz=$(wc -c <"$hakimi_target" 2>/dev/null | tr -d ' ') || hakimi_sz=0
-      printf '%s|%s\\n' "$hakimi_want_spec" "$hakimi_sz" >"$hakimi_target.hakimi_skip" 2>/dev/null || true
-      printf '[hakimi] patch failed (non-fatal) for %s\\n' "$hakimi_target" >>"$hakimi_log" 2>&1
+      hajimi_sz=$(wc -c <"$hajimi_target" 2>/dev/null | tr -d ' ') || hajimi_sz=0
+      printf '%s|%s\\n' "$hajimi_want_spec" "$hajimi_sz" >"$hajimi_target.hajimi_skip" 2>/dev/null || true
+      printf '[hajimi] patch failed (non-fatal) for %s\\n' "$hajimi_target" >>"$hajimi_log" 2>&1
     fi
   fi
-  rm -f "$hakimi_py_file" 2>/dev/null || true
+  rm -f "$hajimi_py_file" 2>/dev/null || true
   return 0
 }
 
-hakimi_maybe_replace_unpatched() {
+hajimi_maybe_replace_unpatched() {
   [ -z "\${agy_serverpath:-}" ] || return 0
   [ -z "\${agy_rep_pid:-}" ] || return 0
   [ "\${agy_attach_only:-0}" != 1 ] || return 0
-  hakimi_can_patch || return 0
+  hajimi_can_patch || return 0
   agy_read_disc || return 0
   agy_is_ls_pid "$agy_dpid" || return 0
-  hakimi_exe=$(readlink "/proc/$agy_dpid/exe" 2>/dev/null) || hakimi_exe=
-  if [ "$hakimi_exe" = "$agy_bin" ] && hakimi_stamp_matches "$agy_bin"; then
+  hajimi_exe=$(readlink "/proc/$agy_dpid/exe" 2>/dev/null) || hajimi_exe=
+  if [ "$hajimi_exe" = "$agy_bin" ] && hajimi_stamp_matches "$agy_bin"; then
     return 0
   fi
-  if [ "$hakimi_exe" = "$agy_bin" ] && hakimi_skip_matches "$agy_bin"; then
+  if [ "$hajimi_exe" = "$agy_bin" ] && hajimi_skip_matches "$agy_bin"; then
     return 0
   fi
-  # Running server is unpatched or uses an outdated Hakimi spec: trigger Antigravity's native locked replace flow
+  # Running server is unpatched or uses an outdated Hajimi spec: trigger Antigravity's native locked replace flow
   agy_rep_pid=$agy_dpid
   agy_rep_ver=$agy_dver
 }
@@ -898,7 +898,7 @@ agy_check_paths() {
     [ -O "$agy_f" ] ||
       agy_fail INSTALL_FAILED "$agy_f is not owned by you"
   done${swapCheckLine}
-  hakimi_maybe_replace_unpatched || true
+  hajimi_maybe_replace_unpatched || true
 }
 
 agy_prepare() {
@@ -908,7 +908,7 @@ agy_prepare() {
     mkdir -p "$agy_bindir" 2>/dev/null ||
       agy_fail INSTALL_FAILED "cannot create $agy_bindir"
     agy_install
-    hakimi_patch_bin "$agy_bin" || true
+    hajimi_patch_bin "$agy_bin" || true
   fi
 }
 ${swapBlock}`;
@@ -916,19 +916,19 @@ ${swapBlock}`;
 
 function decorateBootstrapScript(script, params = null) {
   if (typeof script !== 'string' || !script) return script;
-  const swapId = typeof params?.displace?.hakimiSwapId === 'string'
-    ? params.displace.hakimiSwapId.trim()
+  const swapId = typeof params?.displace?.hajimiSwapId === 'string'
+    ? params.displace.hajimiSwapId.trim()
     : '';
   const swap = swapId ? consumePendingRemoteAccountSwap(swapId) : null;
 
-  if (!swap && script.includes('hakimi_patch_bin()')) return script;
+  if (!swap && script.includes('hajimi_patch_bin()')) return script;
 
   let baseScript = script;
   if (swap) {
     if (!/\nagy_start\(\)\s*\{/.test(baseScript)) {
       throw new Error('bootstrapScript 缺少 agy_start() 锚点，已中止远端账号切换');
     }
-    baseScript = baseScript.replace(/\nagy_start\(\)\s*\{/, '\nhakimi_orig_agy_start() {');
+    baseScript = baseScript.replace(/\nagy_start\(\)\s*\{/, '\nhajimi_orig_agy_start() {');
   }
 
   const hookShell = buildRemoteBootstrapHookShell({ swap });
@@ -1116,7 +1116,7 @@ function getRemoteEntryForHost(hostId) {
 
 function parseRemoteAccountSwitchError(err) {
   const raw = String(err?.message || err || '').trim();
-  const agyMatch = raw.match(/HAKIMI_REMOTE_AGY_CLI_RUNNING:(\d+)/);
+  const agyMatch = raw.match(/HAJIMI_REMOTE_AGY_CLI_RUNNING:(\d+)/);
   if (agyMatch) {
     return {
       code: 'REMOTE_AGY_CLI_RUNNING',
@@ -1124,7 +1124,7 @@ function parseRemoteAccountSwitchError(err) {
       message: `检测到远端主机正在运行 agy CLI（PID: ${agyMatch[1]}），请先在远端退出 agy 后再切换账号`,
     };
   }
-  const writeMatch = raw.match(/HAKIMI_REMOTE_SWAP_WRITE_FAILED:([^\r\n]+)/);
+  const writeMatch = raw.match(/HAJIMI_REMOTE_SWAP_WRITE_FAILED:([^\r\n]+)/);
   if (writeMatch) {
     return {
       code: 'REMOTE_SWAP_WRITE_FAILED',
@@ -1225,7 +1225,7 @@ function prepareRemoteHostAccountSwitch(options = {}) {
         manager.showPage(entry, { state: 'restarting' });
       }
 
-      const displace = { kind: 'replace', server, hakimiSwapId: swapId };
+      const displace = { kind: 'replace', server, hajimiSwapId: swapId };
       let canPrompt = true;
       try {
         const sshAskpass = require('./remote/sshAskpass');

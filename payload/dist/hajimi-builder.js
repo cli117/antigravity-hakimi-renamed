@@ -6,15 +6,15 @@
  * single-slot clean-base cache manager, sandbox stage-builder, and orphan GC.
  *
  * Used by BOTH:
- * - In-app `hakimi-updater.js` (via `ELECTRON_RUN_AS_NODE=1` child worker or direct calls)
- * - CLI `build-hakimi.sh --fetch-latest`
+ * - In-app `hajimi-updater.js` (via `ELECTRON_RUN_AS_NODE=1` child worker or direct calls)
+ * - CLI `build-hajimi.sh --fetch-latest`
  *
  * Security invariants:
  * - Never writes, patches, or signs `/Applications/Antigravity.app` or `.orig`.
  * - Verifies official Antigravity zip SHA-512 and Google LLC Developer ID code signature
  *   (`TeamIdentifier=EQHXZ8M8AV`, `Identifier=com.google.antigravity`) before staging.
  * - Enforces strict single-slot clean-base zip cache (at most 1 zip matching installed version).
- * - Immediately cleans ephemeral Hakimi source tarballs and failed staging directories.
+ * - Immediately cleans ephemeral Hajimi source tarballs and failed staging directories.
  */
 
 const crypto = require('crypto');
@@ -25,8 +25,8 @@ const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 
 const asarEngine = require('./asar-engine');
-const hakimiCodesign = require('./hakimi-codesign');
-const upgradeHelper = require('./hakimi-upgrade-helper');
+const hajimiCodesign = require('./hajimi-codesign');
+const upgradeHelper = require('./hajimi-upgrade-helper');
 
 const DEFAULT_OFFICIAL_FEED_URL =
   'https://antigravity-hub-auto-updater-974169037036.us-central1.run.app/manifest/';
@@ -36,7 +36,7 @@ const GITHUB_BRANCH = 'main';
 const GOOGLE_TEAM_ID = 'EQHXZ8M8AV';
 const GOOGLE_BUNDLE_ID = 'com.google.antigravity';
 const GOOGLE_AUTHORITY = 'Developer ID Application: Google LLC (EQHXZ8M8AV)';
-const BUILD_META_FILENAME = 'hakimi-build-meta.json';
+const BUILD_META_FILENAME = 'hajimi-build-meta.json';
 const CLEAN_BASE_META_FILENAME = 'clean-base-meta.json';
 const UPDATER_STATE_FILENAME = 'state.json';
 const SHA40_RE = /^[0-9a-f]{40}$/i;
@@ -178,7 +178,7 @@ function resolveOfficialFeedUrl(appBundlePath) {
   if (process.resourcesPath) {
     candidates.push(path.join(process.resourcesPath, 'app-update.yml'));
   }
-  candidates.push(path.join(asarEngine.getHakimiAppPath(), 'Contents', 'Resources', 'app-update.yml'));
+  candidates.push(path.join(asarEngine.getHajimiAppPath(), 'Contents', 'Resources', 'app-update.yml'));
   candidates.push('/Applications/Antigravity.app/Contents/Resources/app-update.yml');
 
   for (const ymlPath of candidates) {
@@ -336,7 +336,7 @@ function defaultHttpRequest(targetUrl, options = {}) {
         parsed,
         {
           headers: {
-            'User-Agent': 'antigravity-hakimi-renamed-updater',
+            'User-Agent': 'antigravity-hajimi-renamed-updater',
             ...(options.headers || {}),
           },
           timeout: timeoutMs,
@@ -747,7 +747,7 @@ function parseGitUploadPackBranchSha(rawText, branch = GITHUB_BRANCH) {
   return m ? m[1].toLowerCase() : '';
 }
 
-async function checkHakimiMainUpdate(options = {}) {
+async function checkHajimiMainUpdate(options = {}) {
   const owner = options.githubOwner || GITHUB_OWNER;
   const repo = options.githubRepo || GITHUB_REPO;
   const branch = options.githubBranch || GITHUB_BRANCH;
@@ -755,7 +755,7 @@ async function checkHakimiMainUpdate(options = {}) {
   const httpImpl = options.httpRequest || defaultHttpRequest;
   const timeoutMs = options.timeoutMs || DEFAULT_HTTP_TIMEOUT_MS;
   const webHeaders = {
-    'User-Agent': 'antigravity-hakimi-renamed-updater',
+    'User-Agent': 'antigravity-hajimi-renamed-updater',
   };
 
   // Query public github.com web endpoints instead of api.github.com so checks never hit
@@ -968,7 +968,7 @@ async function checkHakimiMainUpdate(options = {}) {
   };
 }
 
-async function downloadAndExtractHakimiTarball({ sha, destTmpDir }, options = {}) {
+async function downloadAndExtractHajimiTarball({ sha, destTmpDir }, options = {}) {
   const cleanSha = String(sha || '').trim();
   if (!SHA40_RE.test(cleanSha)) {
     throw new Error(`非法 GitHub commit SHA: ${cleanSha}`);
@@ -980,7 +980,7 @@ async function downloadAndExtractHakimiTarball({ sha, destTmpDir }, options = {}
 
   const workDir = path.resolve(String(destTmpDir));
   fs.mkdirSync(workDir, { recursive: true });
-  const tarPath = path.join(workDir, `hakimi-${cleanSha.slice(0, 12)}.tar.gz`);
+  const tarPath = path.join(workDir, `hajimi-${cleanSha.slice(0, 12)}.tar.gz`);
   const extractDir = path.join(workDir, 'src');
   fs.mkdirSync(extractDir, { recursive: true });
 
@@ -1007,7 +1007,7 @@ async function downloadAndExtractHakimiTarball({ sha, destTmpDir }, options = {}
     .map((d) => path.join(extractDir, d.name));
   const repoRoot = dirs.find(
     (d) =>
-      fs.existsSync(path.join(d, 'scripts', 'pack-hakimi-asar.js')) &&
+      fs.existsSync(path.join(d, 'scripts', 'pack-hajimi-asar.js')) &&
       fs.existsSync(path.join(d, 'payload', 'dist', 'meter-region-unlock.js'))
   );
   if (!repoRoot) {
@@ -1028,14 +1028,14 @@ function readBundleShortVersion(plistPath) {
 }
 
 function readInstalledBuildMeta(appBundlePath) {
-  const bundle = appBundlePath ? path.resolve(String(appBundlePath)) : asarEngine.getHakimiAppPath();
+  const bundle = appBundlePath ? path.resolve(String(appBundlePath)) : asarEngine.getHajimiAppPath();
   const plistPath = path.join(bundle, 'Contents', 'Info.plist');
   const metaPath = path.join(bundle, 'Contents', 'Resources', BUILD_META_FILENAME);
   const plistVersion = readBundleShortVersion(plistPath);
   const res = upgradeHelper.readJsonFileSafe(metaPath, null);
   const parsed = res.ok && res.data && typeof res.data === 'object' ? res.data : {};
-  const hakimiCommit = typeof parsed.hakimiCommit === 'string' && SHA40_RE.test(parsed.hakimiCommit.trim())
-    ? parsed.hakimiCommit.trim()
+  const hajimiCommit = typeof parsed.hajimiCommit === 'string' && SHA40_RE.test(parsed.hajimiCommit.trim())
+    ? parsed.hajimiCommit.trim()
     : null;
   const rawHomeDir = typeof parsed.homeDirName === 'string' ? parsed.homeDirName.trim() : '';
   const homeDirName = asarEngine.HOME_DIR_NAME_RE.test(rawHomeDir)
@@ -1044,10 +1044,10 @@ function readInstalledBuildMeta(appBundlePath) {
   return {
     schemaVersion: 1,
     antigravityVersion: plistVersion || parsed.antigravityVersion || null,
-    hakimiVersion: parsed.hakimiVersion || null,
-    hakimiCommit,
-    hakimiCommitShort: hakimiCommit ? hakimiCommit.slice(0, 7) : (parsed.hakimiCommitShort || null),
-    hakimiCommitDate: parsed.hakimiCommitDate || null,
+    hajimiVersion: parsed.hajimiVersion || null,
+    hajimiCommit,
+    hajimiCommitShort: hajimiCommit ? hajimiCommit.slice(0, 7) : (parsed.hajimiCommitShort || null),
+    hajimiCommitDate: parsed.hajimiCommitDate || null,
     gitDirty: Boolean(parsed.gitDirty),
     sourceKind: parsed.sourceKind || 'unknown',
     homeDirName,
@@ -1059,17 +1059,17 @@ function writeBuildMeta(appBundlePath, meta = {}) {
   const bundle = path.resolve(String(appBundlePath));
   asarEngine.assertNotOfficialAntigravityApp(bundle, '写入构建回执');
   const metaPath = path.join(bundle, 'Contents', 'Resources', BUILD_META_FILENAME);
-  const commit = typeof meta.hakimiCommit === 'string' && SHA40_RE.test(meta.hakimiCommit.trim())
-    ? meta.hakimiCommit.trim()
+  const commit = typeof meta.hajimiCommit === 'string' && SHA40_RE.test(meta.hajimiCommit.trim())
+    ? meta.hajimiCommit.trim()
     : null;
   const homeDirName = asarEngine.normalizeHomeDirName(meta.homeDirName, asarEngine.DEFAULT_HOME_DIR_NAME);
   const payload = {
     schemaVersion: 1,
     antigravityVersion: meta.antigravityVersion || readBundleShortVersion(path.join(bundle, 'Contents', 'Info.plist')) || null,
-    hakimiVersion: meta.hakimiVersion || null,
-    hakimiCommit: commit,
-    hakimiCommitShort: commit ? commit.slice(0, 7) : null,
-    hakimiCommitDate: meta.hakimiCommitDate || null,
+    hajimiVersion: meta.hajimiVersion || null,
+    hajimiCommit: commit,
+    hajimiCommitShort: commit ? commit.slice(0, 7) : null,
+    hajimiCommitDate: meta.hajimiCommitDate || null,
     gitDirty: Boolean(meta.gitDirty),
     sourceKind: meta.sourceKind || 'official-local',
     homeDirName,
@@ -1121,7 +1121,8 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
     const plistObj = JSON.parse(jsonText);
     plistObj.CFBundleIdentifier = asarEngine.DEFAULT_BUNDLE_ID;
     plistObj.CFBundleName = asarEngine.DEFAULT_APP_NAME;
-    plistObj.CFBundleDisplayName = asarEngine.DEFAULT_APP_NAME;
+    plistObj.CFBundleDisplayName = asarEngine.DEFAULT_BUNDLE_DISPLAY_NAME;
+    plistObj.LSHasLocalizedDisplayName = true;
     plistObj.CFBundleExecutable = asarEngine.DEFAULT_EXECUTABLE_NAME;
     if (Array.isArray(plistObj.CFBundleURLTypes) && plistObj.CFBundleURLTypes.length > 0) {
       let replaced = false;
@@ -1129,7 +1130,7 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
         if (!entry || typeof entry !== 'object') continue;
         if (
           Array.isArray(entry.CFBundleURLSchemes) &&
-          entry.CFBundleURLSchemes.some((s) => String(s).toLowerCase() === 'antigravity')
+          entry.CFBundleURLSchemes.some((s) => ['antigravity', asarEngine.DEFAULT_URL_SCHEME].includes(String(s).toLowerCase()))
         ) {
           entry.CFBundleURLName = asarEngine.DEFAULT_APP_NAME;
           entry.CFBundleURLSchemes = [asarEngine.DEFAULT_URL_SCHEME];
@@ -1156,6 +1157,7 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
       plistObj.ElectronAsarIntegrity = {};
     }
     plistObj.ElectronAsarIntegrity['Resources/app.asar'] = {
+      ...plistObj.ElectronAsarIntegrity['Resources/app.asar'],
       algorithm: 'SHA256',
       hash: newAsarHash,
     };
@@ -1176,7 +1178,12 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
   let xml = fs.readFileSync(plistPath, 'utf8');
   xml = upsertPlistStringXml(xml, 'CFBundleIdentifier', asarEngine.DEFAULT_BUNDLE_ID);
   xml = upsertPlistStringXml(xml, 'CFBundleName', asarEngine.DEFAULT_APP_NAME);
-  xml = upsertPlistStringXml(xml, 'CFBundleDisplayName', asarEngine.DEFAULT_APP_NAME);
+  xml = upsertPlistStringXml(xml, 'CFBundleDisplayName', asarEngine.DEFAULT_BUNDLE_DISPLAY_NAME);
+  const localizedNameFlag = '<key>LSHasLocalizedDisplayName</key><true/>';
+  const existingFlag = /<key>\s*LSHasLocalizedDisplayName\s*<\/key>\s*<(?:true|false)\s*\/>/;
+  xml = existingFlag.test(xml)
+    ? xml.replace(existingFlag, localizedNameFlag)
+    : xml.replace(/<\/dict>\s*<\/plist>/, localizedNameFlag + '</dict></plist>');
   xml = upsertPlistStringXml(xml, 'CFBundleExecutable', asarEngine.DEFAULT_EXECUTABLE_NAME);
   const urlSchemesRe = /(<key>\s*CFBundleURLSchemes\s*<\/key>\s*<array>[\s\S]*?<string>)antigravity(<\/string>)/i;
   if (urlSchemesRe.test(xml)) {
@@ -1199,6 +1206,37 @@ function updateInfoPlistIntegrity(plistPath, newAsarHash, usingCustomIcon, optio
     xml = xml.replace(/<key>\s*CFBundleIconName\s*<\/key>\s*<string>[^<]*<\/string>\s*/g, '');
   }
   fs.writeFileSync(plistPath, xml, 'utf8');
+}
+
+function updateAppBundleInfo(appPath, asarHash, usingCustomIcon, options = {}) {
+  const execImpl = options.execFileSync || execFileSync;
+  const contents = path.join(appPath, 'Contents');
+  updateInfoPlistIntegrity(path.join(contents, 'Info.plist'), asarHash, usingCustomIcon, options);
+
+  const resources = path.join(contents, 'Resources');
+  const localizations = new Set(['en.lproj', 'zh-Hans.lproj', 'zh-Hant.lproj']);
+  for (const entry of fs.readdirSync(resources, { withFileTypes: true })) {
+    if (entry.isDirectory() && entry.name.endsWith('.lproj')) localizations.add(entry.name);
+  }
+  for (const localization of localizations) {
+    const stringsPath = path.join(resources, localization, 'InfoPlist.strings');
+    asarEngine.assertNotOfficialAntigravityApp(stringsPath, '更新本地化应用名');
+    const name = /^zh(?:[_.-]|$)/i.test(localization) ? '哈基米' : asarEngine.DEFAULT_APP_NAME;
+    let strings = {};
+    if (fs.existsSync(stringsPath)) {
+      // Apple's parser accepts upstream text (including UTF-16), XML and binary strings tables.
+      strings = JSON.parse(execImpl('/usr/bin/plutil', ['-convert', 'json', '-o', '-', stringsPath], { encoding: 'utf8' }));
+      if (strings.CFBundleName === name && strings.CFBundleDisplayName === name) continue;
+    }
+    strings.CFBundleName = name;
+    strings.CFBundleDisplayName = name;
+    const entries = Object.entries(strings).map(([key, value]) =>
+      `  <key>${escapeXmlText(key)}</key><string>${escapeXmlText(value)}</string>`
+    );
+    const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<plist version="1.0"><dict>', ...entries, '</dict></plist>', ''];
+    fs.mkdirSync(path.dirname(stringsPath), { recursive: true });
+    fs.writeFileSync(stringsPath, xml.join('\n'), 'utf8');
+  }
 }
 
 function updateHelperInfoPlist(plistPath, fields = {}, options = {}) {
@@ -1258,7 +1296,7 @@ function readHelperPlistBasic(plistPath, options = {}) {
 
 /**
  * Rebrand all Electron Helper .app bundles under `<app>/Contents/Frameworks/`
- * (e.g. `Antigravity Helper*.app` -> `Hakimi Helper*.app`), updating bundle dir,
+ * (e.g. `Antigravity Helper*.app` -> `Hajimi Helper*.app`), updating bundle dir,
  * Mach-O executable name (with fresh inode for Apple Silicon cs_blob safety),
  * and Info.plist metadata (`CFBundleName`, `CFBundleDisplayName`,
  * `CFBundleExecutable`, `CFBundleIdentifier`).
@@ -1381,7 +1419,7 @@ function rebrandHelperBundles(appBundlePath, options = {}) {
 
 /**
  * Rename the outer Electron launcher binary under `<app>/Contents/MacOS/`
- * (e.g. `Antigravity` -> `Hakimi`) with a fresh inode for Apple Silicon `cs_blob`
+ * (e.g. `Antigravity` -> `Hajimi`) with a fresh inode for Apple Silicon `cs_blob`
  * safety, remove the legacy executable name if changed, and sync `CFBundleExecutable`
  * in `Contents/Info.plist`.
  */
@@ -1481,11 +1519,11 @@ function extractEntitlements(targetPath, fallbackXml, execImpl = execFileSync) {
 }
 
 function normalizeCodeSignIdentifier(rawIdentifier, fallbackIdentifier = null) {
-  return hakimiCodesign.normalizeCodeSignIdentifier(rawIdentifier, fallbackIdentifier);
+  return hajimiCodesign.normalizeCodeSignIdentifier(rawIdentifier, fallbackIdentifier);
 }
 
 function extractCodeSignIdentifier(targetPath, fallbackIdentifier = null, spawnImpl = spawnSync) {
-  return hakimiCodesign.extractCodeSignIdentifier(targetPath, fallbackIdentifier, spawnImpl);
+  return hajimiCodesign.extractCodeSignIdentifier(targetPath, fallbackIdentifier, spawnImpl);
 }
 
 function cloneAppBundle(srcAppPath, destAppPath, execImpl = execFileSync) {
@@ -1505,17 +1543,17 @@ function cloneAppBundle(srcAppPath, destAppPath, execImpl = execFileSync) {
  * Full sandbox stage-build with structured per-stage failure reporting.
  * Always deletes `stageDir` immediately if any stage fails.
  */
-function stageBuildHakimiApp(spec = {}, options = {}) {
+function stageBuildHajimiApp(spec = {}, options = {}) {
   const execImpl = options.execFileSync || execFileSync;
   const sourceAppPath = path.resolve(String(spec.sourceAppPath || ''));
   const stageDir = path.resolve(String(spec.stageDir || ''));
   const targetInstalledAppPath = spec.targetInstalledAppPath
     ? path.resolve(String(spec.targetInstalledAppPath))
-    : asarEngine.getHakimiAppPath();
+    : asarEngine.getHajimiAppPath();
   const patcherRoot = spec.patcherRoot ? path.resolve(String(spec.patcherRoot)) : null;
 
   asarEngine.assertNotOfficialAntigravityApp(stageDir, '创建沙盒目录');
-  const stageAppPath = path.join(stageDir, path.basename(targetInstalledAppPath) || 'hakimi.app');
+  const stageAppPath = path.join(stageDir, path.basename(targetInstalledAppPath) || 'hajimi.app');
   asarEngine.assertNotOfficialAntigravityApp(stageAppPath, '构建沙盒应用');
 
   let currentStage = 'preflight';
@@ -1548,7 +1586,6 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
 
     const stageLs = path.join(stageAppPath, 'Contents', 'Resources', 'bin', 'language_server');
     const stageAsar = path.join(stageAppPath, 'Contents', 'Resources', 'app.asar');
-    const stagePlist = path.join(stageAppPath, 'Contents', 'Info.plist');
 
     // Stage 2: Extract official entitlements & signing identifier before mutating binaries
     currentStage = 'entitlements';
@@ -1615,10 +1652,10 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
     // Stage 5: Repack app.asar (utils + preload + SSH + updater wrapper + payload)
     currentStage = 'pack-asar';
     const packerMod = patcherRoot
-      ? require(path.join(patcherRoot, 'scripts', 'pack-hakimi-asar.js'))
-      : require('./hakimi-asar-packer');
+      ? require(path.join(patcherRoot, 'scripts', 'pack-hajimi-asar.js'))
+      : require('./hajimi-asar-packer');
     const payloadDistDir = patcherRoot ? path.join(patcherRoot, 'payload', 'dist') : __dirname;
-    const packRes = packerMod.packHakimiAsar({
+    const packRes = packerMod.packHajimiAsar({
       srcAsar,
       destAsar: stageAsar,
       payloadDistDir,
@@ -1632,7 +1669,7 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
 
     // Stage 6: Update Info.plist ASAR integrity hash & write build metadata receipt
     currentStage = 'info-plist';
-    updateInfoPlistIntegrity(stagePlist, packRes.sha256, usingCustomIcon, options);
+    updateAppBundleInfo(stageAppPath, packRes.sha256, usingCustomIcon, options);
 
     // Stage 6.5: Rebrand nested Electron Helper .app bundles & executables
     currentStage = 'rebrand-helpers';
@@ -1646,22 +1683,22 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
     });
 
     currentStage = 'build-meta';
-    let hakimiVersion = spec.hakimiVersion || null;
-    if (!hakimiVersion && patcherRoot && fs.existsSync(path.join(patcherRoot, 'package.json'))) {
+    let hajimiVersion = spec.hajimiVersion || null;
+    if (!hajimiVersion && patcherRoot && fs.existsSync(path.join(patcherRoot, 'package.json'))) {
       try {
-        hakimiVersion = JSON.parse(fs.readFileSync(path.join(patcherRoot, 'package.json'), 'utf8')).version || null;
+        hajimiVersion = JSON.parse(fs.readFileSync(path.join(patcherRoot, 'package.json'), 'utf8')).version || null;
       } catch {}
     }
-    if (!hakimiVersion) {
+    if (!hajimiVersion) {
       try {
-        hakimiVersion = require('./modules-config').PROJECT_VERSION || null;
+        hajimiVersion = require('./modules-config').PROJECT_VERSION || null;
       } catch {}
     }
     const buildMeta = writeBuildMeta(stageAppPath, {
       antigravityVersion: sourceVersion,
-      hakimiVersion,
-      hakimiCommit: spec.hakimiCommit || null,
-      hakimiCommitDate: spec.hakimiCommitDate || null,
+      hajimiVersion,
+      hajimiCommit: spec.hajimiCommit || null,
+      hajimiCommitDate: spec.hajimiCommitDate || null,
       gitDirty: Boolean(spec.gitDirty),
       sourceKind: spec.sourceKind || 'official-feed',
       homeDirName,
@@ -1681,9 +1718,9 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
     if (options.skipCodesign !== true && process.platform === 'darwin') {
       const codesignMod =
         options.codesignModule ||
-        (patcherRoot && fs.existsSync(path.join(patcherRoot, 'payload', 'dist', 'hakimi-codesign.js'))
-          ? require(path.join(patcherRoot, 'payload', 'dist', 'hakimi-codesign.js'))
-          : hakimiCodesign);
+        (patcherRoot && fs.existsSync(path.join(patcherRoot, 'payload', 'dist', 'hajimi-codesign.js'))
+          ? require(path.join(patcherRoot, 'payload', 'dist', 'hajimi-codesign.js'))
+          : hajimiCodesign);
       signingResult = codesignMod.signAndVerifyTargets(
         {
           stageAppPath,
@@ -1730,8 +1767,8 @@ function stageBuildHakimiApp(spec = {}, options = {}) {
       stageDir,
       stagedAppPath: stageAppPath,
       antigravityVersion: sourceVersion,
-      hakimiVersion: buildMeta.hakimiVersion,
-      hakimiCommit: buildMeta.hakimiCommit,
+      hajimiVersion: buildMeta.hajimiVersion,
+      hajimiCommit: buildMeta.hajimiCommit,
       homeDirName: buildMeta.homeDirName,
       asarSha256: packRes.sha256,
       usingCustomIcon,
@@ -1769,10 +1806,10 @@ function cleanupOrphanUpdaterArtifacts(options = {}) {
   const paths = getUpdaterPaths(options);
   const targetAppPath = options.targetAppPath
     ? path.resolve(String(options.targetAppPath))
-    : asarEngine.getHakimiAppPath();
+    : asarEngine.getHajimiAppPath();
   const installedMeta = options.installedMeta || readInstalledBuildMeta(targetAppPath);
   const installedVersion = installedMeta?.antigravityVersion || '';
-  const installedCommit = installedMeta?.hakimiCommit || '';
+  const installedCommit = installedMeta?.hajimiCommit || '';
 
   const report = {
     cleanedTmp: [],
@@ -1838,8 +1875,8 @@ function cleanupOrphanUpdaterArtifacts(options = {}) {
     const alreadyInstalled =
       Boolean(installedVersion) &&
       persisted.staged.targetAntigravityVersion === installedVersion &&
-      (!persisted.staged.targetHakimiCommit ||
-        (installedCommit && persisted.staged.targetHakimiCommit.toLowerCase() === installedCommit.toLowerCase()));
+      (!persisted.staged.targetHajimiCommit ||
+        (installedCommit && persisted.staged.targetHajimiCommit.toLowerCase() === installedCommit.toLowerCase()));
     if (!alreadyInstalled && stagedApp && fs.existsSync(stagedApp)) {
       activeStagingDirName = path.basename(stagedRoot);
     } else if (persisted) {
@@ -1968,7 +2005,7 @@ async function runCli(argv = process.argv.slice(2)) {
     const resultOut = getArg('--result-out');
     if (!specPath) throw new Error('Missing --spec');
     const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
-    const res = stageBuildHakimiApp(spec);
+    const res = stageBuildHajimiApp(spec);
     if (resultOut) {
       fs.mkdirSync(path.dirname(path.resolve(resultOut)), { recursive: true });
       fs.writeFileSync(path.resolve(resultOut), JSON.stringify(res, null, 2), 'utf8');
@@ -1976,6 +2013,13 @@ async function runCli(argv = process.argv.slice(2)) {
       process.stdout.write(JSON.stringify(res) + '\n');
     }
     if (!res.ok) process.exitCode = 1;
+    return;
+  }
+
+  if (cmd === 'update-app-info') {
+    const appPath = getArg('--app');
+    if (!appPath) throw new Error('Missing --app');
+    updateAppBundleInfo(appPath, getArg('--asar-hash'), argv.includes('--custom-icon'));
     return;
   }
 
@@ -2010,9 +2054,9 @@ async function runCli(argv = process.argv.slice(2)) {
     if (!appPath) throw new Error('Missing --app');
     const meta = writeBuildMeta(appPath, {
       antigravityVersion: getArg('--ag-version') || undefined,
-      hakimiVersion: getArg('--hakimi-version') || undefined,
-      hakimiCommit: getArg('--commit') || undefined,
-      hakimiCommitDate: getArg('--commit-date') || undefined,
+      hajimiVersion: getArg('--hajimi-version') || undefined,
+      hajimiCommit: getArg('--commit') || undefined,
+      hajimiCommitDate: getArg('--commit-date') || undefined,
       gitDirty: getArg('--dirty') === '1' || getArg('--dirty') === 'true',
       sourceKind: getArg('--source-kind') || 'official-local',
       homeDirName: getArg('--home-dir') || undefined,
@@ -2062,8 +2106,8 @@ module.exports = {
   acquireOfficialVerifiedZip,
   verifyOfficialGoogleBundleSignature,
   extractOfficialZipAndVerify,
-  checkHakimiMainUpdate,
-  downloadAndExtractHakimiTarball,
+  checkHajimiMainUpdate,
+  downloadAndExtractHajimiTarball,
   readBundleShortVersion,
   readInstalledBuildMeta,
   writeBuildMeta,
@@ -2075,6 +2119,6 @@ module.exports = {
   normalizeCodeSignIdentifier,
   extractCodeSignIdentifier,
   cloneAppBundle,
-  stageBuildHakimiApp,
+  stageBuildHajimiApp,
   cleanupOrphanUpdaterArtifacts,
 };

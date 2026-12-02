@@ -355,14 +355,14 @@ function extractX64RodataRefs(buf, fnStart, fnEnd, textVA, textOff, vaToFileOff)
  * sandbox policy anchors without modifying any prompt strings.
  */
 function analyzeHomeDirInBinary(buf, container, options = {}) {
-  const targetName = String(options.homeDirName || '.hakimi').trim();
+  const targetName = String(options.homeDirName || '.hajimi').trim();
   if (!HOME_DIR_NAME_RE.test(targetName)) {
     return {
       ok: false,
       status: 'invalid_target',
       code: 'INVALID_HOME_DIR_NAME',
       targetName,
-      error: `无效数据根目录名 "${targetName}"（必须为 7 字节 dotdir，如 .hakimi 或 .gemini）`,
+      error: `无效数据根目录名 "${targetName}"（必须为 7 字节 dotdir，如 .hajimi 或 .gemini）`,
     };
   }
 

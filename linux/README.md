@@ -1,4 +1,4 @@
-# hakimi-linux
+# hajimi-linux
 
 Linux 版 Antigravity 地区解锁工具，作用于两类 ELF64 二进制：
 
@@ -19,22 +19,22 @@ Linux 版 Antigravity 地区解锁工具，作用于两类 ELF64 二进制：
 
 ```bash
 # 只读检查（默认命令）
-python3 linux/hakimi-linux.py
+python3 linux/hajimi-linux.py
 # 或
-bash linux/hakimi-linux.sh status
+bash linux/hajimi-linux.sh status
 
 # 备份并解锁所有目标
-python3 linux/hakimi-linux.py patch
+python3 linux/hajimi-linux.py patch
 
 # 只看会改哪些字节，不写入
-python3 linux/hakimi-linux.py patch --dry-run
+python3 linux/hajimi-linux.py patch --dry-run
 
 # 从备份还原
-python3 linux/hakimi-linux.py restore
+python3 linux/hajimi-linux.py restore
 
 # 只处理指定文件
-python3 linux/hakimi-linux.py patch --binary ~/.local/bin/agy
-python3 linux/hakimi-linux.py patch --glob '~/.antigravity-hub-server/bin/*/language_server'
+python3 linux/hajimi-linux.py patch --binary ~/.local/bin/agy
+python3 linux/hajimi-linux.py patch --glob '~/.antigravity-hub-server/bin/*/language_server'
 ```
 
 `status` 退出码：全部目标已解锁返回 `0`，存在未解锁/失败/未发现目标返回 `1`，
@@ -58,8 +58,8 @@ python3 linux/hakimi-linux.py patch --glob '~/.antigravity-hub-server/bin/*/lang
 
 ## 备份与还原
 
-- 状态目录：`$HAKIMI_LINUX_STATE_DIR`，默认 `$XDG_STATE_HOME/hakimi-linux`
-  （通常是 `~/.local/state/hakimi-linux`）。
+- 状态目录：`$HAJIMI_LINUX_STATE_DIR`，默认 `$XDG_STATE_HOME/hajimi-linux`
+  （通常是 `~/.local/state/hajimi-linux`）。
 - 首次 `patch` 前会把原文件复制到 `backups/<文件名>.<sha12>.orig`，
   并写入 `backups/manifest.json`（原文件 / 补丁后 SHA-256、时间、架构）。
 - `restore` 会校验当前文件仍是补丁后的 SHA-256 再还原；如果文件已被
@@ -74,17 +74,17 @@ python3 linux/hakimi-linux.py patch --glob '~/.antigravity-hub-server/bin/*/lang
 用户定时器：
 
 ```bash
-python3 linux/hakimi-linux.py install-timer              # 默认每 10 分钟检查
-python3 linux/hakimi-linux.py install-timer --interval-minutes 30
-python3 linux/hakimi-linux.py timer-status
-python3 linux/hakimi-linux.py uninstall-timer
+python3 linux/hajimi-linux.py install-timer              # 默认每 10 分钟检查
+python3 linux/hajimi-linux.py install-timer --interval-minutes 30
+python3 linux/hajimi-linux.py timer-status
+python3 linux/hajimi-linux.py uninstall-timer
 ```
 
 定时器执行 `patch --quiet`，已打过补丁的文件会直接跳过。若当前会话没有
 systemd 用户总线，命令会打印等价 cron 行，可自行加入 `crontab -e`：
 
 ```cron
-*/10 * * * * /usr/bin/env python3 /path/to/linux/hakimi-linux.py patch --quiet
+*/10 * * * * /usr/bin/env python3 /path/to/linux/hajimi-linux.py patch --quiet
 ```
 
 ---
@@ -108,4 +108,4 @@ Linux 上替换正在运行的可执行文件不会影响已启动进程（旧 i
 - `unlock/agy-cli/agy-patch.py`：独立 Python 版单文件解锁器
 
 本工具在两者基础上增加了多目标扫描、备份/还原、状态查询和 systemd 定时自动修复。
-macOS 桌面包构建（`build-hakimi.sh`）不受影响。
+macOS 桌面包构建（`build-hajimi.sh`）不受影响。

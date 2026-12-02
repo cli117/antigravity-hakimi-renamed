@@ -5,7 +5,7 @@
  * Self-contained macOS Application Icon Manager for 哈基米.app.
  *
  * Shared by:
- * - CLI tools (`scripts/build-macos-icon.js`, `scripts/replace-asar-icon.js`, `build-hakimi.sh`, `set-hakimi-icon.sh`)
+ * - CLI tools (`scripts/build-macos-icon.js`, `scripts/replace-asar-icon.js`, `build-hajimi.sh`, `set-hajimi-icon.sh`)
  * - In-app Electron main process (`payload/dist/meter-main.js`) for live preview, custom icon
  *   replacement, and official default icon restoration via APFS CoW staging + atomic cold-swap.
  *
@@ -14,7 +14,7 @@
  * - Stages the modified bundle in an isolated temp directory (covered by startup Orphan GC)
  *   and verifies `codesign --verify --strict` BEFORE quitting the running `哈基米.app`.
  * - Hands off final exit-barrier + APFS atomic swap + relaunch to zero-dependency
- *   `hakimi-upgrade-helper.js`, with automatic `.prev` rollback on any failure.
+ *   `hajimi-upgrade-helper.js`, with automatic `.prev` rollback on any failure.
  */
 
 const crypto = require('crypto');
@@ -24,10 +24,10 @@ const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 
 const asarEngine = require('./asar-engine');
-const { verifyHeaderMetadataPreserved } = require('./hakimi-asar-packer');
-const builder = require('./hakimi-builder');
-const hakimiCodesign = require('./hakimi-codesign');
-const upgradeHelper = require('./hakimi-upgrade-helper');
+const { verifyHeaderMetadataPreserved } = require('./hajimi-asar-packer');
+const builder = require('./hajimi-builder');
+const hajimiCodesign = require('./hajimi-codesign');
+const upgradeHelper = require('./hajimi-upgrade-helper');
 
 const {
   assertNotOfficialAntigravityApp,
@@ -36,7 +36,7 @@ const {
   computeAsarHeaderSha256,
   builtinAsar,
   withNoAsar,
-  getHakimiAppPath,
+  getHajimiAppPath,
 } = asarEngine;
 
 const SUPPORTED_ICON_EXTENSIONS = [
@@ -54,7 +54,7 @@ const SUPPORTED_ICON_EXTENSIONS = [
 ];
 
 const MAX_INPUT_FILE_BYTES = 50 * 1024 * 1024;
-const ICON_RESULT_FILE_NAME = 'hakimi-icon-last-result.json';
+const ICON_RESULT_FILE_NAME = 'hajimi-icon-last-result.json';
 const OFFICIAL_ICON_BACKUP_DIR_NAME = 'official-icon-backup';
 
 const ICONSET_SPECS = [
@@ -197,7 +197,7 @@ function resolveCurrentBundlePath(options = {}) {
       }
     }
   }
-  const fallback = getHakimiAppPath();
+  const fallback = getHajimiAppPath();
   if (!options.allowOfficialForTest) {
     assertNotOfficialAntigravityApp(fallback, '应用图标目标');
   }
@@ -279,7 +279,7 @@ function buildMacosIcon(rawOpts = {}) {
   const osascriptBin = resolveMacTool('/usr/bin/osascript', 'osascript');
   const iconutilBin = resolveMacTool('/usr/bin/iconutil', 'iconutil');
 
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-'));
   try {
     if (inputPath.toLowerCase().endsWith('.icns')) {
       try {
@@ -397,7 +397,7 @@ function renderIconPreview(rawOpts = {}) {
   const sipsBin = resolveMacTool('/usr/bin/sips', 'sips');
   const osascriptBin = resolveMacTool('/usr/bin/osascript', 'osascript');
 
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-icon-preview-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-icon-preview-'));
   try {
     const outPng = path.join(workDir, 'preview.png');
     if (inputPath.toLowerCase().endsWith('.icns')) {
@@ -477,16 +477,16 @@ function replaceAsarIcon(rawOpts = {}) {
   const targetAsar = path.resolve(String(rawOpts.asarPath || ''));
   const iconPngPath = path.resolve(String(rawOpts.iconPng || ''));
 
+  assertNotOfficialAntigravityApp(targetAsar, 'replace icon in ASAR');
   if (!targetAsar || !fs.existsSync(targetAsar)) {
     throw new Error(`Target ASAR not found: ${targetAsar}`);
   }
-  assertNotOfficialAntigravityApp(targetAsar, 'replace icon in ASAR');
 
   if (!iconPngPath || !fs.existsSync(iconPngPath) || !fs.statSync(iconPngPath).isFile()) {
     throw new Error(`Icon PNG not found: ${iconPngPath}`);
   }
 
-  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hakimi-asar-icon-'));
+  const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'hajimi-asar-icon-'));
   const tmpDestAsar = `${targetAsar}.icon_tmp_${process.pid}_${Date.now()}`;
 
   try {
@@ -977,7 +977,7 @@ function stageIconSwapBundle(spec = {}, options = {}) {
     assertNotOfficialAntigravityApp(targetAppPath, '克隆应用图标源');
     assertNotOfficialAntigravityApp(stageDir, '创建图标沙盒目录');
   }
-  const stageAppPath = path.join(stageDir, path.basename(targetAppPath) || 'hakimi.app');
+  const stageAppPath = path.join(stageDir, path.basename(targetAppPath) || 'hajimi.app');
   if (!options.allowOfficialForTest) {
     assertNotOfficialAntigravityApp(stageAppPath, '构建图标沙盒应用');
   }
@@ -1106,7 +1106,7 @@ function stageIconSwapBundle(spec = {}, options = {}) {
 
     let signingResult = null;
     if (options.skipCodesign !== true && process.platform === 'darwin') {
-      const codesignMod = options.codesignModule || hakimiCodesign;
+      const codesignMod = options.codesignModule || hajimiCodesign;
       signingResult = codesignMod.signAndVerifyTargets(
         {
           stageAppPath,
@@ -1171,7 +1171,7 @@ function runIconWorkerAction(action, spec, options = {}) {
   if (typeof options.workerImpl === 'function') {
     return Promise.resolve(options.workerImpl(action, spec, options));
   }
-  const workerScript = path.join(__dirname, 'hakimi-icon-manager.js');
+  const workerScript = path.join(__dirname, 'hajimi-icon-manager.js');
   const stateDir = resolveStateDir(options);
   const scratchDir = path.join(upgradeHelper.getRuntimeDir({ stateDir }), 'icon-rpc');
   fs.mkdirSync(scratchDir, { recursive: true, mode: 0o700 });
@@ -1347,7 +1347,7 @@ async function executeInAppIconSwap(mode, payload = {}, options = {}) {
   const runtimeDir = upgradeHelper.getRuntimeDir({ stateDir });
   fs.mkdirSync(runtimeDir, { recursive: true, mode: 0o700 });
 
-  const helperSrcPath = path.join(__dirname, 'hakimi-upgrade-helper.js');
+  const helperSrcPath = path.join(__dirname, 'hajimi-upgrade-helper.js');
   const stagedHelperPath = path.join(runtimeDir, upgradeHelper.UPGRADE_HELPER_FILE_NAME);
   fs.writeFileSync(stagedHelperPath, fs.readFileSync(helperSrcPath, 'utf8'), { encoding: 'utf8', mode: 0o700 });
 
@@ -1370,7 +1370,7 @@ async function executeInAppIconSwap(mode, payload = {}, options = {}) {
     createdAt: new Date().toISOString(),
   };
 
-  const jobFilePath = path.join(runtimeDir, `hakimi-icon-job-${Date.now()}-${process.pid}.json`);
+  const jobFilePath = path.join(runtimeDir, `hajimi-icon-job-${Date.now()}-${process.pid}.json`);
   const writeJob = upgradeHelper.writeJsonFileAtomic(jobFilePath, job, 0o600);
   if (!writeJob.ok) {
     return { ok: false, supported: true, error: writeJob.error || '写入图标冷替换任务失败' };

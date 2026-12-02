@@ -4,9 +4,9 @@
   // 单击立即直接执行（无二次确认），Shift+点击 / 右键菜单可在独立终端窗口运行。
   // Remote SSH 窗口自动隐藏，防止把远端 Linux 命令误跑在本机 Mac 上。
   // =========================================================================
-  const CODE_RUN_BTN_ATTR = 'data-hakimi-code-run';
-  const CODE_RUN_OUT_ATTR = 'data-hakimi-code-output';
-  const CODE_RUN_WRAP_ATTR = 'data-hakimi-code-wrap';
+  const CODE_RUN_BTN_ATTR = 'data-hajimi-code-run';
+  const CODE_RUN_OUT_ATTR = 'data-hajimi-code-output';
+  const CODE_RUN_WRAP_ATTR = 'data-hajimi-code-wrap';
   const CODE_RUN_STYLE_ID = 'ag-code-block-runner-style';
   const CODE_RUN_MENU_ID = 'ag-code-block-runner-menu';
   const CODE_RUN_SHELL_LANGS = new Set([

@@ -1,23 +1,23 @@
 #!/bin/bash
-# 快速替换已构建 /Applications/hakimi.app 的应用图标（无需重跑完整 build）
+# 快速替换已构建 /Applications/hajimi.app 的应用图标（无需重跑完整 build）
 #
 # 说明：
-#   - 仅更新 hakimi.app 的 Contents/Resources/icon.icns（访达/启动台）
+#   - 仅更新 hajimi.app 的 Contents/Resources/icon.icns（访达/启动台）
 #     和 Contents/Resources/app.asar 内根目录 icon.png（运行态 Dock 图标），
 #     并更新 Info.plist ASAR 完整性摘要 + 重签外层 bundle。
 #   - 绝不触碰 /Applications/Antigravity.app，也不重新复制/修改 205MB language_server，
 #     原有的地区解锁、上下文窗口解锁、汉化配置与登录数据全部保持不变。
 #
 # 用法:
-#   ./set-hakimi-icon.sh ~/Pictures/my-icon.png
-#   ./set-hakimi-icon.sh --icon ~/Pictures/my-icon.jpg --restart
-#   ./set-hakimi-icon.sh --restore
+#   ./set-hajimi-icon.sh ~/Pictures/my-icon.png
+#   ./set-hajimi-icon.sh --icon ~/Pictures/my-icon.jpg --restart
+#   ./set-hajimi-icon.sh --restore
 #
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-APP="/Applications/hakimi.app"
+APP="/Applications/hajimi.app"
 SRC=""
 ICON_PATH=""
 RAW_ICON=0
@@ -28,14 +28,14 @@ FORCE_ADHOC=0
 
 usage() {
   cat <<'EOF'
-用法: ./set-hakimi-icon.sh [选项] [<图片路径>]
+用法: ./set-hajimi-icon.sh [选项] [<图片路径>]
 
 选项:
   -i, --icon <path>     指定本地图片 (PNG/JPG/WebP/HEIC/ICNS 等) 作为应用图标
   --raw-icon            配合 --icon 使用，不自动添加 macOS 圆角矩形留白遮罩
   --restore             还原为官方 /Applications/Antigravity.app 默认图标（只读读取，不改官方应用）
   --from <path>         配合 --restore 指定只读官方 Antigravity.app 源路径
-  --app <path>          指定要替换图标的已构建 .app 路径 (默认: /Applications/hakimi.app；严禁指向官方应用)
+  --app <path>          指定要替换图标的已构建 .app 路径 (默认: /Applications/hajimi.app；严禁指向官方应用)
   -r, --restart         若目标应用当前正在运行，自动优雅退出后再替换并重新打开
   --sign-identity <id>  可选：指定 macOS 代码签名证书名称或 40 位 SHA-1 哈希
   --adhoc               可选：强制使用临时 ad-hoc 签名 (--sign -)
@@ -137,7 +137,7 @@ const { assertNotOfficialAntigravityApp } = require(path.join(process.argv[1], "
 assertNotOfficialAntigravityApp(process.argv[2], "替换应用图标");
 ' "$SCRIPT_DIR" "$APP"
 
-[[ -d "$APP" ]] || { echo "找不到已构建的应用: $APP （请先运行 bash ./build-hakimi.sh）" >&2; exit 1; }
+[[ -d "$APP" ]] || { echo "找不到已构建的应用: $APP （请先运行 bash ./build-hajimi.sh）" >&2; exit 1; }
 [[ -f "$APP/Contents/Info.plist" ]] || { echo "目标缺少 Contents/Info.plist: $APP" >&2; exit 1; }
 [[ -f "$APP/Contents/Resources/app.asar" ]] || { echo "目标缺少 Contents/Resources/app.asar: $APP" >&2; exit 1; }
 MAIN_EXEC="$(node -e '
@@ -145,7 +145,7 @@ const path = require("path");
 const { resolveMainExecutablePath } = require(path.join(process.argv[1], "payload", "dist", "asar-engine.js"));
 process.stdout.write(resolveMainExecutablePath(process.argv[2]) || "");
 ' "$SCRIPT_DIR" "$APP")"
-[[ -n "$MAIN_EXEC" && -f "$MAIN_EXEC" ]] || { echo "目标缺少主可执行文件 (Contents/MacOS/Hakimi 或 Antigravity): $APP" >&2; exit 1; }
+[[ -n "$MAIN_EXEC" && -f "$MAIN_EXEC" ]] || { echo "目标缺少主可执行文件 (Contents/MacOS/Hajimi 或 Antigravity): $APP" >&2; exit 1; }
 
 if [[ $RESTORE -eq 1 ]]; then
   if [[ -z "$SRC" ]]; then
@@ -164,7 +164,7 @@ else
 fi
 
 # 在退出运行中应用或修改任何文件前，先解析并校验目标代码签名身份
-SIGN_RESOLVE_CMD=(node "$SCRIPT_DIR/payload/dist/hakimi-codesign.js" resolve --existing-app "$APP" --require-persistent-if-existing --json)
+SIGN_RESOLVE_CMD=(node "$SCRIPT_DIR/payload/dist/hajimi-codesign.js" resolve --existing-app "$APP" --require-persistent-if-existing --json)
 if [[ $FORCE_ADHOC -eq 1 ]]; then
   SIGN_RESOLVE_CMD+=(--adhoc)
 elif [[ -n "$SIGN_IDENTITY_OPT" ]]; then
@@ -204,7 +204,7 @@ if [[ -n "$RUNNING_PIDS" ]]; then
   stop_running_target_app "$APP"
 fi
 
-WORK="$(mktemp -d /tmp/hakimi-reicon.XXXXXX)"
+WORK="$(mktemp -d /tmp/hajimi-reicon.XXXXXX)"
 trap 'rm -rf "$WORK"' EXIT
 
 NEW_ICNS="$WORK/new.icns"

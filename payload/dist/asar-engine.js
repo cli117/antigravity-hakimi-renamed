@@ -6,15 +6,16 @@ const os = require('os');
 const crypto = require('crypto');
 
 const OFFICIAL_ANTIGRAVITY_NAMES = new Set(['antigravity.app', 'antigravity.app.orig']);
-const DEFAULT_HAKIMI_APP = '/Applications/hakimi.app';
-const DEFAULT_APP_NAME = 'Hakimi';
-const DEFAULT_EXECUTABLE_NAME = 'Hakimi';
-const DEFAULT_BUNDLE_ID = 'com.hakimi.meow';
-const DEFAULT_URL_SCHEME = 'hakimi';
-const DEFAULT_USER_DATA_DIR_NAME = 'Hakimi';
-const DEFAULT_APP_DESCRIPTION = 'Hakimi - Meow-Powered Agentic Desktop Application';
+const DEFAULT_HAJIMI_APP = '/Applications/hajimi.app';
+const DEFAULT_APP_NAME = 'Hajimi';
+const DEFAULT_BUNDLE_DISPLAY_NAME = path.basename(DEFAULT_HAJIMI_APP, '.app');
+const DEFAULT_EXECUTABLE_NAME = 'Hajimi';
+const DEFAULT_BUNDLE_ID = 'com.hajimi.meow';
+const DEFAULT_URL_SCHEME = 'hajimi';
+const DEFAULT_USER_DATA_DIR_NAME = 'Hajimi';
+const DEFAULT_APP_DESCRIPTION = 'Hajimi - Meow-Powered Agentic Desktop Application';
 const ORIGINAL_HOME_DIR_NAME = '.gemini';
-const DEFAULT_HOME_DIR_NAME = '.hakimi';
+const DEFAULT_HOME_DIR_NAME = '.hajimi';
 const HOME_DIR_NAME_RE = /^\.[A-Za-z0-9_-]{6}$/;
 
 function readBundleExecutableName(appBundlePath) {
@@ -56,7 +57,7 @@ function resolveMainExecutablePath(appBundlePath) {
 }
 
 function getDefaultUserDataDir(platform = process.platform, env = process.env, homeDir = os.homedir()) {
-  const override = env && env.HAKIMI_USER_DATA_DIR ? String(env.HAKIMI_USER_DATA_DIR).trim() : '';
+  const override = env && env.HAJIMI_USER_DATA_DIR ? String(env.HAJIMI_USER_DATA_DIR).trim() : '';
   if (override) return path.resolve(override);
   if (platform === 'darwin') {
     return path.join(homeDir, 'Library', 'Application Support', DEFAULT_USER_DATA_DIR_NAME);
@@ -73,7 +74,7 @@ function normalizeHomeDirName(raw, fallback = DEFAULT_HOME_DIR_NAME) {
   if (!trimmed) return fallback;
   if (!HOME_DIR_NAME_RE.test(trimmed)) {
     throw new Error(
-      `无效数据根目录名 "${trimmed}"：必须以 "." 开头且总长度精确为 7 个 ASCII 字符（[A-Za-z0-9_-]，例如 .hakimi 或 .gemini）`
+      `无效数据根目录名 "${trimmed}"：必须以 "." 开头且总长度精确为 7 个 ASCII 字符（[A-Za-z0-9_-]，例如 .hajimi 或 .gemini）`
     );
   }
   return trimmed;
@@ -83,7 +84,7 @@ function readBundleHomeDirName(appBundlePath) {
   if (!appBundlePath || typeof appBundlePath !== 'string') return null;
   return withNoAsar(() => {
     try {
-      const metaPath = path.join(path.resolve(appBundlePath), 'Contents', 'Resources', 'hakimi-build-meta.json');
+      const metaPath = path.join(path.resolve(appBundlePath), 'Contents', 'Resources', 'hajimi-build-meta.json');
       if (!fs.existsSync(metaPath)) return null;
       const parsed = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
       const raw = typeof parsed?.homeDirName === 'string' ? parsed.homeDirName.trim() : '';
@@ -99,8 +100,8 @@ function resolveHomeDirName(options = {}) {
     return normalizeHomeDirName(options.homeDirName, DEFAULT_HOME_DIR_NAME);
   }
   const env = (options && options.env) || process.env;
-  if (env && env.HAKIMI_HOME_DIR_NAME && String(env.HAKIMI_HOME_DIR_NAME).trim() !== '') {
-    return normalizeHomeDirName(env.HAKIMI_HOME_DIR_NAME, DEFAULT_HOME_DIR_NAME);
+  if (env && env.HAJIMI_HOME_DIR_NAME && String(env.HAJIMI_HOME_DIR_NAME).trim() !== '') {
+    return normalizeHomeDirName(env.HAJIMI_HOME_DIR_NAME, DEFAULT_HOME_DIR_NAME);
   }
   if (options && options.appPath) {
     const fromExplicit = readBundleHomeDirName(options.appPath);
@@ -200,8 +201,8 @@ function getAppBundleRoot(fromPath) {
 /**
  * Return the writable target macOS app bundle path (never official Antigravity.app).
  */
-function getHakimiAppPath() {
-  const envPath = process.env.HAKIMI_APP_PATH || process.env.ANTIGRAVITY_TARGET_APP;
+function getHajimiAppPath() {
+  const envPath = process.env.HAJIMI_APP_PATH || process.env.ANTIGRAVITY_TARGET_APP;
   if (envPath) {
     const resolved = path.resolve(envPath);
     if (!isOfficialAntigravityPath(resolved)) return resolved;
@@ -210,13 +211,13 @@ function getHakimiAppPath() {
     const bundle = getAppBundleRoot(process.resourcesPath);
     if (bundle && !isOfficialAntigravityPath(bundle)) return bundle;
   }
-  return DEFAULT_HAKIMI_APP;
+  return DEFAULT_HAJIMI_APP;
 }
 
 function getStateDir() {
   const override =
     process.env.AG_METER_STATE_DIR ||
-    process.env.HAKIMI_STATE_DIR ||
+    process.env.HAJIMI_STATE_DIR ||
     process.env.ANTIGRAVITY_METER_STATE_DIR;
   if (override) return path.resolve(override);
   const home = os.homedir();
@@ -226,7 +227,7 @@ function getStateDir() {
       : process.platform === 'darwin'
         ? path.join(home, 'Library', 'Application Support')
         : process.env.XDG_STATE_HOME || path.join(home, '.local', 'state');
-  const dir = path.join(base, 'AntigravityContextMeterRenamed');
+  const dir = path.join(base, 'HajimiContextMeter');
   fs.mkdirSync(dir, { recursive: true });
   return dir;
 }
@@ -261,9 +262,9 @@ function findAsarPath(customPath) {
       const macAsar = path.resolve(path.dirname(process.execPath), '..', 'Resources', 'app.asar');
       if (!isOfficialAntigravityPath(macAsar)) candidates.push(macAsar);
     }
-    const hakimiAsar = path.join(getHakimiAppPath(), 'Contents', 'Resources', 'app.asar');
-    if (!isOfficialAntigravityPath(hakimiAsar)) candidates.push(hakimiAsar);
-    const defaultAsar = path.join(DEFAULT_HAKIMI_APP, 'Contents', 'Resources', 'app.asar');
+    const hajimiAsar = path.join(getHajimiAppPath(), 'Contents', 'Resources', 'app.asar');
+    if (!isOfficialAntigravityPath(hajimiAsar)) candidates.push(hajimiAsar);
+    const defaultAsar = path.join(DEFAULT_HAJIMI_APP, 'Contents', 'Resources', 'app.asar');
     if (!isOfficialAntigravityPath(defaultAsar)) candidates.push(defaultAsar);
 
     for (const candidate of candidates) {
@@ -596,8 +597,9 @@ function loadAsarEngine() {
 
 module.exports = {
   OFFICIAL_ANTIGRAVITY_NAMES,
-  DEFAULT_HAKIMI_APP,
+  DEFAULT_HAJIMI_APP,
   DEFAULT_APP_NAME,
+  DEFAULT_BUNDLE_DISPLAY_NAME,
   DEFAULT_EXECUTABLE_NAME,
   DEFAULT_BUNDLE_ID,
   DEFAULT_URL_SCHEME,
@@ -616,7 +618,7 @@ module.exports = {
   isOfficialAntigravityPath,
   assertNotOfficialAntigravityApp,
   getAppBundleRoot,
-  getHakimiAppPath,
+  getHajimiAppPath,
   getStateDir,
   findAsarPath,
   readAsarHeader,
